@@ -7,6 +7,7 @@ import { markdownKeymap, markdownLanguage } from '@codemirror/lang-markdown';
 import { isImeKey } from '../utils/ime';
 import type { MarkdownFieldProps } from './MarkdownField';
 
+import { t } from '../i18n';
 export interface MarkdownWidgets {
   link: (text: string, pos: number) => WidgetType | undefined;
   todo: (line: Line, pos: number, singleLine: boolean) => { check?: WidgetType; action?: WidgetType } | undefined;
@@ -25,7 +26,7 @@ class CheckMark extends WidgetType {
     button.type = 'button';
     button.className = 'sg-writing-check';
     button.setAttribute('role', 'checkbox');
-    button.setAttribute('aria-label', '正文清单项');
+    button.setAttribute('aria-label', t('正文清单项'));
     button.setAttribute('aria-checked', String(this.checked));
     button.onmousedown = e => e.preventDefault();
     button.onclick = () => {

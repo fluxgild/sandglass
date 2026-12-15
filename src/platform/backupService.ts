@@ -4,6 +4,8 @@ import type { SandglassSnapshot } from '../domain/types';
 import { todayIso } from '../utils/date';
 
 /** 覆盖性操作前的安全备份 */
+import { t } from '../i18n';
+import { live } from '../i18n/live';
 export type SafetyReason = 'import' | 'reset' | 'clear';
 
 export interface BackupEntry {
@@ -37,26 +39,26 @@ export const backupPayload = (s: SandglassSnapshot) =>
 
 export const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-export const RESTORE_ACTIVE_TIMER = '请先结束并保存本轮专注，再重试恢复备份';
+export const RESTORE_ACTIVE_TIMER = t('请先结束并保存本轮专注，再重试恢复备份');
 
-export const SAFETY_LABEL: Record<SafetyReason, string> = {
-  import: '恢复备份前',
-  reset: '换成演示数据前',
-  clear: '清空数据前',
-};
+export const SAFETY_LABEL: Record<SafetyReason, string> = live(() => ({
+  import: t('恢复备份前'),
+  reset: t('换成演示数据前'),
+  clear: t('清空数据前'),
+}));
 
 /** 备份文件名 → 给人看的说明 */
 export function describeBackup(name: string): { kind: string; when: string } {
   const manual = /^manual-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})-[a-f0-9-]+\.json$/.exec(name);
-  if (manual) return { kind: '手动备份', when: `${manual[1]} ${manual[2]}:${manual[3]}:${manual[4]}` };
+  if (manual) return { kind: t('手动备份'), when: `${manual[1]} ${manual[2]}:${manual[3]}:${manual[4]}` };
   const daily = /^daily-(\d{4})-(\d{2})-(\d{2})\.json$/.exec(name);
-  if (daily) return { kind: '每日自动', when: `${daily[2]}-${daily[3]}` };
+  if (daily) return { kind: t('每日自动'), when: `${daily[2]}-${daily[3]}` };
   const safety = /^before-([a-z]+)-(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})\d{2}(?:-\d+)?\.json$/.exec(name);
   if (safety) {
-    const kind = safety[1] === 'materials' ? '迁移交付材料前' : SAFETY_LABEL[safety[1] as SafetyReason] ?? '操作前';
+    const kind = safety[1] === 'materials' ? t('迁移交付材料前') : SAFETY_LABEL[safety[1] as SafetyReason] ?? t('操作前');
     return { kind, when: `${safety[3]}-${safety[4]} ${safety[5]}:${safety[6]}` };
   }
-  return { kind: '备份', when: name };
+  return { kind: t('备份'), when: name };
 }
 
 export const backupService = {

@@ -16,6 +16,7 @@ import { ConceptMap } from './ConceptMap';
  * 1. 选主题与明暗——点选后整个应用立即换装，背后就是真实界面
  * 2. 选择带着示例项目上手，还是从空白开始
  */
+import { t } from '../i18n';
 export function Onboarding() {
   const settings = useSandglassStore((s) => s.settings);
   const updateSettings = useSandglassStore((s) => s.updateSettings);
@@ -32,7 +33,7 @@ export function Onboarding() {
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="欢迎使用流沙"
+      aria-label={t('欢迎使用流沙')}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -55,7 +56,7 @@ export function Onboarding() {
             reducedMotion={settings.motion === 'reduce'}
             persistKey="onboarding"
             className="h-full w-full"
-            label={`${copy.name}主视觉`}
+            label={t('{0}主视觉', [copy.name])}
           />
         </motion.div>
 
@@ -65,10 +66,10 @@ export function Onboarding() {
               {copy.kicker}
             </motion.p>
             <motion.h1 variants={tm.item} className="sg-display mt-3 text-[26px] tracking-[-0.01em]">
-              欢迎使用{copy.name}
+              {t('欢迎使用')}{copy.name}
             </motion.h1>
             <motion.p variants={tm.item} className="mt-2 max-w-[460px] text-[13px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-              把几个长期项目放在一张桌上：专注计时、阶段推进、交付验收和每日复盘，全部只存在本机。先挑一个你看着舒服的样子。
+              {t('把几个长期项目放在一张桌上：专注计时、阶段推进、交付验收和每日复盘，全部只存在本机。先挑一个你看着舒服的样子。')}
             </motion.p>
 
             <motion.div variants={tm.item} className="mt-6 grid w-full grid-cols-4 gap-2.5">
@@ -105,9 +106,9 @@ export function Onboarding() {
             <motion.div variants={tm.item} className="mt-4 flex items-center gap-1 rounded-[var(--radius-md)] p-0.5 text-xs" style={{ background: 'var(--badge-bg)', border: '1px solid var(--hairline)' }}>
               {(
                 [
-                  { key: 'light', label: '浅色' },
-                  { key: 'dark', label: '深色' },
-                  { key: 'system', label: '跟随系统' },
+                  { key: 'light', label: t('浅色') },
+                  { key: 'dark', label: t('深色') },
+                  { key: 'system', label: t('跟随系统') },
                 ] as Array<{ key: ThemeMode; label: string }>
               ).map((opt) => {
                 const on = settings.themeMode === opt.key;
@@ -137,20 +138,20 @@ export function Onboarding() {
               className="px-btn-primary mt-7 flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] px-5 text-[13px] font-semibold"
               style={{ background: 'var(--accent)' }}
             >
-              就用{copy.name}
+              {t('就用')}{copy.name}
               <ArrowRight size={14} />
             </motion.button>
             <motion.p variants={tm.item} className="mt-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-              之后随时可以在设置里更换
+              {t('之后随时可以在设置里更换')}
             </motion.p>
           </>
         ) : (
           <>
             <motion.h1 variants={tm.item} className="sg-display mt-4 text-[24px] tracking-[-0.01em]">
-              从哪里开始？
+              {t('从哪里开始？')}
             </motion.h1>
             <motion.p variants={tm.item} className="mt-2 max-w-[460px] text-[13px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-              示例里有几条论文、开发与交付项目，适合先摸一遍各个页面；熟悉之后可以在「设置 → 危险区」一键清空。
+              {t('示例里有几条论文、开发与交付项目，适合先摸一遍各个页面；熟悉之后可以在「设置 → 危险区」一键清空。')}
             </motion.p>
 
             <motion.div variants={tm.item} className="mt-6 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -160,9 +161,9 @@ export function Onboarding() {
                 className="flex flex-col items-start gap-1 rounded-[var(--radius-lg)] p-4 text-left transition-colors"
                 style={{ background: 'var(--bg-surface)', border: '1.5px solid var(--accent)' }}
               >
-                <span className="text-[14px] font-semibold">先看看示例项目</span>
+                <span className="text-[14px] font-semibold">{t('先看看示例项目')}</span>
                 <span className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                  带着 4 个示例项目、任务与两周专注记录进入
+                  {t('带着 4 个示例项目、任务与两周专注记录进入')}
                 </span>
               </button>
               <button
@@ -171,27 +172,27 @@ export function Onboarding() {
                 className="flex flex-col items-start gap-1 rounded-[var(--radius-lg)] p-4 text-left transition-colors hover:border-[var(--hairline-strong)]"
                 style={{ background: 'var(--bg-surface)', border: '1px solid var(--hairline)' }}
               >
-                <span className="text-[14px] font-semibold">从空白开始</span>
+                <span className="text-[14px] font-semibold">{t('从空白开始')}</span>
                 <span className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                  不要示例，直接建立自己的第一个项目
+                  {t('不要示例，直接建立自己的第一个项目')}
                 </span>
               </button>
             </motion.div>
 
             <motion.div variants={tm.item} className="sg-l1 mt-5 w-full p-4">
-              <div className="sg-label mb-2.5">先认识几样东西</div>
+              <div className="sg-label mb-2.5">{t('先认识几样东西')}</div>
               <ConceptMap compact />
             </motion.div>
 
             <motion.ul variants={tm.item} className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-              <li>首页向下滚动 / ↓ 展开推进视图</li>
-              <li>{keys.search} 搜索项目、任务、笔记</li>
-              <li>点{isWindows ? '系统托盘' : '菜单栏'}图标随时开始专注</li>
-              <li>侧栏底部「使用指南」随时重看</li>
+              <li>{t('首页向下滚动 / ↓ 展开推进视图')}</li>
+              <li>{keys.search} {t('搜索项目、任务、笔记')}</li>
+              <li>{t('点')}{isWindows ? t('系统托盘') : t('菜单栏')}{t('图标随时开始专注')}</li>
+              <li>{t('侧栏底部「使用指南」随时重看')}</li>
             </motion.ul>
 
             <motion.button variants={tm.item} type="button" onClick={() => setStep(0)} className="sg-link mt-4">
-              ← 换个主题
+              {t('← 换个主题')}
             </motion.button>
           </>
         )}

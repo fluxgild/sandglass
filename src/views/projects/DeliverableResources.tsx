@@ -10,6 +10,7 @@ import { useSandglassStore } from '../../store/useSandglassStore';
 import { displayUrl, openMaterial } from './shared';
 
 /** 两个资料入口都直接读交付卡的引用。点组名回卡片，点材料名查看内容。 */
+import { t } from '../../i18n';
 export const DeliverableResources = memo(function DeliverableResources({ project, origin, onChoose }: { project: Project; origin?: NavigationOrigin; onChoose?: () => void }) {
   const openDeliverable = useSandglassStore(s => s.openDeliverable);
   const index = useMaterialIndex(project);
@@ -17,7 +18,7 @@ export const DeliverableResources = memo(function DeliverableResources({ project
     const materials = d.materialRefs.flatMap(ref => index.byId.get(ref.id) ?? []);
     if (!materials.length) return null;
     return <div key={d.id} className="sg-row py-2">
-      <button type="button" tabIndex={0} role={onChoose ? 'menuitem' : undefined} aria-label={'查看交付卡：' + d.title}
+      <button type="button" tabIndex={0} role={onChoose ? 'menuitem' : undefined} aria-label={t('查看交付卡：') + d.title}
         onClick={() => { onChoose?.(); openDeliverable(project.id, d.id, origin); }}
         className="sg-link flex max-w-full items-center gap-1 px-2 text-xs font-semibold"><span className="truncate">{d.title}</span><ChevronRight size={12}/></button>
       {materials.map(m => m.kind !== 'link' ? (

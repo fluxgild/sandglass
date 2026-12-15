@@ -16,6 +16,7 @@ import { DeliverableResources } from './DeliverableResources';
 import { externalUrl, LINK_HINT, materialName, projectMaterials } from '../../domain/deliverables';
 
 /** 「资料与设置」：名称、颜色、分类、日期、服务对象、说明；本地路径与外部链接；删除项目 */
+import { t } from '../../i18n';
 export function ProjectSettingsPanel({ project, focusSource }: { project: Project; focusSource?: { sourceId?: string } | null }) {
   useLayoutEffect(() => {
     if (focusSource?.sourceId) document.getElementById('project-material-' + focusSource.sourceId)?.focus();
@@ -35,7 +36,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
   const [pathValue, setPathValue] = useState('');
   const [pathKind, setPathKind] = useState<'folder' | 'file'>('folder');
   const materials = useMemo(() => projectMaterials(project), [project]);
-  const origin = useMemo(() => ({ label: '资料与设置', projectTarget: { kind: 'context' as const } }), []);
+  const origin = useMemo(() => ({ label: t('资料与设置'), projectTarget: { kind: 'context' as const } }), []);
   const defaultName = pathValue.trim() ? materialName(pathKind, pathValue.trim()) : '';
   const [dateDraft, setDateDraft] = useState<{ startDate?: string; deadline?: string }>({});
   const startDate = dateDraft.startDate ?? project.startDate;
@@ -58,7 +59,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
       setPathKind(directory ? 'folder' : 'file');
       setPathLabel(label => label?.trim() ? label : null);
     } else {
-      showToast('浏览器预览模式下请直接粘贴本机路径；打包后的桌面端支持原生系统选择器');
+      showToast(t('浏览器预览模式下请直接粘贴本机路径；打包后的桌面端支持原生系统选择器'));
     }
   };
 
@@ -68,11 +69,11 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
       <div
         className="sg-l2"
       >
-        <h3 className="sg-section-title mb-3.5">项目信息与服务对象</h3>
+        <h3 className="sg-section-title mb-3.5">{t('项目信息与服务对象')}</h3>
         <div className="flex flex-col gap-3 text-xs">
           <div>
             <label className="mb-1 block font-medium" style={{ color: 'var(--ink-muted)' }}>
-              项目颜色
+              {t('项目颜色')}
             </label>
             <div className="flex flex-wrap gap-2 py-1">
               {COLOR_PRESETS.map((c) => (
@@ -80,7 +81,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
                   key={c}
                   type="button"
                   onClick={() => void updateProject(project.id, { color: c })}
-                  aria-label={`改用颜色 ${c}`}
+                  aria-label={t('改用颜色 {0}', [c])}
                   aria-pressed={project.color === c}
                   className="h-5 w-5 rounded-[var(--radius-sm)]"
                   style={{
@@ -94,7 +95,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
           </div>
           <div>
             <label className="mb-1 block font-medium" style={{ color: 'var(--ink-muted)' }}>
-              项目名称
+              {t('项目名称')}
             </label>
             <input
               value={project.title}
@@ -105,7 +106,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
           </div>
           <div>
             <span className="mb-1 block font-medium" style={{ color: 'var(--ink-muted)' }}>
-              分类
+              {t('分类')}
             </span>
             <div className="flex">
               <ProjectTagMenu projectId={project.id} tag={project.tag} />
@@ -113,14 +114,14 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
           </div>
           <div>
             <label className="mb-1 block font-medium" style={{ color: 'var(--ink-muted)' }}>
-              服务对象 / 投稿目标（为谁做、交给谁）
+              {t('服务对象 / 投稿目标（为谁做、交给谁）')}
             </label>
             <input
               value={project.stakeholder}
               onChange={(e) =>
                 void updateProject(project.id, { stakeholder: e.target.value })
               }
-              placeholder="例如：星辰制造企业（客户交付）/ NeurIPS 2026 投稿 / 课题组内部"
+              placeholder={t('例如：星辰制造企业（客户交付）/ NeurIPS 2026 投稿 / 课题组内部')}
               className="w-full rounded-[var(--radius-md)] px-3 py-2 text-xs outline-none"
               style={{ background: 'var(--badge-bg)', color: 'var(--ink-primary)' }}
             />
@@ -128,20 +129,20 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
           <div className="max-w-[440px]">
             <div className="mb-1 flex items-baseline justify-between gap-2">
               <span className="font-medium text-[var(--ink-muted)]">
-                起止日期 <span aria-hidden="true" className="font-normal">截止可留空</span>
+                {t('起止日期')} <span aria-hidden="true" className="font-normal">{t('截止可留空')}</span>
               </span>
-              {(deadline || project.deadline) && <button type="button" aria-label="清除截止日" onClick={() => editDates(startDate, '')}
-                className="shrink-0 text-xs text-[var(--accent-ink)] hover:underline">清除截止</button>}
+              {(deadline || project.deadline) && <button type="button" aria-label={t('清除截止日')} onClick={() => editDates(startDate, '')}
+                className="shrink-0 text-xs text-[var(--accent-ink)] hover:underline">{t('清除截止')}</button>}
             </div>
-            <DateRangeField from={startDate} to={deadline} labels={['起始日期', '项目截止日期']} endOptional onChange={editDates}
+            <DateRangeField from={startDate} to={deadline} labels={[t('起始日期'), t('项目截止日期')]} endOptional onChange={editDates}
               invalid={!!dateError} describedBy={dateError ? 'project-date-error' : undefined} />
           </div>
           {dateError && <p data-unsaved id="project-date-error" role="alert" className="text-xs text-[var(--danger)]">{dateError}</p>}
           <div>
             <label className="mb-1 block font-medium" style={{ color: 'var(--ink-muted)' }}>
-              项目说明
+              {t('项目说明')}
             </label>
-            <MarkdownField key={project.id} label="项目说明" value={project.description}
+            <MarkdownField key={project.id} label={t('项目说明')} value={project.description}
               onChange={description => void updateProject(project.id, { description })} />
           </div>
 
@@ -149,7 +150,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
             className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-md)] px-3 py-2.5"
             style={{ border: '1px solid var(--danger-soft)' }}
           >
-            <span style={{ color: 'var(--ink-muted)' }}>删除项目后，关联任务保留为「无项目」</span>
+            <span style={{ color: 'var(--ink-muted)' }}>{t('删除项目后，关联任务保留为「无项目」')}</span>
             <button
               type="button"
               onClick={() => void deleteProject(project.id)}
@@ -157,7 +158,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
               style={{ color: 'var(--danger)' }}
             >
               <Trash2 size={13} />
-              删除项目
+              {t('删除项目')}
             </button>
           </div>
         </div>
@@ -173,7 +174,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
           <div className="mb-3 flex items-center justify-between">
             <h3 className="sg-section-title flex items-center gap-1.5">
               <FolderOpen size={15} style={{ color: 'var(--ink-muted)' }} />
-              绑定的本地目录与文件
+              {t('绑定的本地目录与文件')}
             </h3>
             <div className="flex gap-1.5">
               <button
@@ -182,7 +183,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
                 className="rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium hover:bg-[var(--bg-hover)]"
                 style={{ background: 'var(--badge-bg)', color: 'var(--ink-secondary)' }}
               >
-                选目录
+                {t('选目录')}
               </button>
               <button
                 type="button"
@@ -190,7 +191,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
                 className="rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium hover:bg-[var(--bg-hover)]"
                 style={{ background: 'var(--badge-bg)', color: 'var(--ink-secondary)' }}
               >
-                选文件
+                {t('选文件')}
               </button>
             </div>
           </div>
@@ -214,7 +215,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
             <input
               value={pathLabel ?? defaultName}
               onChange={(e) => setPathLabel(e.target.value)}
-              placeholder="名称（如代码仓）"
+              placeholder={t('名称（如代码仓）')}
               className="rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs outline-none"
               style={{ background: 'var(--badge-bg)', color: 'var(--ink-primary)' }}
             />
@@ -230,14 +231,14 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
               className="px-btn-primary rounded-[var(--radius-sm)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
               style={{ background: 'var(--accent)' }}
             >
-              绑定
+              {t('绑定')}
             </button>
             <MaterialNameHint draft={{ name: pathLabel ?? '', kind: pathKind, value: pathValue }} others={materials} onChoose={setPathLabel} />
           </form>
         </div>
 
         {project.deliverables.some(d => d.materialRefs.length > 0) && <section className="sg-l2 pb-5">
-          <h3 className="sg-section-title mb-2">交付材料</h3>
+          <h3 className="sg-section-title mb-2">{t('交付材料')}</h3>
           <DeliverableResources project={project} origin={origin}/>
         </section>}
 
@@ -248,7 +249,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
         >
           <h3 className="sg-section-title mb-3 flex items-center gap-1.5">
             <Link2 size={15} style={{ color: 'var(--ink-muted)' }} />
-            关联外部链接
+            {t('关联外部链接')}
           </h3>
 
           <ResourceList project={project} kind="links" />
@@ -273,7 +274,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
               <input
                 value={linkLabel}
                 onChange={(e) => setLinkLabel(e.target.value)}
-                placeholder="链接名称"
+                placeholder={t('链接名称')}
                 className="rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs outline-none"
                 style={{ background: 'var(--badge-bg)', color: 'var(--ink-primary)' }}
               />
@@ -289,7 +290,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
                 className="px-btn-primary rounded-[var(--radius-sm)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
                 style={{ background: 'var(--accent)' }}
               >
-                添加
+                {t('添加')}
               </button>
             </div>
             <MaterialNameHint draft={{ name: linkLabel.trim() || linkUrl, kind: 'link', value: linkUrl }} others={materials} onChoose={setLinkLabel} />

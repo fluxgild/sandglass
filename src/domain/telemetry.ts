@@ -23,6 +23,7 @@ import type {
 } from './types';
 
 /** 补记的专注（R4）：算进总时长，但起止时间是估的，不进 24 小时分布和专注深度 */
+import { t as _t } from '../i18n';
 export const isManualSession = (s: Pick<FocusSession, 'source'>) => s.source === 'manual';
 const manualMinutesOf = (sessions: FocusSession[]) =>
   sessions.reduce((sum, s) => sum + (isManualSession(s) ? s.durationMinutes : 0), 0);
@@ -108,7 +109,7 @@ export function computeTodayStats(
     const proj = projectId ? projectMap.get(projectId) : undefined;
     const prev = bucket.get(key) ?? {
       projectId,
-      label: proj ? proj.title : '日常推进',
+      label: proj ? proj.title : _t('日常推进'),
       color: proj ? proj.color : 'var(--ink-muted)',
       minutes: 0,
     };
@@ -242,7 +243,7 @@ export function computeWeeklyTelemetry(
     else break;
   }
 
-  const topReason = [...reasonCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '暂无明显干扰';
+  const topReason = [...reasonCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? _t('暂无明显干扰');
   const onTimeRate = onTimeDenominator === 0 ? null : Math.round((onTimeNumerator / onTimeDenominator) * 100);
 
   return {
@@ -289,7 +290,7 @@ export function computePolarClock(sessions: FocusSession[]): {
   return {
     buckets: mins.map((m, hour) => ({ hour, minutes: m, ratio: m / maxVal })),
     peakHour,
-    peakWindowLabel: bestSum > 0 ? `${pad(peakHour)}–${pad(peakHour + 2)}` : '待积累',
+    peakWindowLabel: bestSum > 0 ? `${pad(peakHour)}–${pad(peakHour + 2)}` : _t('待积累'),
   };
 }
 
@@ -457,7 +458,7 @@ function progressFromWork(project: Project, work: ProjectWork): ProjectProgress 
       phaseCount: 0,
       phaseTasksDone: done,
       phaseTasksTotal: total,
-      label: project.status === 'done' ? '已完成' : total > 0 ? `任务 ${done}/${total}` : '还没有任务',
+      label: project.status === 'done' ? _t('已完成') : total > 0 ? _t('任务 {0}/{1}', [done, total]) : _t('还没有任务'),
     };
   }
 
@@ -470,10 +471,10 @@ function progressFromWork(project: Project, work: ProjectWork): ProjectProgress 
   const phaseIndex = current ? phases.indexOf(current) + 1 : phases.length;
   const label =
     project.status === 'done'
-      ? '已完成'
+      ? _t('已完成')
       : current
-        ? `阶段 ${phaseIndex}/${phases.length}` + (currentTotal > 0 ? ` · 任务 ${currentDone}/${currentTotal}` : '')
-        : `${phases.length} 个阶段全部完成`;
+        ? _t('阶段 {0}/{1}', [phaseIndex, phases.length]) + (currentTotal > 0 ? _t(' · 任务 {0}/{1}', [currentDone, currentTotal]) : '')
+        : _t('{0} 个阶段全部完成', [phases.length]);
   return {
     percent,
     phaseIndex,
@@ -641,7 +642,7 @@ export function buildStatusBarContext(
     const { task, minutesUntil } = todayStats.nextEvent;
     const shortName = task.title.length > 6 ? `${task.title.slice(0, 6)}` : task.title;
     const timeBadge =
-      minutesUntil <= 0 ? '进行中' : minutesUntil < 60 ? `${minutesUntil}m后` : task.scheduledStart ?? '';
+      minutesUntil <= 0 ? _t('进行中') : minutesUntil < 60 ? _t('{0}m后', [minutesUntil]) : task.scheduledStart ?? '';
     parts.push(`${timeBadge} ${shortName}`.trim());
   }
   if (cfg.showPinnedDdl) {
@@ -655,7 +656,7 @@ export function buildStatusBarContext(
     if (ddlProj && ddlProj.deadline) {
       const left = daysFromToday(ddlProj.deadline, todayStats.todayDate);
       const shortProj = ddlProj.title.split(/\s+/)[0]?.slice(0, 6) || ddlProj.title.slice(0, 5);
-      parts.push(`${shortProj} ${left >= 0 ? `${left}d` : `超${-left}d`}`);
+      parts.push(`${shortProj} ${left >= 0 ? `${left}d` : _t('超{0}d', [-left])}`);
     }
   }
   if (cfg.showTodayHours) {

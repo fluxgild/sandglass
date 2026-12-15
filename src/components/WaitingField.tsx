@@ -4,6 +4,7 @@ import { waitCandidates, waitTarget } from '../domain/waiting';
 import { DELIVERABLE_STATUS_LABEL, TASK_BOARD_LABEL, type Project, type Task } from '../domain/types';
 import { isImeKey } from '../utils/ime';
 
+import { t as _t } from '../i18n';
 interface WaitingFieldProps {
   value: string;
   waitingOn: Task['waitingOn'];
@@ -21,7 +22,7 @@ export function WaitingField({ value, waitingOn, tasks, taskId, projects, curren
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const listId = useId();
-  const clear = <button type="button" className="sg-link shrink-0" onClick={onClear}>不等了</button>;
+  const clear = <button type="button" className="sg-link shrink-0" onClick={onClear}>{_t('不等了')}</button>;
   if (waitingOn) {
     const target = waitTarget(waitingOn, tasks, projects);
     const Icon = waitingOn.kind === 'task' ? SquareCheck : Layers;
@@ -45,7 +46,7 @@ export function WaitingField({ value, waitingOn, tasks, taskId, projects, curren
   return <div className="flex items-center gap-2">
     <div className="relative min-w-0 flex-1">
       <input id="task-waiting" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
-        aria-activedescendant={open ? listId + selected : undefined} maxLength={300} placeholder="例如：导师审稿"
+        aria-activedescendant={open ? listId + selected : undefined} maxLength={300} placeholder={_t('例如：导师审稿')}
         value={value} className={'w-full ' + field} onFocus={() => { setOpen(true); setActive(0); }} onBlur={() => setOpen(false)}
         onChange={e => { onChange(e.target.value, null); setOpen(true); setActive(0); }}
         onKeyDown={e => {
@@ -63,13 +64,13 @@ export function WaitingField({ value, waitingOn, tasks, taskId, projects, curren
             else setOpen(false);
           }
         }} />
-      {open && <div id={listId} role="listbox" aria-label="等待对象" className="absolute z-10 mt-1 max-h-52 w-full overflow-auto rounded-[var(--radius-md)] border border-[var(--hairline)] bg-[var(--bg-elevated)] p-1">
+      {open && <div id={listId} role="listbox" aria-label={_t('等待对象')} className="absolute z-10 mt-1 max-h-52 w-full overflow-auto rounded-[var(--radius-md)] border border-[var(--hairline)] bg-[var(--bg-elevated)] p-1">
         {[...items, null].map((item, index) => {
           const Icon = item?.kind === 'task' ? SquareCheck : Layers;
           return <button type="button" tabIndex={-1} role="option" aria-selected={selected === index} id={listId + index}
             key={item ? JSON.stringify([item.kind, item.projectId, item.id]) : 'text'} onMouseDown={e => e.preventDefault()} onClick={() => choose(index)}
             className={'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1 text-left text-[13px] hover:bg-[var(--bg-hover)]' + (selected === index ? ' bg-[var(--bg-hover)]' : '')}>
-            {item && <Icon size={14} className="shrink-0" />}<span>{item?.title ?? '只写文字'}
+            {item && <Icon size={14} className="shrink-0" />}<span>{item?.title ?? _t('只写文字')}
               {item && item.projectId !== currentProjectId && <small className="block text-[11px] text-[var(--ink-muted)]">{item.projectTitle}</small>}
             </span>
           </button>;

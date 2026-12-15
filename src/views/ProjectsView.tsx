@@ -24,9 +24,10 @@ import { PageAction, PageActionButton, PageTitle } from '../components/PageHeade
 import { projectHeaderStatus } from '../domain/pageStatus';
 import { todayIso } from '../utils/date';
 
+import { t as _t } from '../i18n';
 const overviewModes = [
-  { mode: 'grid', label: '总览', icon: PanelsTopLeft },
-  { mode: 'relations', label: '关系图', icon: Waypoints },
+  { mode: 'grid', label: _t('总览'), icon: PanelsTopLeft },
+  { mode: 'relations', label: _t('关系图'), icon: Waypoints },
 ] as const;
 const ProjectOverview = lazy(() => import('./projects/ProjectOverview'));
 const isLayout = (v: unknown): v is ProjectListLayout => v === 'tabs' || v === 'sidebar';
@@ -156,7 +157,7 @@ export function ProjectsView() {
     <>
       {!activeProject || !activeHealth ? (
         <EmptyState icon={FolderKanban} center className="py-20">
-          还没有项目。一个长期目标（一篇论文、一次交付、一门课）就是一条项目轨道。
+          {_t('还没有项目。一个长期目标（一篇论文、一次交付、一门课）就是一条项目轨道。')}
           <button
             type="button"
             onClick={() => setShowCreateProject(true)}
@@ -164,7 +165,7 @@ export function ProjectsView() {
             style={{ background: 'var(--accent)' }}
           >
             <Plus size={14} />
-            新建第一个项目
+            {_t('新建第一个项目')}
           </button>
         </EmptyState>
       ) : (
@@ -206,7 +207,7 @@ export function ProjectsView() {
           {/* 窄窗保留总览与关系图的文字，阶段进度在下方项目头也能看见 */}
           <h1 className="flex min-w-0 items-baseline gap-2">
             <span className="hidden shrink-0 text-sm @xl:inline" style={{ color: 'var(--ink-muted)' }}>
-              项目 ›
+              {_t('项目 ›')}
             </span>
             <ProjectSwitcherMenu
               current={activeHealth}
@@ -218,21 +219,21 @@ export function ProjectsView() {
             />
           </h1>
           {!sidebarMode && (
-            <button type="button" aria-label="新建项目" title="新建项目" onClick={() => setShowCreateProject(true)}
+            <button type="button" aria-label={_t('新建项目')} title={_t('新建项目')} onClick={() => setShowCreateProject(true)}
               className="-mx-1 flex h-7 shrink-0 items-center gap-1 rounded-[var(--radius-btn)] px-2 text-xs text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] @sm:mx-0">
-              <Plus size={13} /><span className="hidden @lg:inline">新建项目</span>
+              <Plus size={13} /><span className="hidden @lg:inline">{_t('新建项目')}</span>
             </button>
           )}
           {openHealth.length > 0 && (
             <div className="flex h-7 shrink-0 items-stretch divide-x divide-[var(--hairline)] overflow-hidden rounded-[var(--radius-btn)] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-xs text-[var(--ink-secondary)]">
               {overviewModes.map(({ mode, label, icon: Icon }) => (
-                <button key={mode} type="button" aria-label={'项目' + label} aria-haspopup="dialog"
+                <button key={mode} type="button" aria-label={_t('项目') + label} aria-haspopup="dialog"
                   className="flex items-center gap-1 px-2 hover:bg-[var(--bg-hover)] focus-visible:-outline-offset-2"
                   onClick={e => {
                     overviewButton.current = e.currentTarget;
                     setOverview({ center: activeHealth.project.status === 'done' ? openHealth[0].project.id : activeHealth.project.id, mode, filter: 'all' });
                   }}>
-                  <Icon size={14} className="hidden @sm:block" /><span><span className="hidden @sm:inline">项目</span>{label}</span>
+                  <Icon size={14} className="hidden @sm:block" /><span><span className="hidden @sm:inline">{_t('项目')}</span>{label}</span>
                 </button>
               ))}
             </div>
@@ -245,7 +246,7 @@ export function ProjectsView() {
         </PageTitle>
       )}
       {activeProject?.status !== 'done' && <PageAction>
-        <PageActionButton icon={Plus} label="新建任务" onClick={() => openTaskDialog()} />
+        <PageActionButton icon={Plus} label={_t('新建任务')} onClick={() => openTaskDialog()} />
       </PageAction>}
       {sidebarMode ? (
         <>
@@ -273,7 +274,7 @@ export function ProjectsView() {
           onClose={() => { setOverview(undefined); overviewButton.current?.focus({ preventScroll: true }); }}
           origin={state => {
             setOverview(undefined);
-            return { label: state.mode === 'grid' ? '多项目总览' : '项目关系',
+            return { label: state.mode === 'grid' ? _t('多项目总览') : _t('项目关系'),
               projectTarget: { kind: 'tab', tab: studioTab, phase: milestoneFilter, overview: state } };
           }} onProject={(id, source) => {
             remember(id, { tab: 'milestones', phase: 'all' });

@@ -4,6 +4,7 @@ import { uid } from '../domain/taskPatch';
 import type { DeliveryFile, DeliveryMaterial, FileStamp } from '../domain/types';
 import type { MaterialTarget } from './materials';
 
+import { t } from '../i18n';
 export function targetFor(projectId: string, material: DeliveryMaterial, receipt?: string, copy = false): MaterialTarget {
   return { projectId, id: material.id, root: material.value, relative: '', receipt, copy };
 }
@@ -34,16 +35,16 @@ export async function captureDelivery(files: Request[], signal: AbortSignal) {
 }
 
 export async function checkOriginal(target: MaterialTarget, material: DeliveryMaterial, force: boolean, signal: AbortSignal) {
-  if (!material.sha256) return '未记录当时版本';
+  if (!material.sha256) return t('未记录当时版本');
   try {
     const stamp = await fileStamp(target);
-    if (!stamp) return '无法核对';
-    if (!force && stamp.size === material.size && stamp.modified === material.modified) return '大小和时间一致';
-    if (!force && stamp.size !== material.size) return '验收后有修改';
+    if (!stamp) return t('无法核对');
+    if (!force && stamp.size === material.size && stamp.modified === material.modified) return t('大小和时间一致');
+    if (!force && stamp.size !== material.size) return t('验收后有修改');
     const { files: [result] } = await captureDelivery([{ target, expected: stamp, kept: false }], signal);
-    return result.sha256 === material.sha256 ? '内容一致' : '验收后有修改';
+    return result.sha256 === material.sha256 ? t('内容一致') : t('验收后有修改');
   } catch (err) {
-    return err === 'missing' ? '原件找不到' : '无法核对';
+    return err === 'missing' ? t('原件找不到') : t('无法核对');
   }
 }
 

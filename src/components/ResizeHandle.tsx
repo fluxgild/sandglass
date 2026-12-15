@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
  * 侧栏右缘的竖向拖动条：按住左右拖改宽度，双击复原，聚焦后左右键微调。
  * 只上报「按下时宽度 + 位移」的原始值，吸附、收起、限制范围由使用方决定。
  */
+import { t } from '../i18n';
 export function ResizeHandle({
   label,
   value,
@@ -13,7 +14,7 @@ export function ResizeHandle({
   onDragEnd,
   onReset,
   onStep,
-  title = '拖动调整宽度，双击恢复默认',
+  title = t('拖动调整宽度，双击恢复默认'),
   className = '',
 }: {
   label: string;

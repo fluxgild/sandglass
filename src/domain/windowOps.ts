@@ -10,6 +10,7 @@ import type { AppSettings, CompletedFocus, FocusSession, Project, SoundMode, Tas
 import { currentWaitFields } from './waiting';
 import { applyTaskPatch, buildTask } from './taskPatch';
 
+import { t as _t } from '../i18n';
 export type WindowOpBody =
   | { kind: 'task.done'; taskId: string; done: boolean; nextTaskId?: string }
   | { kind: 'todo.add'; taskId: string; title: string; waitingOn?: Task['waitingOn']; waitingFor?: string | null }
@@ -111,7 +112,7 @@ export function applyWindowOp(data: WindowOpData, op: WindowOp): Changed {
         id: op.sessionId,
         taskId: origin ? focus.taskId : null,
         projectId: origin?.projectId ?? null,
-        taskTitle: task?.title ?? origin?.title ?? '自由专注',
+        taskTitle: task?.title ?? origin?.title ?? _t('自由专注'),
         mode: focus.mode,
         durationMinutes: minutes,
         distractions: focus.distractions,

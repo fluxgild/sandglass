@@ -7,6 +7,7 @@ import { isoDateOfTs, shiftIso } from '../utils/date';
  * 界面和导出卡共用同一份项目分钟、目标刻度和四项统计。
  * stats 是那一天的统计（过去的日子按那天的记录算）；grade 今天是实时评级，过去取日结，没有日结为 null。
  */
+import { t } from '../i18n';
 export function dailyLayer(
   stats: TodayStats,
   projects: Project[],
@@ -36,20 +37,20 @@ export function dailyLayer(
     .reduce((sum, s) => sum + s.durationMinutes, 0) / 7);
   const diff = stats.focusMinutes - average;
   const compare = !stats.focusMinutes ? ''
-    : !average ? `专注 ${stats.focusMinutes} 分钟`
-    : Math.abs(diff) < 10 ? '专注和前 7 天平均差不多'
-    : `专注比前 7 天平均${diff > 0 ? '多' : '少'} ${Math.abs(diff)} 分钟`;
-  const did = [projectCount && `推进了 ${projectCount} 个项目`, stats.doneCount && `完成 ${stats.doneCount} 项`].filter(Boolean).join('、');
-  const summary = [did, compare].filter(Boolean).join('；') || `${day.today ? '今天' : '这天'}没有记录投入或成果`;
+    : !average ? t('专注 {0} 分钟', [stats.focusMinutes])
+    : Math.abs(diff) < 10 ? t('专注和前 7 天平均差不多')
+    : t('专注比前 7 天平均{0} {1} 分钟', [diff > 0 ? '多' : '少', Math.abs(diff)]);
+  const did = [projectCount && t('推进了 {0} 个项目', [projectCount]), stats.doneCount && t('完成 {0} 项', [stats.doneCount])].filter(Boolean).join('、');
+  const summary = [did, compare].filter(Boolean).join('；') || t('{0}没有记录投入或成果', [day.today ? '今天' : '这天']);
 
   const metrics = [
-    { label: '专注', value: `${stats.focusMinutes} 分钟`, detail: stats.manualMinutes ? `含补记 ${stats.manualMinutes} 分钟` : '' },
-    { label: '完成', value: `${stats.doneCount} 项`, detail: '' },
-    { label: '推进的项目', value: `${projectCount} 个`, detail: '' },
+    { label: '专注', value: t('{0} 分钟', [stats.focusMinutes]), detail: stats.manualMinutes ? t('含补记 {0} 分钟', [stats.manualMinutes]) : '' },
+    { label: '完成', value: t('{0} 项', [stats.doneCount]), detail: '' },
+    { label: t('推进的项目'), value: t('{0} 个', [projectCount]), detail: '' },
     // 过去的日子只记到日期，分不出先后，不说「最近」
-    { label: '交付变化', value: `${changed.length} 项`, detail: !changed.length ? ''
-      : day.today ? `最近更新「${changed[0].title}」· ${DELIVERABLE_STATUS_LABEL[changed[0].status]}`
-      : `「${changed[0].title}」· ${DELIVERABLE_STATUS_LABEL[changed[0].status]}${changed.length > 1 ? `，还有 ${changed.length - 1} 项` : ''}` },
+    { label: t('交付变化'), value: t('{0} 项', [changed.length]), detail: !changed.length ? ''
+      : day.today ? t('最近更新「{0}」· {1}', [changed[0].title, DELIVERABLE_STATUS_LABEL[changed[0].status]])
+      : `「${changed[0].title}」· ${DELIVERABLE_STATUS_LABEL[changed[0].status]}${changed.length > 1 ? t('，还有 {0} 项', [changed.length - 1]) : ''}` },
   ];
   return { date, today: day.today, grade: day.grade, goalMinutes, strata, summary, metrics };
 }

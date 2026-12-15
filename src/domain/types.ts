@@ -1,5 +1,8 @@
+import type { Locale } from '../i18n/types';
 import type { ProjectTemplate } from './projectTemplates';
 import type { NavPrefs } from './nav';
+import { t } from '../i18n';
+import { live } from '../i18n/live';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type MotifKey = 'sandglass' | 'tide' | 'meridian' | 'forest';
 export type MotionMode = 'system' | 'full' | 'reduce';
@@ -269,6 +272,8 @@ export interface AppSettings {
   nav: NavPrefs;
   /** 周报里带上本周的心情概况 */
   weeklyReportMood: boolean;
+  /** 界面语言 */
+  locale: Locale;
 }
 
 export const MAX_DELIVERABLE_LOOKAHEAD_DAYS = 365;
@@ -383,55 +388,55 @@ export interface CompletedFocus {
 }
 
 /** 白噪音的名字：都是真实录音（BigSoundBank，CC0），键名沿用旧版以兼容已有设置 */
-export const SOUND_LABEL: Record<SoundMode, string> = {
-  off: '静音',
-  sand: '溪流',
-  rain: '雨声',
-  deep: '海浪',
-};
-export const SOUND_OPTIONS: Array<{ key: SoundMode; label: string }> = (['off', 'sand', 'rain', 'deep'] as const).map(
-  (key) => ({ key, label: SOUND_LABEL[key] }),
+export const SOUND_LABEL: Record<SoundMode, string> = live(() => ({
+  off: t('静音'),
+  sand: t('溪流'),
+  rain: t('雨声'),
+  deep: t('海浪'),
+}));
+export const SOUND_OPTIONS: Array<{ key: SoundMode; label: string }> = live(() =>
+  (['off', 'sand', 'rain', 'deep'] as const).map((key) => ({ key, label: SOUND_LABEL[key] })),
 );
 
-export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
-  planned: '规划中',
-  active: '推进中',
-  blocked: '阻塞等待',
-  done: '已完成',
-};
+export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = live(() => ({
+  planned: t('规划中'),
+  active: t('推进中'),
+  blocked: t('阻塞等待'),
+  done: t('已完成'),
+}));
 
-export const TASK_BOARD_LABEL: Record<TaskBoardStatus, string> = {
-  todo: '待开始',
-  doing: '进行中',
+export const TASK_BOARD_LABEL: Record<TaskBoardStatus, string> = live(() => ({
+  todo: t('待开始'),
+  doing: t('进行中'),
   review: '待验收',
-  done: '已完成',
-};
+  done: t('已完成'),
+}));
 
-export const DELIVERABLE_STATUS_LABEL: Record<DeliverableStatus, string> = {
-  not_started: '未启动',
-  in_progress: '推进中',
+export const DELIVERABLE_STATUS_LABEL: Record<DeliverableStatus, string> = live(() => ({
+  not_started: t('未启动'),
+  in_progress: t('推进中'),
   review: '待验收',
-  delivered: '已交付',
+  delivered: t('已交付'),
   rework: '需返工',
-};
+}));
 
-export const LINK_KIND_LABEL: Record<ProjectLink['kind'], string> = {
-  repo: '仓库',
-  doc: '文档',
-  paper: '论文',
-  env: '环境',
-  other: '链接',
-};
+export const LINK_KIND_LABEL: Record<ProjectLink['kind'], string> = live(() => ({
+  repo: t('仓库'),
+  doc: t('文档'),
+  paper: t('论文'),
+  env: t('环境'),
+  other: t('链接'),
+}));
 
-export const NOTE_TEMPLATE_LABEL: Record<NoteTemplate, string> = {
-  quick: '随手记',
-  meeting: '会议纪要',
-  experiment: '实验记录',
-  literature: '文献书签',
-};
+export const NOTE_TEMPLATE_LABEL: Record<NoteTemplate, string> = live(() => ({
+  quick: t('随手记'),
+  meeting: t('会议纪要'),
+  experiment: t('实验记录'),
+  literature: t('文献书签'),
+}));
 
-export const READING_STATUS_LABEL: Record<ReadingStatus, string> = {
-  unread: '待读',
-  reading: '在读',
-  read: '已读',
-};
+export const READING_STATUS_LABEL: Record<ReadingStatus, string> = live(() => ({
+  unread: t('待读'),
+  reading: t('在读'),
+  read: t('已读'),
+}));

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 
 import { CodeXml, Eye } from 'lucide-react';
 import './markdownField.css';
 
+import { t } from '../i18n';
 const WritingArea = lazy(() => import('./WritingArea'));
 
 export interface MarkdownFieldProps {
@@ -38,7 +39,7 @@ export function MarkdownField({ rows = 2, className = 'text-xs', ...props }: Mar
     const min = Math.ceil(parseFloat(getComputedStyle(field.current!).fontSize || '12') * 1.625 * rows + 12);
     setHeight(Math.max(min, Math.min(Math.round(px), Math.floor(window.innerHeight * 0.7))));
   };
-  const hint = source ? '恢复即时排版' : '显示 Markdown 原文';
+  const hint = source ? t('恢复即时排版') : t('显示 Markdown 原文');
 
   return <div ref={field} className={'sg-writing ' + className} inert={props.disabled} aria-disabled={props.disabled}
     style={{ '--writing-min': (rows * 1.625) + 'em', '--writing-height': height && 'min(' + height + 'px, 70vh)',
@@ -47,9 +48,9 @@ export function MarkdownField({ rows = 2, className = 'text-xs', ...props }: Mar
       {visible && <Suspense fallback={null}><WritingArea {...props} source={source} /></Suspense>}
     </div>
     <div className="sg-writing-edge">
-      <div role="separator" aria-orientation="horizontal" tabIndex={0} aria-label={'调整' + props.label + '高度'}
-        aria-valuenow={height} aria-valuetext={height ? height + ' 像素' : '自动高度'}
-        title="上下拖动调整高度，双击恢复自动高度" className="sg-writing-grip"
+      <div role="separator" aria-orientation="horizontal" tabIndex={0} aria-label={t('调整') + props.label + t('高度')}
+        aria-valuenow={height} aria-valuetext={height ? height + t(' 像素') : t('自动高度')}
+        title={t('上下拖动调整高度，双击恢复自动高度')} className="sg-writing-grip"
         onPointerDown={e => {
           if (e.button !== 0 || drag.current) return;
           e.preventDefault();

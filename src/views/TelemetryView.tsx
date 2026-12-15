@@ -3,14 +3,15 @@ import { ReviewArchive } from './review/ReviewArchive';
 import { ReviewData } from './review/ReviewData';
 import { ReviewPeriod } from './review/ReviewPeriod';
 
-const tabs = [{ id: 'day', title: '复盘' }, { id: 'data', title: '数据' }, { id: 'archive', title: '档案' }] as const;
+import { t } from '../i18n';
+const tabs = [{ id: 'day', title: t('复盘') }, { id: 'data', title: t('数据') }, { id: 'archive', title: t('档案') }] as const;
 
 export function TelemetryView() {
   const tab = useSandglassStore((s) => s.reviewTab);
   const setTab = useSandglassStore((s) => s.setReviewTab);
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div role="tablist" aria-label="复盘视角" className="flex gap-3 border-b border-[var(--hairline)]">
+      <div role="tablist" aria-label={t('复盘视角')} className="flex gap-3 border-b border-[var(--hairline)]">
         {tabs.map(({ id, title }, i) => (
           <button key={id} type="button" role="tab" id={`review-tab-${id}`} aria-controls="review-panel" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1}
             className={`border-b-2 px-2 pb-2 text-sm font-semibold ${tab === id ? 'border-[var(--accent)] text-[var(--accent-ink)]' : 'border-transparent text-[var(--ink-muted)]'}`}

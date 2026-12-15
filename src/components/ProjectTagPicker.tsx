@@ -3,6 +3,7 @@ import { Plus, Settings2 } from 'lucide-react';
 import { useSandglassStore } from '../store/useSandglassStore';
 import { isImeKey } from '../utils/ime';
 
+import { t as _t } from '../i18n';
 const chip = (on: boolean) => ({
   background: on ? 'var(--accent-soft)' : 'var(--badge-bg)',
   color: on ? 'var(--accent-ink)' : 'var(--ink-secondary)',
@@ -30,7 +31,7 @@ export function ProjectTagChips({ value, onChange }: { value: string; onChange: 
         </button>
       ))}
       <button type="button" onClick={() => onChange('')} aria-pressed={value === ''} className="rounded-[var(--radius-sm)] px-2.5 py-1 font-medium" style={chip(value === '')}>
-        未分类
+        {_t('未分类')}
       </button>
       {adding ? (
         <input
@@ -50,7 +51,7 @@ export function ProjectTagChips({ value, onChange }: { value: string; onChange: 
               setAdding(false);
             }
           }}
-          placeholder="新分类名"
+          placeholder={_t('新分类名')}
           className="w-24 rounded-[var(--radius-sm)] px-2 py-1 outline-none"
           style={{ background: 'var(--bg-surface)', border: '1px solid var(--accent)', color: 'var(--ink-primary)' }}
         />
@@ -62,7 +63,7 @@ export function ProjectTagChips({ value, onChange }: { value: string; onChange: 
           style={{ border: '1px dashed var(--hairline-strong, var(--hairline))', color: 'var(--ink-muted)' }}
         >
           <Plus size={11} />
-          新分类
+          {_t('新分类')}
         </button>
       )}
     </div>
@@ -98,12 +99,12 @@ export function ProjectTagMenu({ projectId, tag }: { projectId: string; tag: str
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title="分类：用于首页筛选，点击更换"
+        title={_t('分类：用于首页筛选，点击更换')}
         aria-expanded={open}
         className="rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-80"
         style={tag ? { background: 'var(--accent-soft)', color: 'var(--accent-ink)' } : { border: '1px dashed var(--hairline)', color: 'var(--ink-muted)' }}
       >
-        {tag ? `#${tag}` : '未分类'}
+        {tag ? `#${tag}` : _t('未分类')}
       </button>
       {open && (
         <div
@@ -124,7 +125,7 @@ export function ProjectTagMenu({ projectId, tag }: { projectId: string; tag: str
             style={{ color: 'var(--ink-muted)' }}
           >
             <Settings2 size={11} />
-            在设置里管理分类与模板
+            {_t('在设置里管理分类与模板')}
           </button>
         </div>
       )}

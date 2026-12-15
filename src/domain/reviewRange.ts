@@ -3,6 +3,7 @@ import { isManualSession, type TodayStats } from './telemetry';
 import type { DayGrade, GradeLetter, SandglassSnapshot } from './types';
 import { isoDateOfTs, shiftIso } from '../utils/date';
 
+import { t as _t } from '../i18n';
 export interface RangeStratum {
   projectId: string | null;
   label: string;
@@ -32,7 +33,7 @@ export function reviewRange(s: Input, start: string, end: string, prev: { start:
   const projectMap = new Map(s.projects.map((p) => [p.id, p]));
   const stratum = (projectId: string | null): RangeStratum => {
     const p = projectId ? projectMap.get(projectId) : undefined;
-    return { projectId, label: p ? p.title : '日常推进', color: p ? p.color : 'var(--ink-muted)', minutes: 0 };
+    return { projectId, label: p ? p.title : _t('日常推进'), color: p ? p.color : 'var(--ink-muted)', minutes: 0 };
   };
   const group = (pairs: Array<[string | null, number]>) => {
     const out = new Map<string | null, RangeStratum>();

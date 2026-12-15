@@ -8,6 +8,7 @@ import { PROJECT_SIDEBAR, PROJECT_SIDEBAR_DEFAULT } from './projectListPrefs';
 import { SortableProjectRows, SwitcherRow } from './ProjectTabs';
 import { EmptyState } from '../../components/EmptyState';
 
+import { t } from '../../i18n';
 export type ProjectListLayout = 'tabs' | 'sidebar';
 
 const iconBtn =
@@ -62,11 +63,11 @@ export function ProjectSidebar({
 
   const handle = (
     <ResizeHandle
-      label="调整项目侧栏宽度"
+      label={t('调整项目侧栏宽度')}
       value={shownWidth}
       min={PROJECT_SIDEBAR.min}
       max={PROJECT_SIDEBAR.max}
-      title={shownCollapsed ? '往右拖动展开项目侧栏' : '拖动调整宽度，往左拖到底收起；双击恢复默认'}
+      title={shownCollapsed ? t('往右拖动展开项目侧栏') : t('拖动调整宽度，往左拖到底收起；双击恢复默认')}
       onDrag={(raw) => setPreview(resolveSidebarDrag(raw, PROJECT_SIDEBAR))}
       onDragEnd={(raw) => {
         setPreview(null);
@@ -93,13 +94,13 @@ export function ProjectSidebar({
   // 收起和展开共用同一个外壳和拖动条：拖动途中在两种形态间切换时，拖动条不会被换掉
   return (
     <aside
-      aria-label={shownCollapsed ? '项目列表（已收起）' : '项目列表'}
+      aria-label={shownCollapsed ? t('项目列表（已收起）') : t('项目列表')}
       className={`${frame} relative`}
       style={{ width: shownWidth, borderRight: '1px solid var(--hairline)' }}
     >
       {shownCollapsed ? (
         <div className="flex min-h-0 flex-1 flex-col items-center gap-1 pr-1.5" style={{ color: 'var(--ink-muted)' }}>
-          <button type="button" onClick={() => onCollapsedChange(false)} title="展开项目侧栏" aria-label="展开项目侧栏" className={iconBtn}>
+          <button type="button" onClick={() => onCollapsedChange(false)} title={t('展开项目侧栏')} aria-label={t('展开项目侧栏')} className={iconBtn}>
             <PanelLeftOpen size={15} />
           </button>
           <div className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto overscroll-contain pt-1">
@@ -129,7 +130,7 @@ export function ProjectSidebar({
               );
             })}
           </div>
-          <button type="button" onClick={onCreate} title="新建项目" aria-label="新建项目" className={iconBtn}>
+          <button type="button" onClick={onCreate} title={t('新建项目')} aria-label={t('新建项目')} className={iconBtn}>
             <Plus size={15} />
           </button>
         </div>
@@ -137,21 +138,21 @@ export function ProjectSidebar({
         <>
           <div className="flex h-8 shrink-0 items-center gap-0.5 pl-2 pr-2" style={{ color: 'var(--ink-muted)' }}>
             <span className="flex-1 truncate text-xs font-medium">
-              项目 <span className="font-mono-num">{open.length}</span>
+              {t('项目')} <span className="font-mono-num">{open.length}</span>
             </span>
-            <button type="button" onClick={onCreate} title="新建项目" aria-label="新建项目" className={iconBtn}>
+            <button type="button" onClick={onCreate} title={t('新建项目')} aria-label={t('新建项目')} className={iconBtn}>
               <Plus size={15} />
             </button>
-            <button type="button" onClick={() => onLayoutChange('tabs')} title="改为横排标签" aria-label="改为横排标签" className={iconBtn}>
+            <button type="button" onClick={() => onLayoutChange('tabs')} title={t('改为横排标签')} aria-label={t('改为横排标签')} className={iconBtn}>
               <PanelTop size={15} />
             </button>
-            <button type="button" onClick={() => onCollapsedChange(true)} title="收起项目侧栏" aria-label="收起项目侧栏" className={iconBtn}>
+            <button type="button" onClick={() => onCollapsedChange(true)} title={t('收起项目侧栏')} aria-label={t('收起项目侧栏')} className={iconBtn}>
               <PanelLeftClose size={15} />
             </button>
           </div>
 
           <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pr-2">
-            {open.length === 0 && <EmptyState icon={FolderKanban} className="px-2">没有进行中的项目</EmptyState>}
+            {open.length === 0 && <EmptyState icon={FolderKanban} className="px-2">{t('没有进行中的项目')}</EmptyState>}
             <SortableProjectRows items={open} selectedId={selectedId} onPick={onSelect} onMove={onMove} />
 
             {archived.length > 0 && (
@@ -164,7 +165,7 @@ export function ProjectSidebar({
                   style={{ borderTop: '1px solid var(--hairline)' }}
                 >
                   <ChevronRight size={12} className={`transition-transform duration-150 ${showArchived ? 'rotate-90' : ''}`} />
-                  已归档 <span className="font-mono-num">{archived.length}</span>
+                  {t('已归档')} <span className="font-mono-num">{archived.length}</span>
                 </button>
                 {showArchived &&
                   archived.map((h) => (

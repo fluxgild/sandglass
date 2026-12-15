@@ -5,6 +5,7 @@ import { AnchoredPopover } from '../../components/AnchoredPopover';
 import { Segmented } from '../../components/Segmented';
 import type { useMaterialBrowser } from './useMaterialBrowser';
 
+import { t } from '../../i18n';
 type Browser = ReturnType<typeof useMaterialBrowser>;
 const modified = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 const icon = 'flex size-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]';
@@ -17,11 +18,11 @@ export function MaterialActions({ name, relative, read }: { name: string; relati
     if (anchor.current) void read(anchor.current, relative, action);
   };
   return <>
-    <button type="button" ref={anchor} className={'sg-material-actions ' + icon} aria-label={name + ' 的更多操作'} aria-expanded={open}
+    <button type="button" ref={anchor} className={'sg-material-actions ' + icon} aria-label={name + t(' 的更多操作')} aria-expanded={open}
       onClick={() => setOpen(!open)}><Ellipsis size={14}/></button>
-    {open && <AnchoredPopover anchor={anchor} open width={182} label="材料操作" onClose={() => setOpen(false)}>
-      <button type="button" className="sg-menu-item w-full hover:bg-[var(--bg-hover)]" onClick={() => choose('open')}><ExternalLink size={13}/>用默认应用打开</button>
-      <button type="button" className="sg-menu-item w-full hover:bg-[var(--bg-hover)]" onClick={() => choose('reveal')}><FolderOpen size={13}/>在{fileManager}中显示</button>
+    {open && <AnchoredPopover anchor={anchor} open width={182} label={t('材料操作')} onClose={() => setOpen(false)}>
+      <button type="button" className="sg-menu-item w-full hover:bg-[var(--bg-hover)]" onClick={() => choose('open')}><ExternalLink size={13}/>{t('用默认应用打开')}</button>
+      <button type="button" className="sg-menu-item w-full hover:bg-[var(--bg-hover)]" onClick={() => choose('reveal')}><FolderOpen size={13}/>{t('在{0}中显示', [fileManager])}</button>
     </AnchoredPopover>}
   </>;
 }
@@ -36,19 +37,19 @@ export const MaterialFolder = memo(function MaterialFolder({ folder, read }: { f
     if (!recent) scroll.current = 0;
   }, [folder, recent]);
   return <div className="mb-1 ml-2 min-w-0 border-l border-[var(--hairline-strong)] pl-2 text-xs">
-    {relative && <button type="button" className="sg-link flex w-full items-center gap-1 py-1" aria-label="上一级目录"
+    {relative && <button type="button" className="sg-link flex w-full items-center gap-1 py-1" aria-label={t('上一级目录')}
       title={relative} onClick={e => void read(e.currentTarget, up)}><ChevronLeft size={13}/><span className="truncate">{relative}</span></button>}
     <div className="flex items-center justify-between gap-1 py-1">
-      <Segmented label="浏览材料" value={recent ? 'recent' : 'inspect'}
-        options={[{ key: 'inspect', label: '目录' }, { key: 'recent', label: '最近改动' }]}
+      <Segmented label={t('浏览材料')} value={recent ? 'recent' : 'inspect'}
+        options={[{ key: 'inspect', label: t('目录') }, { key: 'recent', label: t('最近改动') }]}
         onChange={action => {
           if (!list.current || recent === (action === 'recent')) return;
           if (!recent) scroll.current = list.current.scrollTop;
           void read(list.current, relative, action);
         }} />
-      <button type="button" className={icon} aria-label="刷新目录" title="刷新" onClick={e => void read(e.currentTarget, relative, recent ? 'recent' : 'inspect')}><RefreshCw size={12}/></button>
+      <button type="button" className={icon} aria-label={t('刷新目录')} title={t('刷新')} onClick={e => void read(e.currentTarget, relative, recent ? 'recent' : 'inspect')}><RefreshCw size={12}/></button>
     </div>
-    <div ref={list} className="max-h-[218px] overflow-y-auto overscroll-contain" aria-label={recent ? '最近修改的文件' : '目录内容'}>
+    <div ref={list} className="max-h-[218px] overflow-y-auto overscroll-contain" aria-label={recent ? t('最近修改的文件') : t('目录内容')}>
       {entries.map(entry => {
         const path = [relative, entry.relative].filter(Boolean).join('/');
         const where = recent && entry.relative !== entry.name && entry.relative.slice(0, -entry.name.length);
@@ -64,13 +65,13 @@ export const MaterialFolder = memo(function MaterialFolder({ folder, read }: { f
           <MaterialActions name={entry.name} relative={path} read={read}/>
         </div>;
       })}
-      {!entries.length && <p className="px-1 py-3 text-[var(--ink-muted)]">{recent ? '没有找到最近修改的文件' : '目录里没有可显示的内容'}</p>}
+      {!entries.length && <p className="px-1 py-3 text-[var(--ink-muted)]">{recent ? t('没有找到最近修改的文件') : t('目录里没有可显示的内容')}</p>}
     </div>
-    {partial && <p className="py-1 text-[var(--ink-muted)]">仅显示已读取范围内的结果</p>}
+    {partial && <p className="py-1 text-[var(--ink-muted)]">{t('仅显示已读取范围内的结果')}</p>}
     {(more || offset > 0) && <div className="flex items-center justify-between py-1">
-      <button type="button" disabled={!offset} className="sg-link disabled:opacity-40" onClick={e => void read(e.currentTarget, relative, 'inspect', Math.max(0, offset - 200))}>上一批</button>
+      <button type="button" disabled={!offset} className="sg-link disabled:opacity-40" onClick={e => void read(e.currentTarget, relative, 'inspect', Math.max(0, offset - 200))}>{t('上一批')}</button>
       <span className="font-mono-num text-[var(--ink-muted)]">{offset + 1} – {offset + entries.length}</span>
-      <button type="button" disabled={!more} className="sg-link disabled:opacity-40" onClick={e => void read(e.currentTarget, relative, 'inspect', offset + entries.length)}>下一批</button>
+      <button type="button" disabled={!more} className="sg-link disabled:opacity-40" onClick={e => void read(e.currentTarget, relative, 'inspect', offset + entries.length)}>{t('下一批')}</button>
     </div>}
   </div>;
 });

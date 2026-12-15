@@ -14,6 +14,7 @@ import { SideColumn } from './today/SideColumn';
 /* ================================================================
  * 推进态：主视觉缩成焦点带左侧仪表，其余模块按主题动效入场
  * ================================================================ */
+import { t } from '../i18n';
 function DetailHome({ m }: { m: HomeModel }) {
   const entrance = useHomeEntrance();
   return (
@@ -107,7 +108,7 @@ export function TodayView() {
   return (
     <div ref={rootRef} className={homeMode === 'calm' ? 'h-full' : undefined}>
       <PageAction>
-        <PageActionButton icon={Plus} label="新建任务" onClick={() => openTaskDialog()} />
+        <PageActionButton icon={Plus} label={t('新建任务')} onClick={() => openTaskDialog()} />
       </PageAction>
       <LayoutGroup id="home">
         {homeMode === 'calm' ? <CalmHome m={m} onExpand={() => switchTo('detail')} /> : <DetailHome m={m} />}

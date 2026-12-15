@@ -3,6 +3,7 @@ import { CircleHelp } from 'lucide-react';
 import { AnchoredPopover } from '../../components/AnchoredPopover';
 
 /** 问号或「怎么算的」：点开看算法 */
+import { t } from '../../i18n';
 export function HowButton({ label, how, text }: { label: string; how: ReactNode; text?: string }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -12,14 +13,14 @@ export function HowButton({ label, how, text }: { label: string; how: ReactNode;
         ref={anchor}
         type="button"
         aria-expanded={open}
-        aria-label={`${label}怎么算的`}
+        aria-label={t('{0}怎么算的', [label])}
         onClick={() => setOpen(!open)}
         className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] px-1 py-0.5 text-[11px] text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-secondary)]"
       >
         <CircleHelp size={12} aria-hidden="true" />
         {text}
       </button>
-      <AnchoredPopover anchor={anchor} open={open} onClose={() => setOpen(false)} width={280} label={`${label}怎么算的`}>
+      <AnchoredPopover anchor={anchor} open={open} onClose={() => setOpen(false)} width={280} label={t('{0}怎么算的', [label])}>
         <p className="px-1 py-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">{how}</p>
       </AnchoredPopover>
     </>
@@ -44,7 +45,7 @@ export function DataCard({ title, sub, note, how, children, className = '' }: {
       <div className="min-w-0 flex-1">{children}</div>
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-[var(--hairline-strong)] pt-2.5">
         <span className="min-w-0 text-xs text-[var(--accent-ink)]">{note}</span>
-        <HowButton label={title} how={how} text="怎么算的" />
+        <HowButton label={title} how={how} text={t('怎么算的')} />
       </div>
     </section>
   );

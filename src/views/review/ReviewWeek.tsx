@@ -16,6 +16,7 @@ import { RangeLayerCard, StrataBar } from './RangeLayerCard';
 import { ReviewExportMenu } from './ReviewExportMenu';
 
 /** 复盘 · 周：一天一格（点一格进「日」），下面是排好版的周报，右边本周沙层 */
+import { t } from '../../i18n';
 export function ReviewWeek({ start, today }: { start: string; today: string }) {
   const live = useTodayStats();
   const projects = useSandglassStore((s) => s.projects);
@@ -45,30 +46,30 @@ export function ReviewWeek({ start, today }: { start: string; today: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(markdown);
-      toast(`已复制第 ${report.weekNumber} 周周报 Markdown`);
+      toast(t('已复制第 {0} 周周报 Markdown', [report.weekNumber]));
     } catch {
       const saved = await desktopBridge.saveTextFile(fileName, markdown);
-      if (saved) toast(`已保存周报：${saved}`);
+      if (saved) toast(t('已保存周报：{0}', [saved]));
     }
   }
   async function save() {
     const saved = await desktopBridge.saveTextFile(fileName, markdown);
-    if (saved) toast(`已保存周报：${saved}`);
+    if (saved) toast(t('已保存周报：{0}', [saved]));
   }
 
   return (
     <>
       <PageAction><ReviewExportMenu items={[
-        { icon: Copy, label: '复制周报（Markdown）', run: () => void copy() },
-        { icon: Download, label: '保存周报（.md）', run: () => void save() },
+        { icon: Copy, label: t('复制周报（Markdown）'), run: () => void copy() },
+        { icon: Download, label: t('保存周报（.md）'), run: () => void save() },
       ]} /></PageAction>
       <div className="@container">
         <div className="grid items-start gap-4 @min-[640px]:grid-cols-[minmax(0,1fr)_minmax(270px,32%)]">
           <div className="grid min-w-0 gap-4">
-            <section className="sg-l1 min-w-0 p-5" aria-label="这一周">
+            <section className="sg-l1 min-w-0 p-5" aria-label={t('这一周')}>
               <div className="mb-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <h2 className="sg-section-title">这一周</h2>
-                <span className="text-xs text-[var(--ink-muted)]">每天的专注时长；细条按项目分色，满格是每日目标 {formatHoursShort(goal)}</span>
+                <h2 className="sg-section-title">{t('这一周')}</h2>
+                <span className="text-xs text-[var(--ink-muted)]">{t('每天的专注时长；细条按项目分色，满格是每日目标')} {formatHoursShort(goal)}</span>
               </div>
               <div className="grid grid-cols-7 gap-1.5">
                 {range.days.map((d) => (
@@ -95,16 +96,16 @@ export function ReviewWeek({ start, today }: { start: string; today: string }) {
                 </div>
               )}
             </section>
-            <section className="sg-l1 min-w-0 p-5" aria-label="周报">
+            <section className="sg-l1 min-w-0 p-5" aria-label={t('周报')}>
               <div className="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
-                <h2 className="sg-section-title">周报</h2>
-                <span className="num text-xs text-[var(--ink-muted)]">第 {report.weekNumber} 周 · {start.slice(5)} – {end.slice(5)}</span>
+                <h2 className="sg-section-title">{t('周报')}</h2>
+                <span className="num text-xs text-[var(--ink-muted)]">{t('第 {0} 周 · {1} – {2}', [report.weekNumber, start.slice(5), end.slice(5)])}</span>
                 <label className="ml-auto flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
                   <input type="checkbox" className="h-3.5 w-3.5 accent-[var(--accent)]" checked={settings.weeklyReportMood} onChange={(e) => void updateSettings({ weeklyReportMood: e.target.checked })} />
-                  带上心情
+                  {t('带上心情')}
                 </label>
                 <button type="button" onClick={() => void copy()} className="flex h-7 items-center gap-1.5 rounded-[var(--radius-btn)] border border-[var(--hairline-strong)] px-2.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]">
-                  <Copy size={12} aria-hidden="true" />复制
+                  <Copy size={12} aria-hidden="true" />{t('复制')}
                 </button>
               </div>
               <div className="sg-prose min-w-0 text-[13px]">
@@ -112,7 +113,7 @@ export function ReviewWeek({ start, today }: { start: string; today: string }) {
               </div>
             </section>
           </div>
-          <RangeLayerCard title={layerTitle(MOTIFS[settings.motif], '本周')} code={`WK${report.weekNumber}`} range={range} unit="周" />
+          <RangeLayerCard title={layerTitle(MOTIFS[settings.motif], t('本周'))} code={`WK${report.weekNumber}`} range={range} unit="周" />
         </div>
       </div>
     </>

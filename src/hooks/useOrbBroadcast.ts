@@ -6,11 +6,11 @@ import { showMainContent } from '../platform/orbActions';
 export function useOrbBroadcast(enabled: boolean, stats: OrbStats) {
   const latest = useRef(stats);
   latest.current = stats;
-  const { focusMinutes, motif, themeMode, unit } = stats;
+  const { focusMinutes, motif, themeMode, unit, locale } = stats;
 
   useEffect(() => {
-    if (enabled) void orbBridge.broadcast({ focusMinutes, motif, themeMode, unit });
-  }, [enabled, focusMinutes, motif, themeMode, unit]);
+    if (enabled) void orbBridge.broadcast({ focusMinutes, motif, themeMode, unit, locale });
+  }, [enabled, focusMinutes, motif, themeMode, unit, locale]);
 
   useEffect(() => {
     if (!enabled) return;

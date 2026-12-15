@@ -1,6 +1,7 @@
 import { useSandglassStore } from '../store/useSandglassStore';
 import { orbBridge } from './orb';
 
+import { t } from '../i18n';
 const FADE_MS = 110;
 
 /** 主窗口内容在收起前淡出（index.css 的 html.sg-to-orb），窗口回来后淡入 */
@@ -25,9 +26,9 @@ export async function collapseToOrb(): Promise<void> {
   if (!reduce) await new Promise((resolve) => window.setTimeout(resolve, FADE_MS));
   try {
     if (await orbBridge.collapse(anchor, !reduce)) return;
-    showToast('小条只在桌面端可用');
+    showToast(t('小条只在桌面端可用'));
   } catch {
-    showToast('没收起来，请再试一次');
+    showToast(t('没收起来，请再试一次'));
   }
   showMainContent();
 }

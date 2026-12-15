@@ -24,6 +24,7 @@ import { getWeekDates, parseIsoDate, shiftIso, todayIso, weekdayShort } from '..
 import { ScheduleToolbar } from './ScheduleToolbar';
 import { dayLabel, hhmm, useScheduleDrag, type DragData, type Slot } from './useScheduleDrag';
 
+import { t as _t } from '../../i18n';
 const PH = 40; // 每小时多高
 const BLOCK_TOP_INSET = 1; // 时间块和网格线之间的像素间距
 const GUTTER = 48;
@@ -45,8 +46,8 @@ const minutesNow = () => {
 function weekLabel(dates: string[], today: string) {
   const a = parseIsoDate(dates[0]);
   const b = parseIsoDate(dates[6]);
-  const end = a.getMonth() === b.getMonth() ? `${b.getDate()} 日` : `${b.getMonth() + 1} 月 ${b.getDate()} 日`;
-  return `${a.getMonth() + 1} 月 ${a.getDate()} 日 – ${end}${dates.includes(today) ? ' · 本周' : ''}`;
+  const end = a.getMonth() === b.getMonth() ? _t('{0} 日', [b.getDate()]) : _t('{0} 月 {1} 日', [b.getMonth() + 1, b.getDate()]);
+  return _t('{0} 月 {1} 日 – {2}{3}', [a.getMonth() + 1, a.getDate(), end, dates.includes(today) ? ' · 本周' : '']);
 }
 
 /** 日历 · 周：7 列时间网格，上面一条「未定时」。拖时间块改日期和时段，拖下边缘改结束时间（F6） */
@@ -160,14 +161,14 @@ export function WeekView({ tabs, panel, anchor, setAnchor, selectedDay, onPickDa
     resizedAt.current = Date.now();
     if (resize.end === resize.from) return;
     void updateTask(resize.task.id, scheduleAfterMove(resize.task, { kind: 'end', end: resize.end }));
-    showToast(`「${resize.task.title}」改到 ${dayLabel(resize.date)} ${hhmm(resize.start)}–${hhmm(resize.end)}`);
+    showToast(_t('「{0}」改到 {1} {2}–{3}', [resize.task.title, dayLabel(resize.date), hhmm(resize.start), hhmm(resize.end)]));
   };
 
   const hourLabels = Array.from({ length: 23 }, (_, i) => i + 1).filter((h) => !timedTarget || Math.abs(h * 60 - timedTarget.start) > 12);
 
   return (
     <DndContext {...drag.dnd}>
-      <PageStatus>{`${dates[0].slice(5)} → ${dates[6].slice(5)} · ${dates.includes(today) ? '本周' : ''}排了 ${total} 项`}</PageStatus>
+      <PageStatus>{_t('{0} → {1} · {2}排了 {3} 项', [dates[0].slice(5), dates[6].slice(5), dates.includes(today) ? '本周' : '', total])}</PageStatus>
       <ScheduleToolbar
         unit="week"
         label={weekLabel(dates, today)}
@@ -193,7 +194,7 @@ export function WeekView({ tabs, panel, anchor, setAnchor, selectedDay, onPickDa
                   type="button"
                   onClick={() => onPickDay(selectedDay === date ? null : date)}
                   id={'calendar-date-' + date} aria-pressed={selectedDay === date}
-                  aria-label={`${dayLabel(date)}，查看这天的安排`}
+                  aria-label={_t('{0}，查看这天的安排', [dayLabel(date)])}
                   className="flex min-w-0 items-center gap-1 px-1.5 py-2 text-left text-[11px] @min-[780px]:text-xs hover:bg-[var(--bg-hover)]"
                   style={{
                     borderLeft: '1px solid var(--hairline)',
@@ -209,7 +210,7 @@ export function WeekView({ tabs, panel, anchor, setAnchor, selectedDay, onPickDa
                       className="inline-flex shrink-0 items-center gap-0.5 rounded-[var(--radius-sm)] px-1 text-[10.5px] font-semibold"
                       style={{ background: 'var(--badge-bg)', color: 'var(--ink-secondary)' }}
                     >
-                      <Flag size={10} />截止
+                      <Flag size={10} />{_t('截止')}
                     </span>
                   )}
                 </button>
@@ -219,13 +220,13 @@ export function WeekView({ tabs, panel, anchor, setAnchor, selectedDay, onPickDa
 
           {dates.some((date) => marks.has(date)) && (
             <div className="grid border-b border-[var(--hairline)] bg-[var(--bg-elevated)]" style={{ gridTemplateColumns: COLS }}>
-              <div className="px-1 py-1.5 text-right text-[10.5px] text-[var(--ink-muted)]">节点</div>
+              <div className="px-1 py-1.5 text-right text-[10.5px] text-[var(--ink-muted)]">{_t('节点')}</div>
               {dates.map((date) => {
                 const events = marks.get(date) ?? [];
                 return <div key={date} className="min-w-0 border-l border-[var(--hairline)] p-1">
                   {events.slice(0, 2).map((mark) => <CalendarMarkLink key={mark.projectId + ':' + mark.kind + ':' + mark.id}
                     mark={mark} project={projectById.get(mark.projectId)!} onPhase={(p, m) => onPickDay(date, p, m)} />)}
-                  {events.length > 2 && <button type="button" onClick={() => onPickDay(date)} className="sg-link text-[11px]">另 {events.length - 2} 项</button>}
+                  {events.length > 2 && <button type="button" onClick={() => onPickDay(date)} className="sg-link text-[11px]">{_t('另 {0} 项', [events.length - 2])}</button>}
                 </div>;
               })}
             </div>
@@ -233,7 +234,7 @@ export function WeekView({ tabs, panel, anchor, setAnchor, selectedDay, onPickDa
 
           {/* 未定时：拖进网格定时段，拖回来取消时段 */}
           <div className="grid" style={{ gridTemplateColumns: COLS, borderBottom: '1px solid var(--hairline-strong)' }}>
-            <div className="px-1 py-1.5 text-right text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>未定时</div>
+            <div className="px-1 py-1.5 text-right text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{_t('未定时')}</div>
             {days.map(({ date, untimed }) => {
               const drop = target?.start === null && target.date === date;
               const shown = drag.visibleTasks(untimed, date, UNTIMED_LIMIT);
@@ -265,7 +266,7 @@ export function WeekView({ tabs, panel, anchor, setAnchor, selectedDay, onPickDa
                     <button
                       type="button"
                       onClick={() => onPickDay(date)}
-                      title="在右边看这天的全部安排"
+                      title={_t('在右边看这天的全部安排')}
                       className="self-start rounded-[var(--radius-sm)] px-0.5 text-left text-[11px] hover:bg-[var(--bg-hover)]"
                       style={{ color: 'var(--ink-muted)' }}
                     >
@@ -275,7 +276,7 @@ export function WeekView({ tabs, panel, anchor, setAnchor, selectedDay, onPickDa
                   {drop && moving && (
                     <>
                       <ChipFace task={moving.task} color={projectById.get(moving.task.projectId ?? '')?.color ?? 'var(--accent)'} lifted late={scheduledAfterDue(moving.task, date)} />
-                      {moving.from.start !== null && <span className="text-center text-[10.5px]" style={{ color: 'var(--accent-ink)' }}>放这里取消时段</span>}
+                      {moving.from.start !== null && <span className="text-center text-[10.5px]" style={{ color: 'var(--accent-ink)' }}>{_t('放这里取消时段')}</span>}
                     </>
                   )}
                 </div>
@@ -421,7 +422,7 @@ function BlockFace({ task, label, height, color, late, lifted, ghost, resizing }
       )}
       {late && height >= 34 && (
         <span className="mt-0.5 inline-flex rounded-[var(--radius-sm)] px-1 text-[10px] font-semibold" style={{ background: 'var(--danger-soft)', color: 'var(--danger)' }}>
-          晚于截止 {task.dueDate?.slice(5)}
+          {_t('晚于截止')} {task.dueDate?.slice(5)}
         </span>
       )}
     </div>
@@ -452,7 +453,7 @@ function WeekBlock({ task, date, start, end, lane, color, ghost, resizing, onOpe
       {...listeners}
       data-drag-item
       title={path}
-      aria-label={`${task.title}，${dayLabel(date)} ${hhmm(start)}–${hhmm(end)}${late ? '，晚于截止' : ''}`}
+      aria-label={`${task.title}，${dayLabel(date)} ${hhmm(start)}–${hhmm(end)}${late ? _t('，晚于截止') : ''}`}
       onClick={onOpen}
       id={'calendar-task-' + task.id}
       onKeyDown={onKeyDown}
@@ -485,7 +486,7 @@ function WeekBlock({ task, date, start, end, lane, color, ghost, resizing, onOpe
       )}
       {resizing && (
         <span className="pointer-events-none absolute -bottom-5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-[var(--radius-sm)] px-1.5 text-[10px] font-semibold" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>
-          共 {formatLength(end - start)}
+          {_t('共')} {formatLength(end - start)}
         </span>
       )}
     </div>
@@ -493,7 +494,7 @@ function WeekBlock({ task, date, start, end, lane, color, ghost, resizing, onOpe
 }
 
 const formatLength = (minutes: number) =>
-  minutes < 60 ? `${minutes} 分钟` : minutes % 60 ? `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分` : `${minutes / 60} 小时`;
+  minutes < 60 ? _t('{0} 分钟', [minutes]) : minutes % 60 ? _t('{0} 小时 {1} 分', [Math.floor(minutes / 60), minutes % 60]) : _t('{0} 小时', [minutes / 60]);
 
 /** 「未定时」里的一项：拖进网格定时段 */
 function ChipFace({ task, color, late, lifted, ghost }: { task: Task; color: string; late: boolean; lifted?: boolean; ghost?: boolean }) {
@@ -511,9 +512,9 @@ function ChipFace({ task, color, late, lifted, ghost }: { task: Task; color: str
             opacity: task.done ? 0.5 : 1,
           }}
     >
-      {!task.scheduledDate && <Flag size={9} className="shrink-0" style={{ color: 'var(--ink-muted)' }} aria-label="只有截止日" />}
+      {!task.scheduledDate && <Flag size={9} className="shrink-0" style={{ color: 'var(--ink-muted)' }} aria-label={_t('只有截止日')} />}
       <span className={`truncate ${task.done ? 'line-through' : ''}`}>{task.title}</span>
-      {late && <CircleAlert size={10} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label="晚于截止" />}
+      {late && <CircleAlert size={10} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={_t('晚于截止')} />}
     </span>
   );
 }
@@ -536,7 +537,7 @@ function UntimedChip({ task, date, color, ghost, onOpen, onKeyDown }: {
       {...listeners}
       data-drag-item
       title={path}
-      aria-label={`${task.title}，${dayLabel(date)} 未定时${late ? '，晚于截止' : ''}`}
+      aria-label={_t('{0}，{1} 未定时{2}', [task.title, dayLabel(date), late ? '，晚于截止' : ''])}
       onClick={onOpen}
       id={'calendar-task-' + task.id}
       onKeyDown={onKeyDown}

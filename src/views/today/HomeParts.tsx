@@ -12,6 +12,7 @@ import { type HomeModel, usePrimaryActions } from './useHomeModel';
 /* ================================================================
  * 主视觉、计时数字、主按钮：两种形态共享 layoutId
  * ================================================================ */
+import { t } from '../../i18n';
 export function HomeHero({ m, size }: { m: HomeModel; size: number | string }) {
   const { settings, appearance, hero, clock, sandBurstTick, motion: tm, copy } = m;
   return (
@@ -27,7 +28,7 @@ export function HomeHero({ m, size }: { m: HomeModel; size: number | string }) {
         reducedMotion={settings.motion === 'system' ? undefined : settings.motion === 'reduce'}
         persistKey="home"
         className="h-full w-full"
-        label={`${copy.name}主视觉：今日投入 ${Math.round(hero.progress * 100)}%`}
+        label={t('{0}主视觉：今日投入 {1}%', [copy.name, Math.round(hero.progress * 100)])}
       />
     </motion.div>
   );
@@ -37,7 +38,7 @@ export function HomeTimer({ m, dotSize }: { m: HomeModel; dotSize: number }) {
   return (
     <motion.div layoutId="home-timer" transition={m.motion.layout} className="shrink-0">
       {m.finishedProjectLabel && (
-        <div className="sg-label mb-1 w-0 min-w-full truncate" title={m.finishedProjectLabel}>本轮 · {m.finishedProjectLabel}</div>
+        <div className="sg-label mb-1 w-0 min-w-full truncate" title={m.finishedProjectLabel}>{t('本轮 ·')} {m.finishedProjectLabel}</div>
       )}
       <PixelClock
         value={formatTimerMMSS(m.feedback ? finishedDisplaySeconds(m.feedback, m.clock.timer) : m.clock.displaySeconds)}
@@ -61,7 +62,7 @@ export function PrimaryButton({ m, large }: { m: HomeModel; large?: boolean }) {
       type="button"
       tabIndex={0}
       onClick={onPrimary}
-      title={large && !running ? '开始后进入全屏专注（Esc 退出）' : undefined}
+      title={large && !running ? t('开始后进入全屏专注（Esc 退出）') : undefined}
       className={`px-btn-primary flex shrink-0 items-center gap-1.5 rounded-[var(--radius-btn)] font-semibold ${
         large ? 'h-10 px-5 text-[13px]' : 'h-8 px-3.5 text-xs'
       }`}
@@ -102,14 +103,14 @@ export function FocusContext({ m, calm = false }: { m: HomeModel; calm?: boolean
       {line?.kind === 'deliverable' && (
         <button type="button" className={row} onClick={() => openDeliverable(project.id, line.deliverable.id)}>
           <Package size={13} className="shrink-0" style={{ color: 'var(--accent)' }} />
-          <span className="min-w-0 truncate">交付「{line.deliverable.title}」</span>
+          <span className="min-w-0 truncate">{t('交付「')}{line.deliverable.title}」</span>
           {line.when && (
             <span className={line.tone === 'muted' ? 'shrink-0' : 'shrink-0 font-semibold'}
               style={{ color: line.tone === 'muted' ? 'var(--ink-muted)' : `var(--${line.tone})` }}>
               {line.when}
             </span>
           )}
-          {line.acceptance && <span className="shrink-0" style={{ color: 'var(--ink-muted)' }}>· 阶段验收 {line.acceptance.delivered}/{line.acceptance.total}</span>}
+          {line.acceptance && <span className="shrink-0" style={{ color: 'var(--ink-muted)' }}>{t('· 阶段验收')} {line.acceptance.delivered}/{line.acceptance.total}</span>}
         </button>
       )}
       {line?.kind === 'phase' && (
@@ -118,7 +119,7 @@ export function FocusContext({ m, calm = false }: { m: HomeModel; calm?: boolean
       {project.resumeNote && (
         <div className={row}>
           <RotateCcw size={13} className="shrink-0" style={{ color: 'var(--ink-muted)' }} />
-          <span className="shrink-0" style={{ color: 'var(--ink-muted)' }}>上次停在：</span>
+          <span className="shrink-0" style={{ color: 'var(--ink-muted)' }}>{t('上次停在：')}</span>
           <button type="button" className="min-w-0 truncate text-left hover:text-[var(--accent-ink)]" title={project.resumeNote} onClick={() => openProject(project.id)}>
             {project.resumeNote}
           </button>

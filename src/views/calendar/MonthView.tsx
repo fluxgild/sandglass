@@ -11,8 +11,10 @@ import { getMonthGrid, parseIsoDate, shiftIso, shiftMonthIso, todayIso } from '.
 import { ScheduleToolbar } from './ScheduleToolbar';
 import { dayLabel, hhmm, useScheduleDrag, type DragData } from './useScheduleDrag';
 
+import { t as _t } from '../../i18n';
+import { live } from '../../i18n/live';
 const CELLS = 42; // 固定 6 周，翻页时高度不跳
-const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
+const WEEKDAYS = live(() => ['一', '二', '三', '四', '五', '六', '日'].map((d) => _t(d)));
 
 const startOf = (t: Task) => taskSlot(t)?.start ?? Infinity;
 
@@ -73,10 +75,10 @@ export function MonthView({ tabs, panel, anchor, setAnchor, selectedDay, onPickD
 
   return (
     <DndContext {...drag.dnd}>
-      <PageStatus>{`${month.getFullYear()} 年 ${month.getMonth() + 1} 月 · 排了 ${inMonthCount} 项`}</PageStatus>
+      <PageStatus>{_t('{0} 年 {1} 月 · 排了 {2} 项', [month.getFullYear(), month.getMonth() + 1, inMonthCount])}</PageStatus>
       <ScheduleToolbar
         unit="month"
-        label={`${month.getFullYear()} 年 ${month.getMonth() + 1} 月`}
+        label={_t('{0} 年 {1} 月', [month.getFullYear(), month.getMonth() + 1])}
         flipDir={drag.flipDir}
         onFlip={(dir) => setAnchor(shiftMonthIso(`${anchor.slice(0, 7)}-01`, dir))}
         onToday={() => setAnchor(today)}
@@ -118,17 +120,17 @@ export function MonthView({ tabs, panel, anchor, setAnchor, selectedDay, onPickD
                     type="button"
                     onClick={() => onPickDay(selectedDay === date ? null : date)}
                     id={'calendar-date-' + date} aria-pressed={selectedDay === date}
-                    aria-label={`${dayLabel(date)}，查看这天的安排`}
+                    aria-label={_t('{0}，查看这天的安排', [dayLabel(date)])}
                     className="flex items-center justify-between rounded-[var(--radius-sm)] px-0.5 text-xs font-semibold hover:bg-[var(--bg-hover)]"
                     style={{
                       color: isToday ? 'var(--accent-ink)' : inMonth ? 'var(--ink-primary)' : 'var(--ink-muted)',
                       background: selectedDay === date ? 'var(--bg-elevated)' : undefined,
                     }}
                   >
-                    <span className="font-mono-num">{!inMonth && d.getDate() === 1 ? `${d.getMonth() + 1} 月 1 日` : d.getDate()}</span>
-                    {isToday && <span className="text-[10px] font-medium">今天</span>}
+                    <span className="font-mono-num">{!inMonth && d.getDate() === 1 ? _t('{0} 月 1 日', [d.getMonth() + 1]) : d.getDate()}</span>
+                    {isToday && <span className="text-[10px] font-medium">{_t('今天')}</span>}
                     {moving?.task.dueDate === date && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px]" style={{ color: 'var(--ink-secondary)' }}><Flag size={9} />截止</span>
+                      <span className="inline-flex items-center gap-0.5 text-[10px]" style={{ color: 'var(--ink-secondary)' }}><Flag size={9} />{_t('截止')}</span>
                     )}
                   </button>
                   {dayMarks[0] && (
@@ -157,7 +159,7 @@ export function MonthView({ tabs, panel, anchor, setAnchor, selectedDay, onPickD
                     <button
                       type="button"
                       onClick={() => onPickDay(date)}
-                      title={`查看${dayLabel(date)}的其余 ${more} 项`}
+                      title={_t('查看{0}的其余 {1} 项', [dayLabel(date), more])}
                       className="mt-0.5 self-start rounded-[var(--radius-sm)] px-1 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
                       style={{ color: 'var(--ink-muted)' }}
                     >
@@ -197,10 +199,10 @@ function ChipFace({ task, color, late, lifted, ghost }: { task: Task; color: str
       }}
     >
       <span className="h-1.5 w-1.5 shrink-0 rounded-[var(--radius-dot)]" style={{ background: color }} />
-      {!task.scheduledDate && <Flag size={9} className="shrink-0" style={{ color: 'var(--ink-muted)' }} aria-label="只有截止日" />}
+      {!task.scheduledDate && <Flag size={9} className="shrink-0" style={{ color: 'var(--ink-muted)' }} aria-label={_t('只有截止日')} />}
       {slot && <span className="font-mono-num shrink-0 text-[10px]" style={{ color: 'var(--ink-muted)' }}>{hhmm(slot.start)}</span>}
       <span className={`truncate ${task.done ? 'line-through' : ''}`}>{task.title}</span>
-      {late && <CircleAlert size={10} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={`晚于截止 ${task.dueDate?.slice(5)}`} />}
+      {late && <CircleAlert size={10} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={_t('晚于截止 {0}', [task.dueDate?.slice(5)])} />}
     </span>
   );
 }
@@ -223,7 +225,7 @@ function MonthChip({ task, date, color, ghost, onOpen, onKeyDown }: {
       {...listeners}
       data-drag-item
       title={path}
-      aria-label={`${task.title}，${dayLabel(date)}${late ? '，晚于截止' : ''}`}
+      aria-label={`${task.title}，${dayLabel(date)}${late ? _t('，晚于截止') : ''}`}
       onClick={onOpen}
       id={'calendar-task-' + task.id}
       onKeyDown={onKeyDown}

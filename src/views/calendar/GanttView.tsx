@@ -39,6 +39,7 @@ import { PageAction, PageActionButton, PageStatus } from '../../components/PageH
 import { computeAttention } from '../../domain/attention';
 import { dateRangeLabel } from '../../domain/pageStatus';
 
+import { t as _t } from '../../i18n';
 interface DragState {
   projectId: string;
   msId: string;
@@ -94,7 +95,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
   );
   const doneCount = allHealth.filter((h) => h.project.status === 'done').length;
   const healthList = showDone ? allHealth : allHealth.filter((h) => h.project.status !== 'done');
-  const ganttProjectStatus = attention.size ? `${attention.size} 个项目需要注意` : `${healthList.length} 个项目`;
+  const ganttProjectStatus = attention.size ? _t('{0} 个项目需要注意', [attention.size]) : _t('{0} 个项目', [healthList.length]);
   // 项目多了默认只看项目总条，阶段按需展开；手动展开 / 折叠过的以手动为准
   const collapseByDefault = healthList.length > 4;
   const isProjectExpanded = (id: string) => expandedProjects[id] ?? !collapseByDefault;
@@ -198,7 +199,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
     >
       <PageStatus>{`${dateRangeLabel(ganttDates[0], ganttDates[ganttDates.length - 1])} · ${ganttProjectStatus}`}</PageStatus>
       <PageAction>
-        <PageActionButton icon={Plus} label="新建任务" onClick={() => openTaskDialog()} />
+        <PageActionButton icon={Plus} label={_t('新建任务')} onClick={() => openTaskDialog()} />
       </PageAction>
       {/* ==================== TOP TOOLBAR ==================== */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -207,7 +208,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
             onClick={() => setWindowStart(shiftIso(windowStart, -7))}
             className="px-btn flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)]"
             style={{ background: 'var(--bg-surface)' }}
-            aria-label="向前一周"
+            aria-label={_t('向前一周')}
           >
             <ChevronLeft size={15} />
           </button>
@@ -216,13 +217,13 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
             className="px-btn h-8 rounded-[var(--radius-md)] px-3 text-xs font-semibold"
             style={{ background: 'var(--bg-surface)' }}
           >
-            定位今天
+            {_t('定位今天')}
           </button>
           <button
             onClick={() => setWindowStart(shiftIso(windowStart, 7))}
             className="px-btn flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)]"
             style={{ background: 'var(--bg-surface)' }}
-            aria-label="向后一周"
+            aria-label={_t('向后一周')}
           >
             <ChevronRight size={15} />
           </button>
@@ -234,13 +235,13 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
               style={{ color: 'var(--ink-secondary)' }}
             >
               {allExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-              {allExpanded ? '全部折叠' : '全部展开阶段'}
+              {allExpanded ? _t('全部折叠') : _t('全部展开阶段')}
             </button>
           )}
           {doneCount > 0 && (
             <label className="ml-3 flex cursor-pointer items-center gap-1.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
               <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
-              显示已完成项目 {doneCount}
+              {_t('显示已完成项目')} {doneCount}
             </label>
           )}
         </div>
@@ -258,7 +259,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                   color: spanDays === days ? 'var(--ink-primary)' : 'var(--ink-muted)',
                 }}
               >
-                {days / 7} 周
+                {_t('{0} 周', [days / 7])}
               </button>
             ))}
           </div>
@@ -286,8 +287,8 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                   background: 'var(--bg-elevated)',
                 }}
               >
-                <div className="sg-label" title="项目有截止日时显示计划条，下方点阵记录每天实际投入">
-                  项目 · 阶段 — 计划 / 实际投入
+                <div className="sg-label" title={_t('项目有截止日时显示计划条，下方点阵记录每天实际投入')}>
+                  {_t('项目 · 阶段 — 计划 / 实际投入')}
                 </div>
                 <div
                   className="font-mono-num grid text-[11px]"
@@ -347,7 +348,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                               }
                               className="rounded p-0.5 hover:bg-[var(--bg-hover)]"
                               style={{ color: 'var(--ink-muted)' }}
-                              aria-label={isExpanded ? '折叠阶段' : '展开阶段'}
+                              aria-label={isExpanded ? _t('折叠阶段') : _t('展开阶段')}
                             >
                               {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
                             </button>
@@ -365,14 +366,14 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                             <WorkSignals row={item.work} compact />
                           </div>
                           <div className="font-mono-num mt-0.5 flex flex-wrap gap-x-2 pl-6 text-[11px] text-[var(--ink-muted)]" title={item.progress.label}>
-                            <span>{p.tag ? `#${p.tag}` : '未分类'}</span>
-                            {p.status === 'blocked' && <span>阻塞</span>}
-                            {p.status === 'planned' && <span>规划中</span>}
-                            {item.progress.phaseCount > 0 && <span>收尾 {item.work.closed}/{item.progress.phaseCount}</span>}
-                            {item.work.total > 0 && <span>任务 {item.work.done}/{item.work.total}</span>}
+                            <span>{p.tag ? `#${p.tag}` : _t('未分类')}</span>
+                            {p.status === 'blocked' && <span>{_t('阻塞')}</span>}
+                            {p.status === 'planned' && <span>{_t('规划中')}</span>}
+                            {item.progress.phaseCount > 0 && <span>{_t('收尾')} {item.work.closed}/{item.progress.phaseCount}</span>}
+                            {item.work.total > 0 && <span>{_t('任务')} {item.work.done}/{item.work.total}</span>}
                             <span>{formatHoursShort(item.totalFocusMinutes)}</span>
                           </div>
-                          {!p.deadline && <div className="pl-6 text-[11px] text-[var(--ink-muted)]">未设项目截止日</div>}
+                          {!p.deadline && <div className="pl-6 text-[11px] text-[var(--ink-muted)]">{_t('未设项目截止日')}</div>}
                         </div>
 
                         {/* Right Dual-Layer Timeline Track */}
@@ -423,7 +424,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                             )}
                             {projBar && (
                               <div
-                                title={`项目计划 ${p.startDate} ~ ${p.deadline}`}
+                                title={_t('项目计划 {0} ~ {1}', [p.startDate, p.deadline])}
                                 className="absolute top-0.5 flex h-4 items-center overflow-hidden rounded-[var(--radius-sm)]"
                                 style={{
                                   left: `${projBar.leftPct}%`,
@@ -450,12 +451,12 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                           <div
                             className="relative z-10 grid justify-items-center"
                             style={{ gridTemplateColumns: `repeat(${spanDays}, minmax(0, 1fr))` }}
-                            title="下方点阵反映每日真实投入时长"
+                            title={_t('下方点阵反映每日真实投入时长')}
                           >
                             {dailyPulse.map((cell) => (
                               <span
                                 key={cell.date}
-                                title={`${p.title} · ${cell.date} · 专注 ${cell.minutes}m / 完成 ${cell.completed} 项`}
+                                title={_t('{0} · {1} · 专注 {2}m / 完成 {3} 项', [p.title, cell.date, cell.minutes, cell.completed])}
                                 className="block h-2 w-2 shrink-0 rounded-[var(--radius-dot)]"
                                 style={{
                                   background:
@@ -494,7 +495,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                                 }
                                 setInspectedStage(isSelected ? null : { projectId: p.id, milestoneId: ms.id });
                               }}
-                              title={isSelected ? '再点一次收起右侧的阶段面板' : '在右侧查看和编辑这个阶段'}
+                              title={isSelected ? _t('再点一次收起右侧的阶段面板') : _t('在右侧查看和编辑这个阶段')}
                               className="grid cursor-pointer items-center px-4 py-2 transition-colors hover:bg-[var(--bg-elevated)]"
                               style={{
                                 gridTemplateColumns: labelCol,
@@ -517,7 +518,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                                 <WorkSignals row={row} compact />
                                 {ms.summary && (
                                   <span
-                                    title="已写阶段性总结"
+                                    title={_t('已写阶段性总结')}
                                     className="h-1.5 w-1.5 shrink-0 rounded-[var(--radius-dot)]"
                                     style={{ background: 'var(--success)' }}
                                   />
@@ -548,7 +549,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                                 {bar && (
                                   <div
                                     onPointerDown={(e) => startDrag(e, p.id, ms.id)}
-                                    title={`${ms.startDate} ~ ${ms.date}${overdueDays > 0 ? ` · 已超期 ${overdueDays} 天` : ''}\n拖动整条改起止日期，拖右端改截止日`}
+                                    title={_t(`{0} ~ {1}{2}\n拖动整条改起止日期，拖右端改截止日`, [ms.startDate, ms.date, overdueDays > 0 ? ` · 已超期 ${overdueDays} 天` : ''])}
                                     className="absolute top-0.5 flex h-5 touch-none select-none items-center overflow-hidden rounded-[var(--radius-sm)] px-2 text-[11px] font-semibold"
                                     style={{
                                       left: `${bar.leftPct}%`,
@@ -576,7 +577,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                                     <span className="pointer-events-none relative z-10 truncate">
                                       {preview
                                         ? `${preview.startDate.slice(5)}–${preview.date.slice(5)}`
-                                        : `${overdueDays > 0 ? `超期 ${overdueDays} 天 · ` : ''}${ms.startDate.slice(5)}–${ms.date.slice(5)}${msTotal ? ` · 任务 ${msDone}/${msTotal}` : ''}`}
+                                        : `${overdueDays > 0 ? _t('超期 {0} 天 · ', [overdueDays]) : ''}${ms.startDate.slice(5)}–${ms.date.slice(5)}${msTotal ? _t(' · 任务 {0}/{1}', [msDone, msTotal]) : ''}`}
                                     </span>
                                     {/* 右端把手：只改截止日 */}
                                     <span
@@ -613,7 +614,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                   boxShadow: 'var(--shadow-card)',
                   borderTop: `3px solid ${inspectedProject.color}`,
                 }}
-                aria-label="阶段检查"
+                aria-label={_t('阶段检查')}
               >
                 <div className="flex items-start gap-2 px-4 pb-3 pt-3.5" style={{ borderBottom: '1px solid var(--hairline)' }}>
                   <div className="min-w-0 flex-1">
@@ -622,7 +623,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                       onClick={() => openProject(inspectedProject.id, inspectedMilestone.id)}
                       className="flex max-w-full items-center gap-1.5 text-[11px] font-medium hover:text-[var(--accent-ink)]"
                       style={{ color: 'var(--ink-muted)' }}
-                      title="进入项目工作台"
+                      title={_t('进入项目工作台')}
                     >
                       <span className="h-2 w-2 shrink-0 rounded-[var(--radius-dot)]" style={{ background: inspectedProject.color }} />
                       <span className="truncate">{inspectedProject.title}</span>
@@ -636,7 +637,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                     </div>
                     <div className="font-mono-num mt-0.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                       {inspectedMilestone.startDate} ~ {inspectedMilestone.date}
-                      {inspectedMilestone.done ? ' · 已完成' : ''}
+                      {inspectedMilestone.done ? _t(' · 已完成') : ''}
                     </div>
                     {phaseOverdueDays(inspectedMilestone, today) > 0 && (
                       <button
@@ -645,15 +646,15 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                         className="font-mono-num mt-1.5 rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] font-medium hover:opacity-80"
                         style={{ background: 'var(--warning-soft)', color: 'var(--warning)' }}
                       >
-                        超期 {phaseOverdueDays(inspectedMilestone, today)} 天 · 延期或收尾
+                        {_t('超期')} {phaseOverdueDays(inspectedMilestone, today)} {_t('天 · 延期或收尾')}
                       </button>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => setInspectedStage(null)}
-                    aria-label="关闭阶段面板"
-                    title="关闭（Esc）"
+                    aria-label={_t('关闭阶段面板')}
+                    title={_t('关闭（Esc）')}
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)]"
                     style={{ color: 'var(--ink-muted)' }}
                   >
@@ -674,7 +675,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                     style={{ background: 'var(--badge-bg)', color: 'var(--ink-primary)' }}
                   >
                     <Plus size={12} />
-                    阶段小任务
+                    {_t('阶段小任务')}
                   </button>}
                   {projectPath && (
                     <button
@@ -684,31 +685,31 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                       style={{ color: 'var(--ink-secondary)' }}
                     >
                       <FolderOpen size={12} />
-                      打开目录
+                      {_t('打开目录')}
                     </button>
                   )}
                   <PhaseReportButton project={inspectedProject} milestoneId={inspectedMilestone.id}
                     className="sg-link flex h-7 items-center gap-1 px-1.5"
                   >
                     <Copy size={11} />
-                    复制汇报
+                    {_t('复制汇报')}
                   </PhaseReportButton>
                 </div>
 
                 <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3.5">
                   {/* 阶段结论放最上面：在甘特图上回看时最常写的就是它 */}
                   <div>
-                    <div className="sg-label mb-1.5">阶段结论</div>
-                    <MarkdownField key={inspectedMilestone.id} label="阶段结论" value={inspectedMilestone.summary}
+                    <div className="sg-label mb-1.5">{_t('阶段结论')}</div>
+                    <MarkdownField key={inspectedMilestone.id} label={_t('阶段结论')} value={inspectedMilestone.summary}
                       onChange={summary => void updateMilestone(inspectedProject.id, inspectedMilestone.id, { summary })}
-                      rows={4} placeholder="写下本阶段验收情况、实验结论或卡点…" />
+                      rows={4} placeholder={_t('写下本阶段验收情况、实验结论或卡点…')} />
                   </div>
 
                   <div>
-                    <div className="sg-label mb-1.5">本阶段任务</div>
+                    <div className="sg-label mb-1.5">{_t('本阶段任务')}</div>
                     <div className="flex flex-col gap-0.5">
                       {tasks.filter((t) => t.milestoneId === inspectedMilestone.id).length === 0 && (
-                        <EmptyState icon={ListTodo} className="py-1">还没有任务</EmptyState>
+                        <EmptyState icon={ListTodo} className="py-1">{_t('还没有任务')}</EmptyState>
                       )}
                       {tasks
                         .filter((t) => t.milestoneId === inspectedMilestone.id)
@@ -717,7 +718,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                             <button
                               type="button"
                               onClick={() => void toggleTaskDone(t.id)}
-                              aria-label={t.done ? `取消完成：${t.title}` : `完成：${t.title}`}
+                              aria-label={t.done ? _t('取消完成：{0}', [t.title]) : _t('完成：{0}', [t.title])}
                               className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border"
                               style={{
                                 borderColor: t.done ? 'var(--accent)' : 'var(--hairline-strong)',
@@ -742,11 +743,11 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                   <div>
                     <div className="sg-label mb-1.5 flex items-center gap-1">
                       <PackageCheck size={12} />
-                      关联交付物
+                      {_t('关联交付物')}
                     </div>
                     <div className="flex flex-col gap-1">
                       {inspectedProject.deliverables.filter((d) => d.milestoneId === inspectedMilestone.id).length === 0 && (
-                        <EmptyState icon={Package} className="py-1">这个阶段没有挂交付物</EmptyState>
+                        <EmptyState icon={Package} className="py-1">{_t('这个阶段没有挂交付物')}</EmptyState>
                       )}
                       {inspectedProject.deliverables
                         .filter((d) => d.milestoneId === inspectedMilestone.id)
@@ -754,7 +755,7 @@ export function GanttView({ tabs }: { tabs: ReactNode }) {
                           <div key={d.id} className="flex items-center justify-between gap-2 py-1 text-xs">
                             <span className="truncate">{d.title}</span>
                             <Select
-                              ariaLabel={`验收状态：${d.title}`}
+                              ariaLabel={_t('验收状态：{0}', [d.title])}
                               variant="chip"
                               value={d.status}
                               options={DELIVERABLE_OPTIONS}

@@ -39,6 +39,7 @@ import { isImeKey } from '../utils/ime';
 import { formatFriendlyDate, todayIso } from '../utils/date';
 
 /** 几段正文拼成一条可搜的文字，都为空时没有正文 */
+import { t as _t } from '../i18n';
 const body = (...parts: string[]) => {
   const raw = parts.map((x) => x.trim()).filter(Boolean).join(' · ');
   return raw ? { raw, lower: raw.toLowerCase() } : undefined;
@@ -135,7 +136,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       {
         id: 'act-new-task',
         group: '操作',
-        label: '新建任务',
+        label: _t('新建任务'),
         hint: keys.create,
         icon: <Plus size={15} />,
         run: newTask,
@@ -143,8 +144,8 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       {
         id: 'act-triage',
         group: '操作',
-        label: '整理逾期任务',
-        hint: '改到今天 / 明天 / 某天，或去掉截止日',
+        label: _t('整理逾期任务'),
+        hint: _t('改到今天 / 明天 / 某天，或去掉截止日'),
         icon: <CalendarClock size={15} />,
         run: () => {
           close();
@@ -154,7 +155,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       {
         id: 'act-guide',
         group: '操作',
-        label: '使用指南',
+        label: _t('使用指南'),
         icon: <CircleHelp size={15} />,
         run: () => {
           close();
@@ -164,22 +165,22 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       {
         id: 'act-backup',
         group: '操作',
-        label: '立即备份',
-        hint: '和「设置 › 本地备份」的立即备份相同',
+        label: _t('立即备份'),
+        hint: _t('和「设置 › 本地备份」的立即备份相同'),
         icon: <Save size={15} />,
         run: () => {
           close();
           const { createManualBackup, showToast } = useSandglassStore.getState();
           createManualBackup().then(
-            () => showToast('已保存手动备份'),
-            (err: unknown) => showToast(`手动备份失败：${err instanceof Error ? err.message : String(err)}`),
+            () => showToast(_t('已保存手动备份')),
+            (err: unknown) => showToast(_t('手动备份失败：{0}', [err instanceof Error ? err.message : String(err)])),
           );
         },
       },
       {
         id: 'act-hf',
         group: '操作',
-        label: '进入全屏专注',
+        label: _t('进入全屏专注'),
         icon: <Maximize2 size={15} />,
         run: () => {
           setHyperfocusOpen(true);
@@ -189,7 +190,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       {
         id: 'act-orb',
         group: '操作',
-        label: '收起成小条',
+        label: _t('收起成小条'),
         icon: <Minimize2 size={15} />,
         run: () => {
           close();
@@ -199,7 +200,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       {
         id: 'act-calm',
         group: '操作',
-        label: settings.homeMode === 'calm' ? '首页：展开推进视图' : '首页：回到意境态',
+        label: settings.homeMode === 'calm' ? _t('首页：展开推进视图') : _t('首页：回到意境态'),
         icon: settings.homeMode === 'calm' ? <ArrowDown size={15} /> : <ArrowUp size={15} />,
         run: () => {
           setHomeMode(settings.homeMode === 'calm' ? 'detail' : 'calm');
@@ -210,7 +211,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       {
         id: 'act-theme',
         group: '操作',
-        label: appearance === 'dark' ? '切换到浅色' : '切换到深色',
+        label: appearance === 'dark' ? _t('切换到浅色') : _t('切换到深色'),
         icon: appearance === 'dark' ? <Sun size={15} /> : <Moon size={15} />,
         run: () => {
           void updateSettings({ themeMode: appearance === 'dark' ? 'light' : 'dark' });
@@ -219,8 +220,8 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       },
       ...MOTIF_LIST.filter((m) => m.key !== settings.motif).map((m) => ({
         id: `motif-${m.key}`,
-        group: '主题',
-        label: `切换到${m.name} · ${m.english}`,
+        group: _t('主题'),
+        label: _t('切换到{0} · {1}', [m.name, m.english]),
         hint: m.subtitle,
         icon: <MotifIcon motif={m.key} size={15} />,
         run: () => {
@@ -228,23 +229,23 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
           close();
         },
       })),
-      { id: 'nav-today', group: '页面', label: '首页', icon: <MotifIcon motif={settings.motif} size={15} />, run: go('today') },
-      { id: 'nav-projects', group: '页面', label: '项目工作台', icon: <FolderKanban size={15} />, run: go('projects') },
-      { id: 'nav-tasks', group: '页面', label: '任务', icon: <ListTodo size={15} />, run: go('tasks') },
-      { id: 'nav-calendar', group: '页面', label: '甘特时间轴', icon: <Calendar size={15} />, run: go('calendar') },
-      { id: 'nav-telemetry', group: '页面', label: '复盘', icon: <BarChart3 size={15} />, run: go('telemetry') },
-      { id: 'nav-notes', group: '页面', label: '笔记', icon: <FileText size={15} />, run: go('notes') },
-      { id: 'nav-due', group: '页面', label: '到期事项', icon: <CalendarClock size={15} />, run: go('due') },
-      { id: 'nav-settings', group: '页面', label: '设置', icon: <Settings size={15} />, run: go('settings') },
+      { id: 'nav-today', group: _t('页面'), label: _t('首页'), icon: <MotifIcon motif={settings.motif} size={15} />, run: go('today') },
+      { id: 'nav-projects', group: _t('页面'), label: _t('项目工作台'), icon: <FolderKanban size={15} />, run: go('projects') },
+      { id: 'nav-tasks', group: _t('页面'), label: _t('任务'), icon: <ListTodo size={15} />, run: go('tasks') },
+      { id: 'nav-calendar', group: _t('页面'), label: _t('甘特时间轴'), icon: <Calendar size={15} />, run: go('calendar') },
+      { id: 'nav-telemetry', group: _t('页面'), label: _t('复盘'), icon: <BarChart3 size={15} />, run: go('telemetry') },
+      { id: 'nav-notes', group: _t('页面'), label: _t('笔记'), icon: <FileText size={15} />, run: go('notes') },
+      { id: 'nav-due', group: _t('页面'), label: _t('到期事项'), icon: <CalendarClock size={15} />, run: go('due') },
+      { id: 'nav-settings', group: _t('页面'), label: _t('设置'), icon: <Settings size={15} />, run: go('settings') },
     ];
 
     for (const p of projects) {
       list.push({
         id: `p-${p.id}`,
-        group: '项目',
+        group: _t('项目'),
         archived: p.status === 'done',
         label: p.title,
-        hint: p.stakeholder || (p.tag ? `#${p.tag}` : '未分类'),
+        hint: p.stakeholder || (p.tag ? `#${p.tag}` : _t('未分类')),
         icon: <span className="block h-2 w-2 rounded-[var(--radius-dot)]" style={{ background: p.color }} />,
         run: () => {
           openProject(p.id);
@@ -253,14 +254,14 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       });
       for (const phase of p.milestones) {
         list.push({
-          id: `phase-${p.id}-${phase.id}`, group: '阶段', label: phaseName(phase.title), hint: p.title,
+          id: `phase-${p.id}-${phase.id}`, group: _t('阶段'), label: phaseName(phase.title), hint: p.title,
           note: body(phase.goal, phase.summary), archived: p.status === 'done', icon: <Flag size={15} />,
           run: () => { openProject(p.id, phase.id, 'milestones'); close(); },
         });
       }
       for (const d of p.deliverables) {
         list.push({
-          id: `delivery-${p.id}-${d.id}`, group: '交付物', label: d.title, hint: p.title,
+          id: `delivery-${p.id}-${d.id}`, group: _t('交付物'), label: d.title, hint: p.title,
           note: body(d.outcomeNote), archived: p.status === 'done', icon: <Package size={15} />,
           run: () => { openDeliverable(p.id, d.id); close(); },
         });
@@ -279,7 +280,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       };
       list.push({
         id: `t-${t.id}`,
-        group: t.done ? '已完成任务' : canFocus ? '专注' : '归档任务',
+        group: t.done ? '已完成任务' : canFocus ? '专注' : _t('归档任务'),
         label: t.title,
         hint: project?.title,
         archived: project?.status === 'done',
@@ -300,8 +301,8 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
     for (const { note: n, lower } of indexedNotes) {
       list.push({
         id: `n-${n.id}`,
-        group: '笔记',
-        label: n.title || '未命名笔记',
+        group: _t('笔记'),
+        label: n.title || _t('未命名笔记'),
         note: { raw: n.content, lower },
         archived: !!n.projectId && projectById.get(n.projectId)?.status === 'done',
         icon: <FileText size={15} />,
@@ -319,9 +320,9 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
       if (!text) continue;
       list.push({
         id: `review-${r.date}`,
-        group: '复盘',
+        group: _t('复盘'),
         label: formatFriendlyDate(r.date),
-        hint: r.date.startsWith(year) ? undefined : `${r.date.slice(0, 4)} 年`,
+        hint: r.date.startsWith(year) ? undefined : _t('{0} 年', [r.date.slice(0, 4)]),
         note: text,
         icon: <NotebookPen size={15} />,
         run: () => {
@@ -387,12 +388,12 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
     const capture: PaletteAction = {
       id: 'act-capture-todo',
       group: '操作',
-      label: `记为临时待办：${title}`,
-      hint: '之后可以归入项目',
+      label: _t('记为临时待办：{0}', [title]),
+      hint: _t('之后可以归入项目'),
       icon: <ListTodo size={15} />,
       run: () => {
         void useSandglassStore.getState().applyPersonalTodoAction({ kind: 'add', title });
-        useSandglassStore.getState().showToast('已记到临时待办（首页「今天要做」里可以归入项目）');
+        useSandglassStore.getState().showToast(_t('已记到临时待办（首页「今天要做」里可以归入项目）'));
         close();
       },
     };
@@ -422,7 +423,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={cmdkSwitch ? '换任务' : '搜索或命令'}
+            aria-label={cmdkSwitch ? _t('换任务') : _t('搜索或命令')}
             initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: -6 }}
@@ -463,8 +464,8 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
                 aria-expanded="true"
                 aria-controls="cmdk-list"
                 aria-activedescendant={filtered[activeIndex] ? `cmdk-${filtered[activeIndex].id}` : undefined}
-                aria-label={cmdkSwitch ? '换到哪项任务' : '搜索或命令'}
-                placeholder={cmdkSwitch ? '换到哪项任务…' : '搜索任务、项目、阶段、交付物、笔记或复盘…'}
+                aria-label={cmdkSwitch ? _t('换到哪项任务') : _t('搜索或命令')}
+                placeholder={cmdkSwitch ? _t('换到哪项任务…') : _t('搜索任务、项目、阶段、交付物、笔记或复盘…')}
                 className="flex-1 bg-transparent text-sm outline-none"
                 style={{ color: 'var(--ink-primary)' }}
               />
@@ -476,7 +477,7 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
             <div ref={listRef} id="cmdk-list" role="listbox" className="max-h-80 overflow-y-auto p-1.5">
               {filtered.length === 0 ? (
                 <div className="py-10 text-center text-sm" style={{ color: 'var(--ink-muted)' }}>
-                  {cmdkSwitch ? '没有可以换的任务' : '没有匹配的项目、任务、笔记或命令'}
+                  {cmdkSwitch ? _t('没有可以换的任务') : _t('没有匹配的项目、任务、笔记或命令')}
                 </div>
               ) : (
                 filtered.map((item, idx) => {
@@ -510,12 +511,12 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
                         </span>
                         {item.note && <NoteMatch raw={item.note.raw} query={query.trim()} />}
                       </span>
-                      {item.archived && <span className="shrink-0 text-[11px] text-[var(--ink-muted)]">已归档</span>}
+                      {item.archived && <span className="shrink-0 text-[11px] text-[var(--ink-muted)]">{_t('已归档')}</span>}
                       {item.openDetails ? (
                         <span className="flex shrink-0 flex-col text-right text-[10px] text-[var(--ink-muted)]">
-                          {item.group === '已完成任务' && <span>已完成</span>}
-                          {item.group === '专注' && <span><kbd>↵</kbd> {pickingNext ? '选择' : cmdkSwitch ? '换任务' : '开始专注'}</span>}
-                          {item.group !== '专注' ? <span><kbd>↵</kbd> 打开详情</span> : <span><kbd>{keys.submit}</kbd> 详情</span>}
+                          {item.group === '已完成任务' && <span>{_t('已完成')}</span>}
+                          {item.group === '专注' && <span><kbd>↵</kbd> {pickingNext ? _t('选择') : cmdkSwitch ? _t('换任务') : _t('开始专注')}</span>}
+                          {item.group !== '专注' ? <span><kbd>↵</kbd> {_t('打开详情')}</span> : <span><kbd>{keys.submit}</kbd> {_t('详情')}</span>}
                         </span>
                       ) : <span className="sg-label shrink-0">{item.group}</span>}
                     </button>
@@ -524,16 +525,16 @@ export function CommandPalette({ onTaskDetails }: { onTaskDetails?: (id: string)
               )}
             </div>
             <div className="flex gap-3 px-4 py-2 text-[11px]" style={{ borderTop: '1px solid var(--hairline)', color: 'var(--ink-muted)' }}>
-              <span>↑↓ 选择</span>
+              <span>{_t('↑↓ 选择')}</span>
               {cmdkSwitch ? (
                 <>
-                  <span>↵ 换到这项任务</span>
-                  <span>{pickingNext ? '选择下一轮任务，点开始后计时' : '已专注的时间记给原任务，新任务从头计时'}</span>
+                  <span>{_t('↵ 换到这项任务')}</span>
+                  <span>{pickingNext ? _t('选择下一轮任务，点开始后计时') : _t('已专注的时间记给原任务，新任务从头计时')}</span>
                 </>
               ) : (
                 <>
-                  <span>↵ 执行</span>
-                  <span>{keys.create} 新建任务</span>
+                  <span>{_t('↵ 执行')}</span>
+                  <span>{keys.create} {_t('新建任务')}</span>
                 </>
               )}
             </div>

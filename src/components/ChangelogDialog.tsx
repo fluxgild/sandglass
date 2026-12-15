@@ -9,6 +9,7 @@ import { parseChangelog, versionLabel } from '../utils/changelog';
 import { APP_VERSION } from '../platform/updateService';
 import { desktopBridge } from '../platform/desktop';
 
+import { t } from '../i18n';
 const RELEASES = 'https://github.com/Zhong0118/sandglass/releases';
 
 // 正文里的链接交给系统浏览器打开，不在应用窗口里跳走
@@ -34,10 +35,10 @@ export function ChangelogDialog({ open, onClose }: { open: boolean; onClose: () 
   if (!current) return null;
 
   return createPortal(
-    <Dialog open={open} onClose={onClose} size="xl" ariaLabel="更新日志">
+    <Dialog open={open} onClose={onClose} size="xl" ariaLabel={t('更新日志')}>
       <div className="flex min-h-0 flex-1">
-        <nav className="flex w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto p-3" style={{ background: 'var(--bg-window)', borderRight: '1px solid var(--hairline)' }} aria-label="版本">
-          <div className="sg-label mb-2 px-2 pt-1">更新日志</div>
+        <nav className="flex w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto p-3" style={{ background: 'var(--bg-window)', borderRight: '1px solid var(--hairline)' }} aria-label={t('版本')}>
+          <div className="sg-label mb-2 px-2 pt-1">{t('更新日志')}</div>
           {versions.map((v, i) => {
             const on = v === current;
             return (
@@ -63,14 +64,14 @@ export function ChangelogDialog({ open, onClose }: { open: boolean; onClose: () 
           })}
         </nav>
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <button type="button" onClick={onClose} aria-label="关闭更新日志" className="absolute right-3 top-3 z-10 rounded p-1.5 hover:bg-[var(--bg-hover)]" style={{ color: 'var(--ink-muted)' }}>
+          <button type="button" onClick={onClose} aria-label={t('关闭更新日志')} className="absolute right-3 top-3 z-10 rounded p-1.5 hover:bg-[var(--bg-hover)]" style={{ color: 'var(--ink-muted)' }}>
             <X size={15} />
           </button>
           <article key={current.version} className="sg-prose sg-guide min-h-0 flex-1 overflow-y-auto px-7 pb-7 pt-5 text-[13.5px]">
             <h2 className="sg-display !mt-0 flex items-center gap-2 !text-[20px]">
               {versionLabel(current.version)}
-              {current === versions[0] && <span className="sg-chip">最新</span>}
-              {current.version === APP_VERSION && <span className="sg-chip">当前版本</span>}
+              {current === versions[0] && <span className="sg-chip">{t('最新')}</span>}
+              {current.version === APP_VERSION && <span className="sg-chip">{t('当前版本')}</span>}
             </h2>
             <p className="num !mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
               {current.date}
@@ -82,7 +83,7 @@ export function ChangelogDialog({ open, onClose }: { open: boolean; onClose: () 
           </article>
           <div className="flex items-center justify-between px-7 py-3 text-xs" style={{ borderTop: '1px solid var(--hairline)', color: 'var(--ink-muted)' }}>
             <span>
-              当前安装 <span className="num">v{APP_VERSION}</span>
+              {t('当前安装')} <span className="num">v{APP_VERSION}</span>
             </span>
             <button type="button" onClick={() => void desktopBridge.openExternal(RELEASES)} className="flex items-center gap-1 rounded px-2 py-1 hover:bg-[var(--bg-hover)]">
               GitHub Releases

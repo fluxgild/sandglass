@@ -7,6 +7,7 @@ import type { FocusActions, GetStore, SetStore } from './types';
 import type { Persistence } from './persistence';
 
 /** 进行中沿用绑定的任务。空闲时各窗口按共享计时器中的选择和最新任务状态决定下一轮。 */
+import { t as _t } from '../i18n';
 export function focusTarget(tasks: Task[], projects: Project[], timer: TimerSnapshot) {
   if (timerIsActive(timer)) return tasks.find(t => t.id === timer.taskId) ?? null;
   if (timer.finishedFree) return null;
@@ -53,7 +54,7 @@ export function createFocusActions(set: SetStore, get: GetStore, recordFocus: Pe
           applyTimer(await svc.get().catch(() => get().timer), false);
           showFeedback(round);
           const done = await svc.takeCompletion(); // 两个窗口只有一个会领到
-          if (done) await recordFocus(done, '本轮专注完成');
+          if (done) await recordFocus(done, _t('本轮专注完成'));
         });
         applyTimer(await svc.get(), false);
         get().syncTrayAndBadge();
@@ -68,20 +69,20 @@ export function createFocusActions(set: SetStore, get: GetStore, recordFocus: Pe
       const { settings, timer, tasks, projects } = get();
       const task = tasks.find(t => t.id === taskId);
       if (taskId !== null && (!task || !canStartTaskFocus(task, projects.find(p => p.id === task.projectId)))) {
-        get().showToast('这项任务已无法开始新的专注');
+        get().showToast(_t('这项任务已无法开始新的专注'));
         return;
       }
       const taskAtStart = task && { projectId: task.projectId, title: task.title };
       const minutes = customMinutes ?? settings.pomodoroMinutes;
       // 上一轮先要记进待确认文件；记不进去时计时不变，提示后可以再试
       const res = await timerService().start(taskId, mode ?? timer.mode, minutes * 60, taskAtStart).catch((err: unknown) => {
-        get().showToast(`开始专注失败：${err instanceof Error ? err.message : String(err)}`);
+        get().showToast(_t('开始专注失败：{0}', [err instanceof Error ? err.message : String(err)]));
         return null;
       });
       if (!res) return;
       applyTimer(res.state);
       get().syncTrayAndBadge();
-      if (res.previous) await recordFocus(res.previous, '已保存上一轮');
+      if (res.previous) await recordFocus(res.previous, _t('已保存上一轮'));
     },
 
     toggleFocusRunning: async () => {
@@ -121,7 +122,7 @@ export function createFocusActions(set: SetStore, get: GetStore, recordFocus: Pe
       const { timer, settings } = get();
       if (timer.mode === mode) return;
       if (timerIsActive(timer)) {
-        get().showToast('本轮专注进行中，结束后再切换模式');
+        get().showToast(_t('本轮专注进行中，结束后再切换模式'));
         return;
       }
       set({ timer: await timerService().configure(undefined, mode, settings.pomodoroMinutes * 60), focusFeedback: null });
@@ -140,7 +141,7 @@ export function createFocusActions(set: SetStore, get: GetStore, recordFocus: Pe
 
     logDistraction: async (reason) => {
       set({ timer: await timerService().logDistraction(reason) });
-      get().showToast(`已记录分心：${reason}`);
+      get().showToast(_t('已记录分心：{0}', [reason]));
     },
 
     finishFocusSession: async (markTaskDone = false, toggle) => {
@@ -148,13 +149,13 @@ export function createFocusActions(set: SetStore, get: GetStore, recordFocus: Pe
       try {
         done = await timerService().finish();
       } catch (err) {
-        get().showToast(`结束这一轮失败：${err instanceof Error ? err.message : String(err)}，计时还在继续，可以再试一次`);
+        get().showToast(_t('结束这一轮失败：{0}，计时还在继续，可以再试一次', [err instanceof Error ? err.message : String(err)]));
         return;
       }
       applyTimer(await timerService().get());
       if (done) {
         showFeedback(done);
-        await recordFocus(done, '已记录本轮专注');
+        await recordFocus(done, _t('已记录本轮专注'));
         if (markTaskDone && done.taskId) {
           if (!toggle) await get().completeFocusedTask(done.taskId);
           else if (get().tasks.some(t => t.id === done.taskId && !t.done)) await toggle(done.taskId);

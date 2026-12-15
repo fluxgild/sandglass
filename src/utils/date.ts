@@ -1,5 +1,6 @@
+import { t } from '../i18n';
 const DAY_MS = 86_400_000;
-const CN_WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const CN_WEEKDAYS = [t('周日'), t('周一'), t('周二'), t('周三'), t('周四'), t('周五'), t('周六')];
 
 export function formatIsoDate(date: Date): string {
   const y = date.getFullYear();
@@ -40,11 +41,11 @@ export function parseDateInput(raw: string, today: string): { value: string } | 
   if (later) return { value: shiftIso(today, Number(later[1])) };
   const full = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(text) ?? /^(\d{4})(\d{2})(\d{2})$/.exec(text);
   const short = full ? null : (/^(\d{1,2})[-/.](\d{1,2})$/.exec(text) ?? /^(\d{2})(\d{2})$/.exec(text));
-  if (!full && !short) return { error: '没认出这个日期，可以打 12-8、2026-12-08 或「明天」' };
+  if (!full && !short) return { error: t('没认出这个日期，可以打 12-8、2026-12-08 或「明天」') };
   const [y, m, d] = full ? full.slice(1).map(Number) : [Number(today.slice(0, 4)), ...short!.slice(1).map(Number)];
-  if (m < 1 || m > 12) return { error: `没有 ${m} 月` };
+  if (m < 1 || m > 12) return { error: t('没有 {0} 月', [m]) };
   const date = new Date(y, m - 1, d);
-  if (date.getMonth() !== m - 1 || date.getDate() !== d) return { error: `${m} 月没有 ${d} 日` };
+  if (date.getMonth() !== m - 1 || date.getDate() !== d) return { error: t('{0} 月没有 {1} 日', [m, d]) };
   return { value: formatIsoDate(date) };
 }
 
@@ -86,7 +87,7 @@ export function formatHoursShort(minutes: number): string {
 
 export function formatFriendlyDate(iso: string): string {
   const d = parseIsoDate(iso);
-  return `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${CN_WEEKDAYS[d.getDay()]}`;
+  return t('{0} 月 {1} 日 {2}', [d.getMonth() + 1, d.getDate(), CN_WEEKDAYS[d.getDay()]]);
 }
 
 export function isoWeekNumber(date = new Date()): number {

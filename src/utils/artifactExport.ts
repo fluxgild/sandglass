@@ -20,6 +20,7 @@ import { notesForPhase, resolveNoteRef } from '../domain/noteRefs';
 import { deliverableMaterials, deliverableNotes, externalUrl, isNoteEvidence, materialName, type Material } from '../domain/deliverables';
 import { resolveCssColor } from '../domain/projectColors';
 
+import { t as _t } from '../i18n';
 function reportMaterial(m: Pick<Material, 'kind' | 'name' | 'value'>, includeLinks: boolean) {
   // 旧资料可能直接用完整路径或 URL 作名称，默认只导出可读的名称。
   const label = /^(?:~?\/|[a-z]+:\/\/)/i.test(m.name) ? materialName(m.kind, m.name) : m.name;
@@ -29,24 +30,24 @@ function reportMaterial(m: Pick<Material, 'kind' | 'name' | 'value'>, includeLin
 
 function deliveryLines(record: DeliveryRecord, includeLinks: boolean, full: boolean) {
   return [
-    (record.confirmedAt === null ? '旧验收依据 · 未记录当时版本' : '确认交付 · ' + deliveryTime(record.confirmedAt)) + ' · ' + record.title,
-    ...(record.note ? ['验收说明 · ' + record.note] : []),
-    ...(record.criteria === undefined ? ['验收条件 · 当时未记录'] : record.criteria.length
-      ? record.criteria.map(c => (c.checkedOn ? '已勾选 ' + c.checkedOn : '未勾选') + ' · ' + c.title)
-      : ['当时未设验收条件']),
+    (record.confirmedAt === null ? _t('旧验收依据 · 未记录当时版本') : _t('确认交付 · ') + deliveryTime(record.confirmedAt)) + ' · ' + record.title,
+    ...(record.note ? [_t('验收说明 · ') + record.note] : []),
+    ...(record.criteria === undefined ? [_t('验收条件 · 当时未记录')] : record.criteria.length
+      ? record.criteria.map(c => (c.checkedOn ? _t('已勾选 ') + c.checkedOn : _t('未勾选')) + ' · ' + c.title)
+      : [_t('当时未设验收条件')]),
     ...record.materials.map(m => {
       const label = reportMaterial(m, includeLinks);
       const name = m.kind === 'link' ? label : materialName(m.kind, m.value);
       const details = m.sha256 ? [deliverySize(m.size!), deliveryTime(m.modified!), 'SHA-256 ' + (full ? m.sha256 : m.sha256.slice(0, 12)),
-        m.kept ? '已留存副本' : '未留副本'] : ['仅记引用'];
+        m.kept ? _t('已留存副本') : _t('未留副本')] : [_t('仅记引用')];
       return [label === name ? label : label + '（' + name + '）', ...details].join(' · ');
     }),
-    ...record.notes.map(n => '笔记《' + (n.title || '未命名笔记') + '》'),
+    ...record.notes.map(n => _t('笔记《') + (n.title || _t('未命名笔记')) + '》'),
   ];
 }
 
 export function deliveryMarkdown(record: DeliveryRecord) {
-  return ['## 交付清单', '', ...deliveryLines(record, false, true).map(line => '- ' + line)].join('\n');
+  return [_t('## 交付清单'), '', ...deliveryLines(record, false, true).map(line => '- ' + line)].join('\n');
 }
 
 export function buildProjectPhaseReportMarkdown(
@@ -83,28 +84,28 @@ export function buildProjectPhaseReportMarkdown(
   const lines: string[] = [
     `# ${project.title}${targetMilestone ? ` · ${targetMilestone.title}` : ''}`,
     '',
-    `- **报告日期**：${todayIso()}`,
-    ...(project.stakeholder ? [`- **服务对象**：${project.stakeholder}`] : []),
+    _t('- **报告日期**：{0}', [todayIso()]),
+    ...(project.stakeholder ? [_t('- **服务对象**：{0}', [project.stakeholder])] : []),
     ...(targetMilestone
-      ? [`- **阶段周期**：${targetMilestone.startDate} ~ ${targetMilestone.date}（${targetMilestone.done ? '已完成' : '推进中'}）`]
-      : [`- **项目周期**：${project.startDate} ~ ${project.deadline ?? '持续推进'}`]),
-    `- **任务闭环**：${doneTasks.length} / ${projTasks.length} 项 · 累计投入 ${formatHoursShort(projMinutes)}`,
+      ? [_t('- **阶段周期**：{0} ~ {1}（{2}）', [targetMilestone.startDate, targetMilestone.date, targetMilestone.done ? '已完成' : '推进中'])]
+      : [_t('- **项目周期**：{0} ~ {1}', [project.startDate, project.deadline ?? '持续推进'])]),
+    _t('- **任务闭环**：{0} / {1} 项 · 累计投入 {2}', [doneTasks.length, projTasks.length, formatHoursShort(projMinutes)]),
   ];
 
   // 先写目标再写结论
-  if (targetMilestone?.goal) lines.push('', '## 阶段目标', targetMilestone.goal);
+  if (targetMilestone?.goal) lines.push('', _t('## 阶段目标'), targetMilestone.goal);
   if (targetMilestone?.summary) {
-    lines.push('', '## 阶段性总结', targetMilestone.summary);
+    lines.push('', _t('## 阶段性总结'), targetMilestone.summary);
   } else if (!targetMilestone && project.milestones.some((m) => m.goal || m.summary)) {
-    lines.push('', '## 各阶段总结');
+    lines.push('', _t('## 各阶段总结'));
     for (const ms of project.milestones) {
-      const text = ms.goal ? [`目标：${ms.goal}`, ms.summary && `结论：${ms.summary}`].filter(Boolean).join('；') : ms.summary;
+      const text = ms.goal ? [_t('目标：{0}', [ms.goal]), ms.summary && _t('结论：{0}', [ms.summary])].filter(Boolean).join('；') : ms.summary;
       if (text) lines.push(`- **${ms.title}**（${ms.startDate} ~ ${ms.date}）：${text}`);
     }
   }
 
   if (deliverables.length > 0) {
-    lines.push('', '## 交付物与验收情况');
+    lines.push('', _t('## 交付物与验收情况'));
     for (const d of deliverables) {
       const changedOn = d.statusHistory[d.statusHistory.length - 1]?.date;
       lines.push(`- [${DELIVERABLE_STATUS_LABEL[d.status]}] **${d.title}**${changedOn ? `（${changedOn}）` : ''}${d.outcomeNote ? `：${d.outcomeNote}` : ''}`);
@@ -118,21 +119,21 @@ export function buildProjectPhaseReportMarkdown(
       }
       const evidence = [
         ...deliverableMaterials(project, d).filter(m => m.evidence).map(m => reportMaterial(m, includeLinks)),
-        ...deliverableNotes(notes, project.id, d.id).filter(n => isNoteEvidence(n, d.id)).map(n => `笔记《${n.title || '未命名笔记'}》`),
+        ...deliverableNotes(notes, project.id, d.id).filter(n => isNoteEvidence(n, d.id)).map(n => _t('笔记《{0}》', [n.title || '未命名笔记'])),
       ];
-      if (evidence.length) lines.push('  - 验收依据（未记录当时版本）', ...evidence.map(label => '    - ' + label));
+      if (evidence.length) lines.push(_t('  - 验收依据（未记录当时版本）'), ...evidence.map(label => '    - ' + label));
     }
   }
 
   if (doneTasks.length > 0) {
-    lines.push('', '## 已完成任务');
+    lines.push('', _t('## 已完成任务'));
     for (const t of doneTasks) {
       lines.push(`- [x] ${t.title}${t.actualMinutes ? ` (${t.actualMinutes}m)` : ''}`);
     }
   }
 
   if (openTasks.length > 0) {
-    lines.push('', '## 进行中 / 下一步');
+    lines.push('', _t('## 进行中 / 下一步'));
     for (const t of openTasks) {
       lines.push(`- [ ] ${t.title}`);
     }
@@ -145,13 +146,13 @@ export function buildProjectPhaseReportMarkdown(
         .filter((n) => n.projectId === project.id && n.refs.length > 0)
         .sort((a, b) => b.updatedAt - a.updatedAt);
   if (relatedNotes.length > 0) {
-    lines.push('', '## 相关笔记');
+    lines.push('', _t('## 相关笔记'));
     for (const n of relatedNotes) {
       const linkedTo = n.refs
         .map((r) => resolveNoteRef(r, project, tasks)?.label)
         .filter(Boolean)
         .join('、');
-      lines.push(`- ${n.title || '未命名笔记'}（${isoDateOfTs(n.updatedAt)}${linkedTo ? ` · 关联 ${linkedTo}` : ''}）`);
+      lines.push(`- ${n.title || _t('未命名笔记')}（${isoDateOfTs(n.updatedAt)}${linkedTo ? _t(' · 关联 {0}', [linkedTo]) : ''}）`);
     }
   }
 
@@ -159,16 +160,16 @@ export function buildProjectPhaseReportMarkdown(
     ...project.links.filter(l => !l.deliverableOnly).map(l => reportMaterial({ kind: 'link', name: l.label, value: l.url }, includeLinks)),
     ...project.localPaths.filter(l => !l.deliverableOnly).map(l => reportMaterial({ kind: l.kind, name: l.label, value: l.path }, false)),
   ];
-  if (resources.length) lines.push('', '## 项目资料', ...resources.map(label => '- ' + label));
+  if (resources.length) lines.push('', _t('## 项目资料'), ...resources.map(label => '- ' + label));
 
   return lines.join('\n');
 }
 
 /** 日报里的评级：总分一行，下面三项各一行 */
 function gradeMarkdown(g: DayGrade): string[] {
-  if (!g.grade) return ['- **推进评级**：休息（没有安排、专注和推进）'];
+  if (!g.grade) return [_t('- **推进评级**：休息（没有安排、专注和推进）')];
   return [
-    `- **推进评级**：${g.grade} · ${g.score} 分`,
+    _t('- **推进评级**：{0} · {1} 分', [g.grade, g.score]),
     ...gradeTerms(g).map((t) => `  - ${t.label}${t.weight === null ? '' : `（${t.weight}%）`}：${t.text}${t.detail ? `，${t.detail}` : ''}`),
   ];
 }
@@ -185,32 +186,32 @@ export function buildMarkdownDailyReport(
   const projMap = new Map(projects.map((p) => [p.id, p.title]));
   const grade = past ? past.grade : todayStats.grade;
   const lines: string[] = [
-    `# ${m.name} · 每日沉淀报告 (${todayStats.todayDate})`,
+    _t('# {0} · 每日沉淀报告 ({1})', [m.name, todayStats.todayDate]),
     '',
     ...(grade ? gradeMarkdown(grade) : []),
-    `- **有效专注**：${formatHoursShort(todayStats.focusMinutes)}${todayStats.manualMinutes > 0 ? `（含补记 ${formatHoursShort(todayStats.manualMinutes)}）` : ''}`,
-    `- **完成任务**：${past ? `${todayStats.doneCount} 项` : `${todayStats.doneCount} / ${todayStats.totalCount} (${todayStats.completionRate}%)`}`,
+    _t('- **有效专注**：{0}{1}', [formatHoursShort(todayStats.focusMinutes), todayStats.manualMinutes > 0 ? `（含补记 ${formatHoursShort(todayStats.manualMinutes)}）` : '']),
+    _t('- **完成任务**：{0}', [past ? `${todayStats.doneCount} 项` : `${todayStats.doneCount} / ${todayStats.totalCount} (${todayStats.completionRate}%)`]),
     '',
-    past ? '## 当天完成清单' : '## 今日完成清单',
+    past ? _t('## 当天完成清单') : _t('## 今日完成清单'),
   ];
 
   if (todayStats.completedToday.length === 0) {
-    lines.push(past ? '- 当天没有完成的任务' : '- 今日暂无已完成任务');
+    lines.push(past ? _t('- 当天没有完成的任务') : _t('- 今日暂无已完成任务'));
   } else {
     for (const task of todayStats.completedToday) {
       const time = task.completedAt ? formatTimeHHMM(task.completedAt) : '--:--';
-      const proj = task.projectId ? projMap.get(task.projectId) ?? '' : task.isQuickWin ? 'Quick Win' : '日常';
+      const proj = task.projectId ? projMap.get(task.projectId) ?? '' : task.isQuickWin ? 'Quick Win' : _t('日常');
       lines.push(`- \`${time}\` ${task.title}${proj ? `（${proj}）` : ''}`);
     }
   }
 
   if (reviewWritten(review)) {
     const feeling = [review.mood && MOOD_LABELS[review.mood - 1], review.emotions.join('、')].filter(Boolean).join(' · ');
-    lines.push('', '## 晚间复盘');
-    if (feeling) lines.push(`- **心情**：${feeling}`);
-    if (review.winNote) lines.push(`- **最有进展**：${review.winNote}`);
-    if (review.blockerNote) lines.push(`- **卡点复盘**：${review.blockerNote}`);
-    if (review.nextStepNote) lines.push(`- **明日首步**：${review.nextStepNote}`);
+    lines.push('', _t('## 晚间复盘'));
+    if (feeling) lines.push(_t('- **心情**：{0}', [feeling]));
+    if (review.winNote) lines.push(_t('- **最有进展**：{0}', [review.winNote]));
+    if (review.blockerNote) lines.push(_t('- **卡点复盘**：{0}', [review.blockerNote]));
+    if (review.nextStepNote) lines.push(_t('- **明日首步**：{0}', [review.nextStepNote]));
   }
 
   return lines.join('\n');
@@ -325,7 +326,7 @@ export function renderDailyArtifactPng(
     ctx.fillStyle = color;
     ctx.fillText(text, x, y, maxWidth);
   };
-  label(layerTitle(m, card.today ? '今日' : '当日'), pad, 80, `600 40px ${displayFont}`, ink);
+  label(layerTitle(m, card.today ? _t('今日') : _t('当日')), pad, 80, `600 40px ${displayFont}`, ink);
   ctx.textAlign = 'right';
   label(card.date, width - pad, 74, `22px ${mono}`, inkAccent);
   ctx.textAlign = 'left';
@@ -348,10 +349,10 @@ export function renderDailyArtifactPng(
   }
   if (g?.grade) {
     label(g.grade, pad + 20, 156, `700 36px ${mono}`, badgeText);
-    label(`推进评级 · ${g.score} 分`, pad + 88, 151, `24px ${sans}`, inkAccent);
+    label(_t('推进评级 · {0} 分', [g.score]), pad + 88, 151, `24px ${sans}`, inkAccent);
   } else {
-    label(g ? '休息' : '—', g ? pad + 10 : pad + 24, 152, `600 24px ${sans}`, badgeText);
-    label(g ? '推进评级' : '推进评级 · 这天没有评级记录', pad + 88, 151, `24px ${sans}`, inkAccent);
+    label(g ? _t('休息') : '—', g ? pad + 10 : pad + 24, 152, `600 24px ${sans}`, badgeText);
+    label(g ? _t('推进评级') : _t('推进评级 · 这天没有评级记录'), pad + 88, 151, `24px ${sans}`, inkAccent);
   }
   terms.forEach((t, i) => {
     const ty = 212 + i * 36;
@@ -367,9 +368,9 @@ export function renderDailyArtifactPng(
   });
   const top = 221 + shift;
   label(card.summary, pad, top, `500 28px ${displayFont}`, ink);
-  label(card.today ? '今日投入' : '当天投入', pad, top + 69, `22px ${sans}`, inkMuted);
+  label(card.today ? _t('今日投入') : _t('当天投入'), pad, top + 69, `22px ${sans}`, inkMuted);
   ctx.textAlign = 'right';
-  label(`目标 ${card.goalMinutes} 分钟`, width - pad, top + 69, `22px ${sans}`, inkMuted);
+  label(_t('目标 {0} 分钟', [card.goalMinutes]), width - pad, top + 69, `22px ${sans}`, inkMuted);
   ctx.textAlign = 'left';
   ctx.fillStyle = withAlpha(ink, 0.12);
   ctx.fillRect(pad, top + 89, inner, 22);
@@ -382,7 +383,7 @@ export function renderDailyArtifactPng(
     ctx.fillRect(pad, y - 14, 14, 14);
     label(seg.label, pad + 26, y, `22px ${sans}`, inkMuted, inner - 180);
     ctx.textAlign = 'right';
-    label(`${seg.minutes} 分钟`, width - pad, y, `22px ${sans}`, inkMuted);
+    label(_t('{0} 分钟', [seg.minutes]), width - pad, y, `22px ${sans}`, inkMuted);
     ctx.textAlign = 'left';
     y += 42;
   }

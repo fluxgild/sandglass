@@ -7,6 +7,7 @@ import { dueRelative, priceLabel } from './dueItems';
  * 一条待发的系统通知。由前端根据数据算好，交给 Rust 后台线程按时发出
  * （窗口隐藏到状态栏时 WebView 的定时器会被节流，不可靠）。
  */
+import { t as _t } from '../i18n';
 export interface Reminder {
   /** 稳定 id：同一天同一类提醒只发一次（`review:2026-11-27`） */
   id: string;
@@ -48,7 +49,7 @@ const endOfDay = (iso: string): number => {
 const nameList = (titles: string[]) =>
   titles.length <= NAME_LIMIT
     ? titles.map((t) => `「${t}」`).join('、')
-    : `${titles.slice(0, NAME_LIMIT).map((t) => `「${t}」`).join('、')} 等 ${titles.length} 项`;
+    : _t('{0} 等 {1} 项', [titles.slice(0, NAME_LIMIT).map((t) => `「${t}」`).join('、'), titles.length]);
 
 /** 某天早上的交付摘要：当天到期、次日到期、已逾期（未交付且未作废的） */
 export function deliverableDigest(projects: Project[], day: string): { title: string; body: string } | null {
@@ -69,15 +70,15 @@ export function deliverableDigest(projects: Project[], day: string): { title: st
 
   const title =
     dueToday.length > 0
-      ? `流沙 · 今天有 ${dueToday.length} 项交付到期`
+      ? _t('流沙 · 今天有 {0} 项交付到期', [dueToday.length])
       : dueTomorrow.length > 0
-        ? `流沙 · 明天有 ${dueTomorrow.length} 项交付到期`
-        : `流沙 · 有 ${overdue} 项交付已逾期`;
+        ? _t('流沙 · 明天有 {0} 项交付到期', [dueTomorrow.length])
+        : _t('流沙 · 有 {0} 项交付已逾期', [overdue]);
   const parts: string[] = [];
-  if (dueToday.length > 0) parts.push(`今天：${nameList(dueToday)}`);
-  if (dueTomorrow.length > 0) parts.push(`明天：${nameList(dueTomorrow)}`);
-  if (overdue > 0 && (dueToday.length > 0 || dueTomorrow.length > 0)) parts.push(`另有 ${overdue} 项已逾期`);
-  if (parts.length === 0) parts.push('打开「首页」看看临近交付，更新状态或改期');
+  if (dueToday.length > 0) parts.push(_t('今天：{0}', [nameList(dueToday)]));
+  if (dueTomorrow.length > 0) parts.push(_t('明天：{0}', [nameList(dueTomorrow)]));
+  if (overdue > 0 && (dueToday.length > 0 || dueTomorrow.length > 0)) parts.push(_t('另有 {0} 项已逾期', [overdue]));
+  if (parts.length === 0) parts.push(_t('打开「首页」看看临近交付，更新状态或改期'));
   return { title, body: parts.join('；') };
 }
 
@@ -93,8 +94,8 @@ export function dueReminders(items: DueItem[], day: string): Array<{ id: string;
     const price = priceLabel(item);
     out.push({
       id: `due:${item.id}:${item.dueDate}:${onDay ? 'day' : 'ahead'}`,
-      title: `${item.title}${/^\d/.test(when) ? ' ' : ''}${when}${item.autoRenew ? '自动续费' : '到期'}`,
-      body: item.autoRenew ? `${price ? `${price}。` : ''}不想续，记得去取消` : [price, item.note].filter(Boolean).join(' · '),
+      title: `${item.title}${/^\d/.test(when) ? ' ' : ''}${when}${item.autoRenew ? _t('自动续费') : _t('到期')}`,
+      body: item.autoRenew ? _t('{0}不想续，记得去取消', [price ? `${price}。` : '']) : [price, item.note].filter(Boolean).join(' · '),
     });
   }
   return out;
@@ -131,8 +132,8 @@ export function buildReminderPlan(
       if (fireAt !== null && !written) {
         out.push({
           id: `review:${day}`,
-          title: '流沙 · 今天的复盘还没写',
-          body: '花一分钟记下进展、卡点和明天的第一步。',
+          title: _t('流沙 · 今天的复盘还没写'),
+          body: _t('花一分钟记下进展、卡点和明天的第一步。'),
           fireAt,
           expiresAt,
         });

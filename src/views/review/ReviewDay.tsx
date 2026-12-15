@@ -16,10 +16,11 @@ import { ReviewExportMenu } from './ReviewExportMenu';
 import { GradeBadge, GradeTerms, REST_NOTE } from '../../components/Grade';
 import { MoodIcon } from '../../components/Mood';
 
+import { t } from '../../i18n';
 const fields = [
-  { key: 'winNote', label: '收获', placeholder: '今天推进了什么？' },
-  { key: 'blockerNote', label: '卡点', placeholder: '哪一步卡住了？' },
-  { key: 'nextStepNote', label: '明天第一步', placeholder: '明天准备从哪一步开始？' },
+  { key: 'winNote', label: t('收获'), placeholder: t('今天推进了什么？') },
+  { key: 'blockerNote', label: t('卡点'), placeholder: t('哪一步卡住了？') },
+  { key: 'nextStepNote', label: t('明天第一步'), placeholder: t('明天准备从哪一步开始？') },
 ] as const;
 
 const endOfDay = (date: string) => {
@@ -48,41 +49,41 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
   const stats = past ?? live;
   const grade = isToday ? live.grade : dayGrade ?? null;
   const card = dailyLayer(stats, projects, settings.dailyGoalHours, { sessions, grade, today: isToday });
-  const title = layerTitle(motif, isToday ? '今日' : '当日');
+  const title = layerTitle(motif, isToday ? t('今日') : t('当日'));
   const mood = review?.mood ?? null;
   const emotions = review?.emotions ?? [];
 
   async function exportPng() {
     const png = renderDailyArtifactPng(card, settings.motif);
-    if (png && await desktopBridge.savePngDataUrl(`sandglass-${date}.png`, png)) toast(`已导出${title}卡`);
+    if (png && await desktopBridge.savePngDataUrl(`sandglass-${date}.png`, png)) toast(t('已导出{0}卡', [title]));
   }
   async function copyMarkdown() {
     const md = buildMarkdownDailyReport(stats, projects, review, settings.motif, isToday ? undefined : { grade });
     try {
       await navigator.clipboard.writeText(md);
-      toast(`已复制${isToday ? '今日' : '当天'} Markdown 日报到剪贴板`);
+      toast(t('已复制{0} Markdown 日报到剪贴板', [isToday ? '今日' : '当天']));
     } catch {
-      if (await desktopBridge.saveTextFile(`sandglass-report-${date}.md`, md)) toast('已保存 Markdown 日报');
+      if (await desktopBridge.saveTextFile(`sandglass-report-${date}.md`, md)) toast(t('已保存 Markdown 日报'));
     }
   }
 
   return (
     <>
       <PageAction><ReviewExportMenu items={[
-        { icon: Download, label: `导出${title}卡（PNG）`, run: () => void exportPng() },
-        { icon: Copy, label: `复制${isToday ? '今日' : '当天'}日报（Markdown）`, run: () => void copyMarkdown() },
+        { icon: Download, label: t('导出{0}卡（PNG）', [title]), run: () => void exportPng() },
+        { icon: Copy, label: t('复制{0}日报（Markdown）', [isToday ? '今日' : '当天']), run: () => void copyMarkdown() },
       ]} /></PageAction>
       <div className="@container">
         <div className="grid items-start gap-4 @min-[640px]:grid-cols-[minmax(0,1fr)_minmax(270px,32%)]">
-          <section className="sg-l1 min-w-0 p-5" aria-label="当天的复盘">
+          <section className="sg-l1 min-w-0 p-5" aria-label={t('当天的复盘')}>
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="sg-section-title">当天的复盘</h2>
-              <span className="flex items-center gap-1 text-xs text-[var(--ink-muted)]"><Clock size={12} aria-hidden="true" />自动保存</span>
+              <h2 className="sg-section-title">{t('当天的复盘')}</h2>
+              <span className="flex items-center gap-1 text-xs text-[var(--ink-muted)]"><Clock size={12} aria-hidden="true" />{t('自动保存')}</span>
             </div>
             <div className="mb-4 flex flex-wrap items-start gap-x-7 gap-y-4 border-b border-dashed border-[var(--hairline-strong)] pb-4">
               <div>
-                <div className="sg-label mb-1.5">心情</div>
-                <div role="group" aria-label="心情" className="flex gap-1.5">
+                <div className="sg-label mb-1.5">{t('心情')}</div>
+                <div role="group" aria-label={t('心情')} className="flex gap-1.5">
                   {MOOD_LABELS.map((label, i) => {
                     const n = i + 1;
                     const on = mood === n;
@@ -98,8 +99,8 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
                 </div>
               </div>
               <div className="min-w-0 flex-1">
-                <div className="sg-label mb-1.5">情绪（可多选）</div>
-                <div role="group" aria-label="情绪" className="flex flex-wrap gap-1.5">
+                <div className="sg-label mb-1.5">{t('情绪（可多选）')}</div>
+                <div role="group" aria-label={t('情绪')} className="flex flex-wrap gap-1.5">
                   {EMOTIONS.map((e) => {
                     const on = emotions.includes(e);
                     return (
@@ -107,7 +108,7 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
                         onClick={() => void upsert(date, { emotions: on ? emotions.filter((x) => x !== e) : EMOTIONS.filter((x) => x === e || emotions.includes(x)) })}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-[background-color,transform] duration-150 active:scale-[0.96] ${on ? 'border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent-ink)]' : 'border-transparent bg-[var(--badge-bg)] text-[var(--ink-muted)] hover:bg-[var(--bg-hover)]'}`}>
                         {on && <i aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />}
-                        {e}
+                        {t(e)}
                       </button>
                     );
                   })}
@@ -135,15 +136,15 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
                 <>
                   <div className="mb-3 flex items-center gap-2 text-xs text-[var(--ink-on-dark-accent)]">
                     <GradeBadge g={grade} onDark size="lg" />
-                    <span>推进评级{grade.grade && ` · ${grade.score} 分`}</span>
+                    <span>{t('推进评级')}{grade.grade && t(' · {0} 分', [grade.score])}</span>
                   </div>
                   {grade.grade ? <GradeTerms g={grade} onDark />
-                    : <p className="text-[11.5px] leading-relaxed text-[var(--ink-on-dark-muted)]">{isToday ? REST_NOTE : '这天没有安排，也没有专注和推进，不评级'}</p>}
+                    : <p className="text-[11.5px] leading-relaxed text-[var(--ink-on-dark-muted)]">{isToday ? REST_NOTE : t('这天没有安排，也没有专注和推进，不评级')}</p>}
                 </>
-              ) : <p className="text-[11.5px] text-[var(--ink-on-dark-muted)]">这天没有评级记录</p>}
+              ) : <p className="text-[11.5px] text-[var(--ink-on-dark-muted)]">{t('这天没有评级记录')}</p>}
             </div>
             <p className="sg-display mb-4 break-words text-[15px] leading-relaxed">{card.summary}</p>
-            <div className="flex items-baseline justify-between text-xs text-[var(--ink-on-dark-muted)]"><span>{isToday ? '今日投入' : '当天投入'}</span><span className="num">目标 {card.goalMinutes} 分钟</span></div>
+            <div className="flex items-baseline justify-between text-xs text-[var(--ink-on-dark-muted)]"><span>{isToday ? t('今日投入') : t('当天投入')}</span><span className="num">{t('目标 {0} 分钟', [card.goalMinutes])}</span></div>
             <div className="my-2 flex h-3 overflow-hidden rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,var(--ink-on-dark)_12%,transparent)]" aria-hidden="true">
               {card.strata.map((s) => <span key={s.projectId ?? 'general'} style={{ width: `${s.width * 100}%`, background: s.color }} />)}
             </div>
@@ -151,7 +152,7 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
               {card.strata.map((s) => (
                 <div key={s.projectId ?? 'general'} className="flex items-baseline gap-1.5">
                   <i className="h-2 w-2 shrink-0 self-center rounded-[var(--radius-dot)]" style={{ background: s.color }} />
-                  <span className="min-w-0 break-words">{s.label}</span><span className="num ml-auto shrink-0">{s.minutes} 分钟</span>
+                  <span className="min-w-0 break-words">{s.label}</span><span className="num ml-auto shrink-0">{t('{0} 分钟', [s.minutes])}</span>
                 </div>
               ))}
             </div>
@@ -162,7 +163,7 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
                 {label === '完成' && stats.completedToday.length > 0 && (
                   <dd className="col-span-2 mt-1 text-xs text-[var(--ink-on-dark-muted)]">
                     <details>
-                      <summary className="cursor-pointer py-1">查看完成的 {stats.completedToday.length} 项</summary>
+                      <summary className="cursor-pointer py-1">{t('查看完成的 {0} 项', [stats.completedToday.length])}</summary>
                       <ul className="mt-1 space-y-1">
                         {stats.completedToday.map((task) => {
                           const project = projects.find((p) => p.id === task.projectId);
@@ -171,7 +172,7 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
                             className="flex w-full items-baseline gap-2 py-1 text-left hover:underline">
                             <i className="size-1.5 shrink-0 rounded-full" style={{ background: project?.color ?? 'var(--ink-on-dark-muted)' }} />
                             <span className="min-w-0 break-words text-[var(--ink-on-dark)]">{task.title}</span>
-                            {task.isQuickWin && <small className="shrink-0">计划外</small>}
+                            {task.isQuickWin && <small className="shrink-0">{t('计划外')}</small>}
                           </button></li>;
                         })}
                       </ul>
@@ -193,7 +194,7 @@ export function ReviewDay({ date, isToday }: { date: string; isToday: boolean })
               }}
               className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-on-dark-accent)] hover:underline"
             >
-              看这天的安排
+              {t('看这天的安排')}
               <ArrowRight size={12} aria-hidden="true" />
             </button>
           </aside>

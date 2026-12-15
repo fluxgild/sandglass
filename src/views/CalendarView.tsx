@@ -12,9 +12,10 @@ import { GanttView } from './calendar/GanttView';
 import { MonthView } from './calendar/MonthView';
 import { WeekView } from './calendar/WeekView';
 
+import { t } from '../i18n';
 export type CalendarMode = 'gantt' | 'week' | 'month';
 const TABS: Array<{ key: CalendarMode; label: string }> = [
-  { key: 'gantt', label: '甘特' },
+  { key: 'gantt', label: t('甘特') },
   { key: 'week', label: '周' },
   { key: 'month', label: '月' },
 ];
@@ -34,7 +35,7 @@ export function CalendarView() {
     if (day && mode !== 'gantt') setAnchor(day);
     setViewMode(mode);
   }
-  const tabs = <Segmented label="时间轴视图" value={viewMode} options={TABS} onChange={changeMode} />;
+  const tabs = <Segmented label={t('时间轴视图')} value={viewMode} options={TABS} onChange={changeMode} />;
 
   if (viewMode === 'gantt') return <GanttView tabs={tabs} />;
   function closeDay() {
@@ -61,7 +62,7 @@ export function CalendarView() {
   return (
     <motion.div className="@container flex flex-col gap-3">
       <PageAction>
-        <PageActionButton icon={Plus} label="新建任务" onClick={() => openTaskDialog()} />
+        <PageActionButton icon={Plus} label={t('新建任务')} onClick={() => openTaskDialog()} />
       </PageAction>
       {viewMode === 'week' ? <WeekView {...props} /> : <MonthView {...props} />}
     </motion.div>

@@ -10,9 +10,10 @@ import type { HomeModel } from './useHomeModel';
 import { TodayTodo } from './TodayTodo';
 
 /* 和菜单栏面板的快速记录同名 */
+import { t as _t } from '../../i18n';
 const CAPTURE = [
-  { kind: 'todo', label: '记待办', name: '记一条临时待办', placeholder: '记一条临时待办，回车保存；之后可以归入项目' },
-  { kind: 'win', label: '补记已完成', name: '补记一条计划外产出', placeholder: '补记一条计划外产出，回车入账' },
+  { kind: 'todo', label: _t('记待办'), name: _t('记一条临时待办'), placeholder: _t('记一条临时待办，回车保存；之后可以归入项目') },
+  { kind: 'win', label: _t('补记已完成'), name: _t('补记一条计划外产出'), placeholder: _t('补记一条计划外产出，回车入账') },
 ] as const;
 
 /* ---------------- 右栏：今天要做、记一笔、今日完成和收工 ---------------- */
@@ -85,7 +86,7 @@ export function SideColumn({ m }: { m: HomeModel }) {
         />
         {kind === 'win' && <QuickWinMinutes value={minutes} onChange={setMinutes} />}
         {/* 有两个输入框时，表单里要有提交按钮，回车才会提交 */}
-        <button type="submit" className="sr-only">记下</button>
+        <button type="submit" className="sr-only">{_t('记下')}</button>
       </motion.form>
 
       <motion.div variants={tm.item} className="mt-2.5">
@@ -97,7 +98,7 @@ export function SideColumn({ m }: { m: HomeModel }) {
           aria-expanded={showDone}
         >
           <ChevronDown size={12} className={`transition-transform ${showDone ? '' : '-rotate-90'}`} />
-          今日已完成 {todayStats.completedToday.length}
+          {_t('今日已完成')} {todayStats.completedToday.length}
         </button>
         <AnimatePresence initial={false}>
           {showDone && (
@@ -110,7 +111,7 @@ export function SideColumn({ m }: { m: HomeModel }) {
             >
               {todayStats.completedToday.length === 0 ? (
                 <p className="py-2 pl-4 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                  完成的任务会汇总在这里
+                  {_t('完成的任务会汇总在这里')}
                 </p>
               ) : (
                 todayStats.completedToday.slice(0, 8).map((t) => (
@@ -136,17 +137,17 @@ export function SideColumn({ m }: { m: HomeModel }) {
           className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-btn)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-soft-hover)] active:translate-y-px"
         >
           <Moon size={13} aria-hidden="true" />
-          收工
+          {_t('收工')}
         </button>
-        {pending > 0 && <motion.span variants={tm.item}>还有 {pending} 项待安排</motion.span>}
+        {pending > 0 && <motion.span variants={tm.item}>{_t('还有')} {pending} {_t('项待安排')}</motion.span>}
         <span className="flex-1" />
         <motion.button variants={tm.item} type="button" onClick={() => jumpTo('telemetry')} className="sg-link shrink-0">
-          复盘 →
+          {_t('复盘 →')}
         </motion.button>
         <span className="flex shrink-0 items-baseline gap-1">
           <motion.span variants={tm.item}>{copy.statStreak}</motion.span>
           <motion.span layoutId="home-stat-streak" layout="position" transition={tm.layout} className="font-mono-num">
-            {m.weekly.streakDays} 天
+            {_t('{0} 天', [m.weekly.streakDays])}
           </motion.span>
         </span>
       </div>

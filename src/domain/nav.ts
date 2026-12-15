@@ -1,21 +1,23 @@
 import type { NavView } from './types';
 
 /** 侧栏自定义（2.7.6 U1）：显示哪些页面、什么顺序。「设置」固定在最下面，不进 order */
+import { t } from '../i18n';
+import { live } from '../i18n/live';
 export interface NavPrefs {
   order: NavView[];
   hidden: NavView[];
 }
 
-export const NAV_LABEL: Record<NavView, string> = {
-  today: '首页',
-  projects: '项目工作台',
-  tasks: '任务',
-  calendar: '甘特时间轴',
-  telemetry: '复盘',
-  notes: '笔记',
-  due: '到期事项',
-  settings: '设置',
-};
+export const NAV_LABEL: Record<NavView, string> = live(() => ({
+  today: t('首页'),
+  projects: t('项目工作台'),
+  tasks: t('任务'),
+  calendar: t('甘特时间轴'),
+  telemetry: t('复盘'),
+  notes: t('笔记'),
+  due: t('到期事项'),
+  settings: t('设置'),
+}));
 
 /** 可排序的页面（默认顺序）；以后新增的页面加在这里末尾，老用户读取时自动补到最后 */
 export const NAV_ORDERABLE: NavView[] = ['today', 'projects', 'tasks', 'calendar', 'telemetry', 'notes', 'due'];

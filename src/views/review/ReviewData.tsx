@@ -13,12 +13,13 @@ import { useToday } from '../../hooks/useToday';
 import { DataCard, HowButton } from './DataCard';
 import { ReviewDataOutput } from './ReviewDataOutput';
 
-const WEEKDAY = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+import { t } from '../../i18n';
+const WEEKDAY = [t('周日'), t('周一'), t('周二'), t('周三'), t('周四'), t('周五'), t('周六')];
 const dayTitle = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);
-  return `${m}月${d}日 ${WEEKDAY[new Date(y, m - 1, d).getDay()]}`;
+  return t('{0}月{1}日 {2}', [m, d, WEEKDAY[new Date(y, m - 1, d).getDay()]]);
 };
-const SPANS: Array<{ key: DataSpan; label: string }> = [{ key: 'week', label: '本周' }, { key: 'd30', label: '近 30 天' }, { key: 'd90', label: '近 90 天' }];
+const SPANS: Array<{ key: DataSpan; label: string }> = [{ key: 'week', label: t('本周') }, { key: 'd30', label: t('近 30 天') }, { key: 'd90', label: t('近 90 天') }];
 type HeatCell = { date: string; focusMinutes: number; manualMinutes: number; completedTasks: number; level: number };
 
 /** 「投入」「产出」两段的小标题 */
@@ -85,35 +86,35 @@ export function ReviewData() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageStatus>截至 {Number(today.slice(5, 7))} 月 {Number(today.slice(8))} 日</PageStatus>
+      <PageStatus>{t('截至 {0} 月 {1} 日', [Number(today.slice(5, 7)), Number(today.slice(8))])}</PageStatus>
       <div className="flex">
-        <Segmented label="数据范围" value={span} options={SPANS} onChange={setSpan} />
+        <Segmented label={t('数据范围')} value={span} options={SPANS} onChange={setSpan} />
       </div>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
           {
-            label: `${range.label}专注`,
+            label: t('{0}专注', [range.label]),
             val: formatHoursShort(stats.focusMinutes),
-            sub: `较${range.prev} ${stats.focusDelta}${stats.manualMinutes > 0 ? ` · 含补记 ${formatHoursShort(stats.manualMinutes)}` : ''}`,
-            how: `${range.label}所有专注记录的时长，含补记，和${range.prev}比。`,
+            sub: t('较{0} {1}{2}', [range.prev, stats.focusDelta, stats.manualMinutes > 0 ? ` · 含补记 ${formatHoursShort(stats.manualMinutes)}` : '']),
+            how: t('{0}所有专注记录的时长，含补记，和{1}比。', [range.label, range.prev]),
           },
           {
-            label: '按时完成率',
+            label: t('按时完成率'),
             val: stats.onTimeRate === null ? '—' : `${stats.onTimeRate}%`,
-            sub: `${range.label}完成 ${stats.completed} 项 · 当前逾期 ${stats.currentOverdueCount} 项`,
-            how: `${range.label}完成、有截止日的任务里，在截止日当天或之前完成的比例。当前逾期是现在还没完成、已过截止日的任务，不算进比例。`,
+            sub: t('{0}完成 {1} 项 · 当前逾期 {2} 项', [range.label, stats.completed, stats.currentOverdueCount]),
+            how: t('{0}完成、有截止日的任务里，在截止日当天或之前完成的比例。当前逾期是现在还没完成、已过截止日的任务，不算进比例。', [range.label]),
           },
           {
-            label: '高效时段',
+            label: t('高效时段'),
             val: polar.peakWindowLabel,
-            sub: `深度专注占 ${deep.deepPercent}% · 最长 ${deep.longestSessionMinutes}m`,
-            how: '连续两小时里专注最多的时段，只看计时器实测的记录，补记不算。深度专注是 30 分钟以上的一轮。',
+            sub: t('深度专注占 {0}% · 最长 {1}m', [deep.deepPercent, deep.longestSessionMinutes]),
+            how: t('连续两小时里专注最多的时段，只看计时器实测的记录，补记不算。深度专注是 30 分钟以上的一轮。'),
           },
           {
-            label: `${range.label}分心`,
-            val: `${stats.distractions} 次`,
-            sub: `主要原因：${stats.reasons[0]?.reason ?? '暂无明显干扰'}`,
-            how: '专注时点「记一次分心」记下的次数；主要原因是写得最多的那个。',
+            label: t('{0}分心', [range.label]),
+            val: t('{0} 次', [stats.distractions]),
+            sub: t('主要原因：{0}', [stats.reasons[0]?.reason ?? '暂无明显干扰']),
+            how: t('专注时点「记一次分心」记下的次数；主要原因是写得最多的那个。'),
           },
         ].map((kpi, idx) => (
           <motion.div
@@ -133,10 +134,10 @@ export function ReviewData() {
         ))}
       </div>
 
-      <DataSection title="投入" sub="时间花在了哪、什么时候最好用" />
+      <DataSection title={t('投入')} sub={t('时间花在了哪、什么时候最好用')} />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[260px_minmax(0,1fr)]">
-        <DataCard title="24 小时专注分布" sub={range.label} note={stats.notes.polar}
-          how="每轮专注按实际跨过的时段分摊分钟，只看实测记录，补记不算。黄金窗是连续两小时里专注最多的时段。">
+        <DataCard title={t('24 小时专注分布')} sub={range.label} note={stats.notes.polar}
+          how={t('每轮专注按实际跨过的时段分摊分钟，只看实测记录，补记不算。黄金窗是连续两小时里专注最多的时段。')}>
           <div ref={polarTip.ref} className="relative flex justify-center" onMouseLeave={polarTip.hide}>
           <svg width="186" height="186" viewBox="0 0 186 186" className="my-1">
             <circle cx="93" cy="93" r="70" fill="none" stroke="var(--hairline)" strokeWidth="1" />
@@ -186,7 +187,7 @@ export function ReviewData() {
               style={{ cursor: 'default' }}
             />
             <text x="93" y="90" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink-primary)" pointerEvents="none">
-              黄金窗
+              {t('黄金窗')}
             </text>
             <text x="93" y="105" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--accent-ink)" pointerEvents="none">
               {String(polar.peakHour).padStart(2, '0')}h
@@ -201,15 +202,15 @@ export function ReviewData() {
             if (polarTip.tip.data.hour === -1) {
               const win = polar.buckets[polar.peakHour].minutes + polar.buckets[(polar.peakHour + 1) % 24].minutes;
               return (
-                <ChartTooltip x={polarTip.tip.x} y={polarTip.tip.y} containerWidth={polarTip.tip.w} title={`黄金窗 ${polar.peakWindowLabel}`}>
+                <ChartTooltip x={polarTip.tip.x} y={polarTip.tip.y} containerWidth={polarTip.tip.w} title={t('黄金窗 {0}', [polar.peakWindowLabel])}>
                   {win === 0 ? (
-                    <span style={{ color: 'var(--ink-muted)' }}>专注记录还不够，多积累几天就会出现</span>
+                    <span style={{ color: 'var(--ink-muted)' }}>{t('专注记录还不够，多积累几天就会出现')}</span>
                   ) : (
                     <>
-                      <TipRow label="累计专注" value={formatHoursShort(win)} />
-                      <TipRow label="占这段专注" value={`${Math.round((win / Math.max(1, polarTotal)) * 100)}%`} />
+                      <TipRow label={t('累计专注')} value={formatHoursShort(win)} />
+                      <TipRow label={t('占这段专注')} value={`${Math.round((win / Math.max(1, polarTotal)) * 100)}%`} />
                       <span className="pt-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                        连续两小时里专注最多的时段，适合安排最难的任务
+                        {t('连续两小时里专注最多的时段，适合安排最难的任务')}
                       </span>
                     </>
                   )}
@@ -222,12 +223,12 @@ export function ReviewData() {
             return (
               <ChartTooltip x={polarTip.tip.x} y={polarTip.tip.y} containerWidth={polarTip.tip.w} title={`${hh(hour)}–${hh(hour + 1)}`}>
                 {b.minutes === 0 ? (
-                  <span style={{ color: 'var(--ink-muted)' }}>这个时段还没有专注记录</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>{t('这个时段还没有专注记录')}</span>
                 ) : (
                   <>
-                    <TipRow label="累计专注" value={formatHoursShort(b.minutes)} />
-                    <TipRow label="专注轮数" value={`${st.sessions} 轮`} />
-                    <TipRow label="占这段专注" value={`${Math.round((b.minutes / Math.max(1, polarTotal)) * 100)}%`} />
+                    <TipRow label={t('累计专注')} value={formatHoursShort(b.minutes)} />
+                    <TipRow label={t('专注轮数')} value={t('{0} 轮', [st.sessions])} />
+                    <TipRow label={t('占这段专注')} value={`${Math.round((b.minutes / Math.max(1, polarTotal)) * 100)}%`} />
                     {[...st.projects.entries()]
                       .sort((x, y) => y[1] - x[1])
                       .slice(0, 3)
@@ -236,7 +237,7 @@ export function ReviewData() {
                         return (
                           <TipRow
                             key={pid ?? 'free'}
-                            label={proj?.title ?? '自由专注'}
+                            label={proj?.title ?? t('自由专注')}
                             value={formatHoursShort(mins)}
                             color={proj?.color ?? 'var(--hairline-strong)'}
                           />
@@ -250,8 +251,8 @@ export function ReviewData() {
           </div>
         </DataCard>
 
-        <DataCard title={`${range.label}投入与产出`} sub={`柱 = 专注分钟 · ${trend.length <= 31 ? '点' : '折线'} = 完成任务`} note={stats.notes.trend}
-          how={`柱是每天的专注分钟（含补记），${trend.length <= 31 ? '点' : '折线'}是当天完成的任务数。结论比较最近 3 天和这段时间其他日子的日均专注，差三成以上算明显；日子不够时和前一段比。`}>
+        <DataCard title={t('{0}投入与产出', [range.label])} sub={t('柱 = 专注分钟 · {0} = 完成任务', [trend.length <= 31 ? '点' : '折线'])} note={stats.notes.trend}
+          how={t('柱是每天的专注分钟（含补记），{0}是当天完成的任务数。结论比较最近 3 天和这段时间其他日子的日均专注，差三成以上算明显；日子不够时和前一段比。', [trend.length <= 31 ? '点' : '折线'])}>
           <div className="grid grid-cols-[34px_minmax(0,1fr)] items-end gap-2">
             <div className="num flex h-[172px] flex-col justify-between pb-5 text-right text-[11px]" style={{ color: 'var(--ink-muted)' }}>
               <span>{maxTrendMins}m</span>
@@ -314,9 +315,9 @@ export function ReviewData() {
                 <ChartTooltip x={trendTip.tip.x} y={trendTip.tip.y} containerWidth={trendTip.tip.w} title={dayTitle(trend[trendTip.tip.data.idx].date)}>
                   <TipRow label="专注" value={formatHoursShort(trend[trendTip.tip.data.idx].focusMinutes)} color="var(--heat-2)" />
                   {trend[trendTip.tip.data.idx].manualMinutes > 0 && (
-                    <TipRow label="其中补记" value={formatHoursShort(trend[trendTip.tip.data.idx].manualMinutes)} />
+                    <TipRow label={t('其中补记')} value={formatHoursShort(trend[trendTip.tip.data.idx].manualMinutes)} />
                   )}
-                  <TipRow label="完成任务" value={`${trend[trendTip.tip.data.idx].completedTasks} 项`} color="var(--ink-primary)" />
+                  <TipRow label={t('完成任务')} value={t('{0} 项', [trend[trendTip.tip.data.idx].completedTasks])} color="var(--ink-primary)" />
                 </ChartTooltip>
               )}
               <div className="num mt-1.5 flex justify-between text-[11px]" style={{ color: 'var(--ink-muted)' }}>
@@ -328,8 +329,8 @@ export function ReviewData() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <DataCard title="项目投入占比" sub={`${range.label} · ${formatHoursShort(stats.focusMinutes)}`} note={stats.notes.projects}
-          how={`按专注记录的项目汇总时长，含补记；没有项目的算「自由专注」。后面的数和${range.prev}比。`}>
+        <DataCard title={t('项目投入占比')} sub={`${range.label} · ${formatHoursShort(stats.focusMinutes)}`} note={stats.notes.projects}
+          how={t('按专注记录的项目汇总时长，含补记；没有项目的算「自由专注」。后面的数和{0}比。', [range.prev])}>
           {stats.projects.length > 0 && (
             <>
               <div aria-hidden="true" className="mb-3 flex h-2.5 gap-0.5 overflow-hidden rounded-[var(--radius-bar)]">
@@ -353,8 +354,8 @@ export function ReviewData() {
             </>
           )}
         </DataCard>
-        <DataCard title="分心原因" sub={`${range.label} ${stats.distractions} 次 · 专注时「记一次分心」记下的`} note={stats.notes.distraction}
-          how="专注时「记一次分心」写下的原因，按次数排。">
+        <DataCard title={t('分心原因')} sub={t('{0} {1} 次 · 专注时「记一次分心」记下的', [range.label, stats.distractions])} note={stats.notes.distraction}
+          how={t('专注时「记一次分心」写下的原因，按次数排。')}>
           <div className="grid gap-2 text-xs">
             {stats.reasons.slice(0, 6).map((r) => (
               <div key={r.reason} className="grid grid-cols-[minmax(0,9em)_minmax(0,1fr)_auto] items-center gap-2.5">
@@ -370,13 +371,13 @@ export function ReviewData() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <DataCard title="近 13 周专注热力图" sub={`91 天 · 连续记录 ${stats.streakDays} 天`} note={stats.notes.heat}
-          how="近 13 周每天的专注分钟加完成任务（每项算 20 分钟）定颜色深浅，不跟着上面的范围变。连续记录是有专注或完成任务的日子，从今天往前连着数，今天还没有也不算断。">
+        <DataCard title={t('近 13 周专注热力图')} sub={t('91 天 · 连续记录 {0} 天', [stats.streakDays])} note={stats.notes.heat}
+          how={t('近 13 周每天的专注分钟加完成任务（每项算 20 分钟）定颜色深浅，不跟着上面的范围变。连续记录是有专注或完成任务的日子，从今天往前连着数，今天还没有也不算断。')}>
           <div ref={heatTip.ref} className="relative grid max-w-[26rem] grid-cols-[18px_minmax(0,1fr)] gap-1.5" onMouseLeave={heatTip.hide}>
             <div className="flex flex-col justify-between py-0.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-              <span>一</span>
-              <span>四</span>
-              <span>日</span>
+              <span>{t('周一')}</span>
+              <span>{t('周四')}</span>
+              <span>{t('周日')}</span>
             </div>
             <div className="grid grid-flow-col grid-rows-7 gap-1">
               {heatmap91.map((cell) => (
@@ -395,21 +396,21 @@ export function ReviewData() {
                     outline: heatTip.tip?.data.date === cell.date ? '1.5px solid var(--ink-primary)' : undefined,
                     outlineOffset: 1,
                   }}
-                  aria-label={`${cell.date} 专注 ${cell.focusMinutes} 分钟`}
+                  aria-label={t('{0} 专注 {1} 分钟', [cell.date, cell.focusMinutes])}
                 />
               ))}
             </div>
             {heatTip.tip && (
               <ChartTooltip x={heatTip.tip.x} y={heatTip.tip.y} containerWidth={heatTip.tip.w} title={dayTitle(heatTip.tip.data.date)}>
                 {heatTip.tip.data.focusMinutes === 0 && heatTip.tip.data.completedTasks === 0 ? (
-                  <span style={{ color: 'var(--ink-muted)' }}>这天没有记录</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>{t('这天没有记录')}</span>
                 ) : (
                   <>
                     <TipRow label="专注" value={formatHoursShort(heatTip.tip.data.focusMinutes)} />
                     {heatTip.tip.data.manualMinutes > 0 && (
-                      <TipRow label="其中补记" value={formatHoursShort(heatTip.tip.data.manualMinutes)} />
+                      <TipRow label={t('其中补记')} value={formatHoursShort(heatTip.tip.data.manualMinutes)} />
                     )}
-                    <TipRow label="完成任务" value={`${heatTip.tip.data.completedTasks} 项`} />
+                    <TipRow label={t('完成任务')} value={t('{0} 项', [heatTip.tip.data.completedTasks])} />
                     {[...(dayProjectMinutes.get(heatTip.tip.data.date)?.entries() ?? [])]
                       .sort((a, b) => b[1] - a[1])
                       .slice(0, 4)
@@ -418,7 +419,7 @@ export function ReviewData() {
                         return (
                           <TipRow
                             key={pid ?? 'free'}
-                            label={proj?.title ?? '自由专注'}
+                            label={proj?.title ?? t('自由专注')}
                             value={formatHoursShort(mins)}
                             color={proj?.color ?? 'var(--hairline-strong)'}
                           />
@@ -430,21 +431,21 @@ export function ReviewData() {
             )}
           </div>
           <div className="mt-2.5 flex max-w-[26rem] items-center justify-end gap-1.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            <span>少</span>
+            <span>{t('少')}</span>
             {[0, 1, 2, 3, 4].map((lvl) => (
               <span key={lvl} className="h-2.5 w-2.5 rounded-[var(--radius-dot)]" style={{ background: `var(--heat-${lvl})` }} />
             ))}
-            <span>多</span>
+            <span>{t('多')}</span>
           </div>
         </DataCard>
 
-        <DataCard title="专注深度分布" sub={`${range.label} · 均值 ${deep.averageSessionMinutes}m · 最长 ${deep.longestSessionMinutes}m`} note={stats.notes.deep}
-          how="实测的每一轮按时长分三档：30 分钟以上、15–29 分钟、15 分钟以内。补记不算。">
+        <DataCard title={t('专注深度分布')} sub={t('{0} · 均值 {1}m · 最长 {2}m', [range.label, deep.averageSessionMinutes, deep.longestSessionMinutes])} note={stats.notes.deep}
+          how={t('实测的每一轮按时长分三档：30 分钟以上、15–29 分钟、15 分钟以内。补记不算。')}>
           <div className="flex flex-col gap-3 text-xs">
             {[
-              { label: '深度专注 (≥30m)', count: deep.deepCount, color: 'var(--accent)' },
-              { label: '标准番茄 (15-29m)', count: deep.standardCount, color: 'var(--heat-2)' },
-              { label: '短时段 (<15m)', count: deep.fragmentCount, color: 'var(--heat-1)' },
+              { label: t('深度专注 (≥30m)'), count: deep.deepCount, color: 'var(--accent)' },
+              { label: t('标准番茄 (15-29m)'), count: deep.standardCount, color: 'var(--heat-2)' },
+              { label: t('短时段 (<15m)'), count: deep.fragmentCount, color: 'var(--heat-1)' },
             ].map((row) => {
               // 和三档计数同口径：只算实测的轮数，补记不在里面
               const total = Math.max(1, deep.deepCount + deep.standardCount + deep.fragmentCount);
@@ -465,7 +466,7 @@ export function ReviewData() {
         </DataCard>
       </div>
 
-      <DataSection title="产出" sub="做完了多少、交付走到哪" />
+      <DataSection title={t('产出')} sub={t('做完了多少、交付走到哪')} />
       <ReviewDataOutput stats={stats} goalHours={goalHours} />
     </div>
   );

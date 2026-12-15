@@ -10,13 +10,14 @@ import { useSandglassStore } from '../store/useSandglassStore';
 import { shiftIso, todayIso } from '../utils/date';
 
 /** 阶段超期了：要么延期（后面的阶段一起顺延），要么收尾（剩下的任务移到别的阶段） */
+import { t as _t } from '../i18n';
 export function PhaseSlipDialog() {
   const slip = useSandglassStore((s) => s.phaseSlip);
   const close = useSandglassStore((s) => s.closePhaseSlip);
   const project = useSandglassStore((s) => (slip ? s.projects.find((p) => p.id === slip.projectId) ?? null : null));
   const ms = project?.milestones.find((m) => m.id === slip?.milestoneId) ?? null;
   return (
-    <Dialog open={!!project && !!ms} onClose={close} size="md" ariaLabel="处理超期阶段">
+    <Dialog open={!!project && !!ms} onClose={close} size="md" ariaLabel={_t('处理超期阶段')}>
       {project && ms && <SlipBody key={ms.id} project={project} ms={ms} onDone={close} />}
     </Dialog>
   );
@@ -52,13 +53,13 @@ function SlipBody({ project, ms, onDone }: { project: Project; ms: Milestone; on
             <span className="truncate">{project.title}</span>
           </div>
           <div className="mt-1 text-sm font-semibold">
-            「{label(ms)}」{overdue > 0 ? <>已超期 <span style={{ color: 'var(--danger)' }}>{overdue} 天</span></> : '调整截止日'}
+            「{label(ms)}」{overdue > 0 ? <>{_t('已超期')} <span style={{ color: 'var(--danger)' }}>{_t('{0} 天', [overdue])}</span></> : _t('调整截止日')}
           </div>
           <div className="font-mono-num mt-0.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            {ms.startDate} ~ {ms.date} · 还有 {openTasks.length} 个任务没做完
+            {ms.startDate} ~ {ms.date} {_t('· 还有')} {openTasks.length} {_t('个任务没做完')}
           </div>
         </div>
-        <button type="button" onClick={onDone} aria-label="关闭弹窗">
+        <button type="button" onClick={onDone} aria-label={_t('关闭弹窗')}>
           <X size={16} />
         </button>
       </div>
@@ -77,17 +78,17 @@ function SlipBody({ project, ms, onDone }: { project: Project; ms: Milestone; on
         >
           <div className="flex items-center gap-1.5 font-semibold">
             <CalendarClock size={14} style={{ color: 'var(--accent)' }} />
-            还没做完：延期
+            {_t('还没做完：延期')}
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span style={{ color: 'var(--ink-muted)' }}>新的截止日</span>
-            <DateField label="新的截止日" required value={newEnd} onChange={setNewEnd} />
+            <span style={{ color: 'var(--ink-muted)' }}>{_t('新的截止日')}</span>
+            <DateField label={_t('新的截止日')} required value={newEnd} onChange={setNewEnd} />
           </div>
           {project.milestones.slice(idx + 1).some((m) => !m.done) && (
             <label className="flex cursor-pointer items-start gap-1.5">
               <input type="checkbox" checked={cascade} onChange={(e) => setCascade(e.target.checked)} className="mt-0.5" />
               <span>
-                后面的阶段一起顺延{plan && plan.delta !== 0 ? ` ${plan.delta} 天` : ''}
+                {_t('后面的阶段一起顺延')}{plan && plan.delta !== 0 ? _t(' {0} 天', [plan.delta]) : ''}
                 {cascade && plan && plan.shifted.length > 0 && (
                   <span className="mt-1 block font-mono-num text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                     {plan.shifted.map((m) => `${phaseName(m.title)} → ${m.startDate.slice(5)}~${m.date.slice(5)}`).join('；')}
@@ -100,7 +101,7 @@ function SlipBody({ project, ms, onDone }: { project: Project; ms: Milestone; on
             <label className="flex cursor-pointer items-start gap-1.5" style={{ color: 'var(--warning)' }}>
               <input type="checkbox" checked={extendDeadline} onChange={(e) => setExtendDeadline(e.target.checked)} className="mt-0.5" />
               <span>
-                会超过项目截止日 {project.deadline}；项目截止日也顺延到 {plan!.lastEnd}
+                {_t('会超过项目截止日')} {project.deadline}{_t('；项目截止日也顺延到')} {plan!.lastEnd}
               </span>
             </label>
           )}
@@ -110,7 +111,7 @@ function SlipBody({ project, ms, onDone }: { project: Project; ms: Milestone; on
             className="px-btn-primary mt-auto rounded-[var(--radius-sm)] px-3 py-1.5 font-semibold text-[var(--on-accent)] disabled:cursor-not-allowed disabled:opacity-50"
             style={{ background: 'var(--accent)' }}
           >
-            延期
+            {_t('延期')}
           </button>
         </form>
 
@@ -126,20 +127,20 @@ function SlipBody({ project, ms, onDone }: { project: Project; ms: Milestone; on
         >
           <div className="flex items-center gap-1.5 font-semibold">
             <CheckCheck size={14} style={{ color: 'var(--success)' }} />
-            差不多了：收尾
+            {_t('差不多了：收尾')}
           </div>
-          <p style={{ color: 'var(--ink-muted)' }}>把这个阶段标为完成。</p>
+          <p style={{ color: 'var(--ink-muted)' }}>{_t('把这个阶段标为完成。')}</p>
           {openTasks.length > 0 && (
             <label className="flex flex-col gap-1">
-              <span style={{ color: 'var(--ink-muted)' }}>剩下的 {openTasks.length} 个任务</span>
+              <span style={{ color: 'var(--ink-muted)' }}>{_t('剩下的')} {openTasks.length} {_t('个任务')}</span>
               <Select
-                ariaLabel={`剩下的 ${openTasks.length} 个任务移到哪里`}
+                ariaLabel={_t('剩下的 {0} 个任务移到哪里', [openTasks.length])}
                 variant="field"
                 value={moveTo}
                 onChange={setMoveTo}
                 options={[
-                  ...otherOpen.map((m) => ({ value: m.id, label: `移到 ${label(m)}` })),
-                  { value: '', label: '留在本阶段' },
+                  ...otherOpen.map((m) => ({ value: m.id, label: _t('移到 {0}', [label(m)]) })),
+                  { value: '', label: _t('留在本阶段') },
                 ]}
               />
             </label>
@@ -149,7 +150,7 @@ function SlipBody({ project, ms, onDone }: { project: Project; ms: Milestone; on
             className="mt-auto rounded-[var(--radius-sm)] px-3 py-1.5 font-semibold"
             style={{ background: 'var(--success-soft)', color: 'var(--success)' }}
           >
-            标为完成
+            {_t('标为完成')}
           </button>
         </form>
       </div>

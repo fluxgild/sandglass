@@ -12,6 +12,7 @@ import { useSessionScroll } from '../hooks/useSessionState';
 import type { NavigationOrigin } from '../store/types';
 import { useSandglassStore } from '../store/useSandglassStore';
 
+import { t as _t } from '../i18n';
 interface PreviewContext {
   note: NoteItem;
   project?: Project;
@@ -76,7 +77,7 @@ const components: Components = {
             <div className="min-w-0 flex-1">{children}</div>
             {!checked && !row.taskId && project?.status !== 'done' && (
               <button type="button" className="px-btn-primary sg-note-convert" id={id} onClick={() => convert(offset)}>
-                <ListPlus size={14} />{note.projectId ? '转成任务' : '转成临时待办'}
+                <ListPlus size={14} />{note.projectId ? _t('转成任务') : _t('转成临时待办')}
               </button>
             )}
           </>
@@ -99,7 +100,7 @@ export function NotePreview({ note, origin, edit, split }: {
       <div ref={pane} className={'sg-prose text-sm [overflow-wrap:anywhere]' + (edit ? ' min-h-0 flex-1 overflow-y-auto px-4 py-1' : '')}>
         <Preview.Provider value={{ note, project, tasks, open, convert, edit }}>
           <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} rehypePlugins={[rehypeSanitize]} components={components}>
-            {note.content || '*暂无正文内容*'}
+            {note.content || _t('*暂无正文内容*')}
           </ReactMarkdown>
         </Preview.Provider>
       </div>

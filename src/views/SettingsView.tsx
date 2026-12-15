@@ -37,6 +37,8 @@ import { isImeKey } from '../utils/ime';
 
 /* ---------------- 小部件：分组、行、分段选择 ---------------- */
 /** 页面外壳：宽时左侧一列页内目录，窄时目录收成顶部一行（按容器宽度判断） */
+import { t } from '../i18n';
+import { LOCALES, LOCALE_LABEL, type Locale } from '../i18n/types';
 function SettingsShell({ children }: { children: ReactNode }) {
   const contentRef = useRef<HTMLDivElement>(null);
   return (
@@ -117,7 +119,7 @@ function SoundVolume() {
           soundEngine.setVolume(v);
           void updateSettings({ soundVolume: v });
         }}
-        aria-label="白噪音音量"
+        aria-label={t('白噪音音量')}
         className="w-32 accent-[var(--accent)]"
       />
       <span className="font-mono-num w-9 text-right text-xs" style={{ color: 'var(--ink-muted)' }}>
@@ -137,7 +139,7 @@ function SoundVolume() {
           color: previewing ? 'var(--accent-ink)' : 'var(--ink-secondary)',
         }}
       >
-        {previewing ? `停止试听` : `试听${SOUND_LABEL[target]}`}
+        {previewing ? t('停止试听') : t('试听{0}', [SOUND_LABEL[target]])}
       </button>
     </div>
   );
@@ -147,13 +149,13 @@ function Stepper({ value, unit, onChange, min, max, step = 1 }: { value: number;
   const btn = 'flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)] disabled:opacity-35';
   return (
     <div className="flex items-center gap-1 rounded-[var(--radius-md)] p-0.5" style={{ border: '1px solid var(--hairline)' }}>
-      <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label="减少">
+      <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label={t('减少')}>
         −
       </button>
       <span className="font-mono-num min-w-[72px] text-center text-xs">
         {value} {unit}
       </span>
-      <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))} aria-label="增加">
+      <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))} aria-label={t('增加')}>
         +
       </button>
     </div>
@@ -167,7 +169,7 @@ function DeliverableLookaheadField() {
   useEffect(() => setDraft(String(days)), [days]);
   return (
     <label className="flex items-center gap-1.5 text-xs">
-      <span className="sr-only">交付提前提醒</span>
+      <span className="sr-only">{t('交付提前提醒')}</span>
       <input
         type="number"
         min={0}
@@ -186,7 +188,7 @@ function DeliverableLookaheadField() {
         }}
         className="font-mono-num h-8 w-16 rounded-[var(--radius-md)] bg-[var(--bg-window)] px-2 text-center"
       />
-      <span aria-hidden="true">天</span>
+      <span aria-hidden="true">{t('天')}</span>
     </label>
   );
 }
@@ -257,7 +259,7 @@ function ThemeCard({ m, active, appearance, onPick }: { m: MotifCopy; active: bo
           <span key={c} className="h-3 w-3 rounded-[var(--radius-dot)]" style={{ background: c, border: '1px solid var(--hairline)' }} />
         ))}
         <span className="ml-auto rounded-[var(--radius-btn)] px-2 py-0.5 text-[10.5px] font-semibold" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>
-          开始专注
+          {t('开始专注')}
         </span>
       </div>
     </button>
@@ -267,7 +269,7 @@ function ThemeCard({ m, active, appearance, onPick }: { m: MotifCopy; active: bo
 function AppUpdateRow({ className }: { className: string }) {
   const status = useUpdateStatusText();
   return (
-    <Row label={`流沙 · Sandglass ${APP_VERSION}`} hint={status}>
+    <Row label={t('流沙 · Sandglass {0}', [APP_VERSION])} hint={status}>
       <UpdateButton className={className} />
     </Row>
   );
@@ -317,24 +319,24 @@ export function SettingsView() {
   const handleExportJson = async () => {
     let payload: string;
     try { payload = backupPayload(await snapshotForBackup(useSandglassStore.getState)); }
-    catch (error) { showToast('未能保存最新改动，已取消导出。' + String(error)); return; }
+    catch (error) { showToast(t('未能保存最新改动，已取消导出。') + String(error)); return; }
     const saved = await desktopBridge.saveTextFile(`sandglass-backup-${todayIso()}.json`, payload);
-    if (saved) showToast(`已导出完整备份：${saved}`);
+    if (saved) showToast(t('已导出完整备份：{0}', [saved]));
   };
 
   const handleExportIcs = async () => {
     const ics = buildIcsExport(tasks);
     const saved = await desktopBridge.saveTextFile(`sandglass-schedule-${todayIso()}.ics`, ics);
-    if (saved) showToast(`已导出日历文件：${saved}`);
+    if (saved) showToast(t('已导出日历文件：{0}', [saved]));
   };
 
   const handleImport = async (file: File) => {
     try {
       const parsed = JSON.parse(await file.text());
       const res = await importSnapshot(parsed);
-      showToast(res.ok ? '备份已恢复' : `导入失败：${res.error}`);
+      showToast(res.ok ? t('备份已恢复') : t('导入失败：{0}', [res.error]));
     } catch {
-      showToast('导入失败：JSON 文件格式无效');
+      showToast(t('导入失败：JSON 文件格式无效'));
     }
   };
 
@@ -346,19 +348,19 @@ export function SettingsView() {
     const first = plan[0];
     if (!first) return null;
     const when = new Date(Math.max(first.fireAt, Date.now()));
-    const day = todayIso(when) === todayIso() ? '今天' : '明天';
+    const day = todayIso(when) === todayIso() ? t('今天') : t('明天');
     const hhmm = `${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
-    const kind = first.id.startsWith('review:') ? '复盘提醒' : first.id.startsWith('due:') ? `到期提醒：${first.title}` : `交付提醒：${first.title.replace(/^流沙 · /, '')}`;
-    return `下一条：${day} ${hhmm} · ${kind}`;
+    const kind = first.id.startsWith('review:') ? t('复盘提醒') : first.id.startsWith('due:') ? t('到期提醒：{0}', [first.title]) : t('交付提醒：{0}', [first.title.replace(/^流沙 · /, '')]);
+    return t('下一条：{0} {1} · {2}', [day, hhmm, kind]);
   }, [dailyReviews, dueItems, projects, settings]);
 
   const handleTestNotification = async () => {
     if (!desktopBridge.isDesktop()) {
-      showToast('浏览器预览不支持系统通知，请在桌面端试');
+      showToast(t('浏览器预览不支持系统通知，请在桌面端试'));
       return;
     }
-    await desktopBridge.sendNotification('流沙 · 通知已打开', '交付到期和复盘提醒会这样出现在右上角。');
-    showToast('已发送测试通知；没看到的话，检查「系统设置 › 通知」里流沙是否被允许');
+    await desktopBridge.sendNotification(t('流沙 · 通知已打开'), t('交付到期和复盘提醒会这样出现在右上角。'));
+    showToast(t('已发送测试通知；没看到的话，检查「系统设置 › 通知」里流沙是否被允许'));
   };
 
   const quietBtn =
@@ -367,10 +369,10 @@ export function SettingsView() {
   return (
     <SettingsShell>
       {/* ==================== 主题：本页唯一 L1 ==================== */}
-      <section data-toc="视觉主题" className="pb-6 pt-1">
-        <h2 className="sg-section-title">视觉主题</h2>
+      <section data-toc={t('视觉主题')} className="pb-6 pt-1">
+        <h2 className="sg-section-title">{t('视觉主题')}</h2>
         <p className="mt-0.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
-          每套主题都有自己的色板、材质、主视觉、动效与用词；卡片里就是它在当前明暗下的样子。
+          {t('每套主题都有自己的色板、材质、主视觉、动效与用词；卡片里就是它在当前明暗下的样子。')}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
           {MOTIF_LIST.map((m) => (
@@ -384,26 +386,33 @@ export function SettingsView() {
           ))}
         </div>
         <div className="mt-2">
-          <Row label="外观" hint={settings.motif === 'meridian' ? '星轨在深色下效果最好' : undefined}>
+          <Row label={t('外观')} hint={settings.motif === 'meridian' ? t('星轨在深色下效果最好') : undefined}>
             <Segmented<ThemeMode>
               value={settings.themeMode}
               onChange={(v) => void updateSettings({ themeMode: v })}
               options={[
-                { key: 'light', label: '浅色' },
-                { key: 'dark', label: '深色' },
-                { key: 'system', label: '跟随系统' },
+                { key: 'light', label: t('浅色') },
+                { key: 'dark', label: t('深色') },
+                { key: 'system', label: t('跟随系统') },
               ]}
             />
           </Row>
+          <Row label={t('界面语言')} hint={t('想换一种语言看界面，随时可以在这里切回来')}>
+            <Segmented<Locale>
+              value={settings.locale}
+              onChange={(v) => void updateSettings({ locale: v })}
+              options={LOCALES.map((key) => ({ key, label: LOCALE_LABEL[key] }))}
+            />
+          </Row>
           <FontSettings Row={Row} buttonClass={quietBtn} />
-          <Row label="界面动效" hint="减弱后主视觉静止，页面切换只做淡入">
+          <Row label={t('界面动效')} hint={t('减弱后主视觉静止，页面切换只做淡入')}>
             <Segmented<MotionMode>
               value={settings.motion}
               onChange={(v) => void updateSettings({ motion: v })}
               options={[
-                { key: 'full', label: '完整' },
-                { key: 'system', label: '跟随系统' },
-                { key: 'reduce', label: '减弱' },
+                { key: 'full', label: t('完整') },
+                { key: 'system', label: t('跟随系统') },
+                { key: 'reduce', label: t('减弱') },
               ]}
             />
           </Row>
@@ -411,123 +420,123 @@ export function SettingsView() {
       </section>
 
       {/* ==================== 专注 ==================== */}
-      <Section title="专注">
-        <Row label="番茄时长" hint={timer.running || timer.accumulatedMs > 0 ? '进行中的一轮不受影响，下一轮生效' : undefined}>
-          <Stepper value={settings.pomodoroMinutes} unit="分钟" min={5} max={120} step={5} onChange={(v) => void setPomodoroMinutes(v)} />
+      <Section title={t('专注')}>
+        <Row label={t('番茄时长')} hint={timer.running || timer.accumulatedMs > 0 ? t('进行中的一轮不受影响，下一轮生效') : undefined}>
+          <Stepper value={settings.pomodoroMinutes} unit={t('分钟')} min={5} max={120} step={5} onChange={(v) => void setPomodoroMinutes(v)} />
         </Row>
-        <Row label="每日专注目标" hint="主视觉会按每日目标显示专注进度">
+        <Row label={t('每日专注目标')} hint={t('主视觉会按每日目标显示专注进度')}>
           <Stepper
             value={settings.dailyGoalHours}
-            unit="小时"
+            unit={t('小时')}
             min={1}
             max={14}
             onChange={(v) => void updateSettings({ dailyGoalHours: v })}
           />
         </Row>
-        <Row label="小条时长单位" hint="自动：不到 1 小时写分钟，满 1 小时写几小时几分">
+        <Row label={t('小条时长单位')} hint={t('自动：不到 1 小时写分钟，满 1 小时写几小时几分')}>
           <Segmented<AppSettings['orbUnit']>
             value={settings.orbUnit}
             onChange={(v) => void updateSettings({ orbUnit: v })}
-            options={[{ key: 'auto', label: '自动' }, { key: 'minutes', label: '分钟' }, { key: 'hours', label: '小时' }]}
+            options={[{ key: 'auto', label: t('自动') }, { key: 'minutes', label: t('分钟') }, { key: 'hours', label: t('小时') }]}
           />
         </Row>
-        <Row label="白噪音" hint="真实录音，只在计时进行中播放；点「试听」可以先听 8 秒">
+        <Row label={t('白噪音')} hint={t('真实录音，只在计时进行中播放；点「试听」可以先听 8 秒')}>
           <Segmented<SoundMode> value={settings.soundMode} onChange={(v) => void setSoundMode(v)} options={SOUND_OPTIONS} />
         </Row>
-        <Row label="音量" hint="溪流、雨声、海浪的录音已调到同样响度">
+        <Row label={t('音量')} hint={t('溪流、雨声、海浪的录音已调到同样响度')}>
           <SoundVolume />
         </Row>
       </Section>
 
       {/* ==================== 侧栏 ==================== */}
-      <Section title="侧栏" hint={`拖动调整顺序，点眼睛显示或隐藏；隐藏的页面仍可以用 ${keys.search} 打开`}>
+      <Section title={t('侧栏')} hint={t('拖动调整顺序，点眼睛显示或隐藏；隐藏的页面仍可以用 {0} 打开', [keys.search])}>
         <NavSettings />
       </Section>
 
       {/* ==================== 项目分类与模板 ==================== */}
-      <Section title="项目分类与模板" hint="新建项目时可选的分类标签与阶段模板。">
+      <Section title={t('项目分类与模板')} hint={t('新建项目时可选的分类标签与阶段模板。')}>
         <ProjectCatalogSettings />
       </Section>
 
       {/* ==================== 提醒 ==================== */}
-      <Section title="提醒" hint="使用系统通知，关闭窗口后仍可在后台提醒">
-        <Row label="交付提前提醒" hint="交付物到期前几天进首页「需要注意」。填 0 时只算今天到期和已过期的。">
+      <Section title={t('提醒')} hint={t('使用系统通知，关闭窗口后仍可在后台提醒')}>
+        <Row label={t('交付提前提醒')} hint={t('交付物到期前几天进首页「需要注意」。填 0 时只算今天到期和已过期的。')}>
           <DeliverableLookaheadField />
         </Row>
-        <Row label="系统通知" hint="总开关：也管专注一轮结束时的通知">
+        <Row label={t('系统通知')} hint={t('总开关：也管专注一轮结束时的通知')}>
           <Toggle
             checked={settings.notificationsEnabled}
-            label="系统通知"
+            label={t('系统通知')}
             onChange={(v) => void updateSettings({ notificationsEnabled: v })}
           />
         </Row>
         <div className={settings.notificationsEnabled ? '' : 'pointer-events-none opacity-50'}>
-          <Row label="交付到期提醒" hint="每天这个时间汇总今天、明天到期和已逾期的交付物；没有就不打扰">
+          <Row label={t('交付到期提醒')} hint={t('每天这个时间汇总今天、明天到期和已逾期的交付物；没有就不打扰')}>
             <div className="flex items-center gap-3">
               <TimeField
-                label="交付到期提醒时间"
+                label={t('交付到期提醒时间')}
                 value={settings.deliverableReminderTime}
                 disabled={!settings.deliverableReminderEnabled}
                 onChange={(v) => void updateSettings({ deliverableReminderTime: v })}
               />
               <Toggle
                 checked={settings.deliverableReminderEnabled}
-                label="交付到期提醒"
+                label={t('交付到期提醒')}
                 onChange={(v) => void updateSettings({ deliverableReminderEnabled: v })}
               />
             </div>
           </Row>
-          <Row label="每日复盘提醒" hint="当天复盘还没写才会提醒">
+          <Row label={t('每日复盘提醒')} hint={t('当天复盘还没写才会提醒')}>
             <div className="flex items-center gap-3">
               <TimeField
-                label="每日复盘提醒时间"
+                label={t('每日复盘提醒时间')}
                 value={settings.reviewReminderTime}
                 disabled={!settings.reviewReminderEnabled}
                 onChange={(v) => void updateSettings({ reviewReminderTime: v })}
               />
               <Toggle
                 checked={settings.reviewReminderEnabled}
-                label="每日复盘提醒"
+                label={t('每日复盘提醒')}
                 onChange={(v) => void updateSettings({ reviewReminderEnabled: v })}
               />
             </div>
           </Row>
-          <Row label="接下来" hint={nextReminder ?? '近两天没有需要提醒的事'}>
+          <Row label={t('接下来')} hint={nextReminder ?? t('近两天没有需要提醒的事')}>
             <button type="button" onClick={() => void handleTestNotification()} className={quietBtn}>
               <Bell size={13} />
-              发一条测试通知
+              {t('发一条测试通知')}
             </button>
           </Row>
         </div>
       </Section>
 
       {/* ==================== 状态栏 ==================== */}
-      <Section title={trayName} toc={isWindows ? trayName : "状态栏"} hint={isWindows ? "选择悬停提示的内容，左键点击托盘图标打开快捷面板" : "选择菜单栏上显示什么；左键点击状态栏图标打开快捷面板。"}>
+      <Section title={trayName} toc={isWindows ? trayName : t('状态栏')} hint={isWindows ? t('选择悬停提示的内容，左键点击托盘图标打开快捷面板') : t('选择菜单栏上显示什么；左键点击状态栏图标打开快捷面板。')}>
         <div className="mb-2 flex items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-xs" style={{ background: 'var(--bg-surface)', border: '1px solid var(--hairline)' }}>
-          <span className="sg-label">预览</span>
+          <span className="sg-label">{t('预览')}</span>
           <span className="font-mono-num inline-flex items-center gap-1.5" style={{ color: 'var(--ink-primary)' }}>
             <MotifIcon motif={settings.motif} size={13} />
-            {statusPreview || '（仅图标）'}
+            {statusPreview || t('（仅图标）')}
           </span>
         </div>
-        <Row label="显示密度" hint={cap === 0 ? '仅图标，不显示文字' : `最多显示 ${cap} 项${enabledCount > cap ? `（已选 ${enabledCount} 项，多出的按顺序省略）` : ''}`}>
+        <Row label={t('显示密度')} hint={cap === 0 ? t('仅图标，不显示文字') : t('最多显示 {0} 项{1}', [cap, enabledCount > cap ? `（已选 ${enabledCount} 项，多出的按顺序省略）` : ''])}>
           <Segmented
             value={sb.density}
             onChange={(v) => void updateStatusBar({ density: v })}
             options={[
-              { key: 'standard', label: '标准' },
-              { key: 'compact', label: '紧凑' },
-              { key: 'icon', label: '仅图标' },
+              { key: 'standard', label: t('标准') },
+              { key: 'compact', label: t('紧凑') },
+              { key: 'icon', label: t('仅图标') },
             ]}
           />
         </Row>
         {(
           [
-            { key: 'showFocusTimer', label: '专注计时与当前任务' },
-            { key: 'showTodayProgress', label: '今日完成进度' },
-            { key: 'showNextEvent', label: '下一项日程' },
-            { key: 'showPinnedDdl', label: '置顶项目截止倒计时' },
-            { key: 'showTodayHours', label: '今日累计专注' },
+            { key: 'showFocusTimer', label: t('专注计时与当前任务') },
+            { key: 'showTodayProgress', label: t('今日完成进度') },
+            { key: 'showNextEvent', label: t('下一项日程') },
+            { key: 'showPinnedDdl', label: t('置顶项目截止倒计时') },
+            { key: 'showTodayHours', label: t('今日累计专注') },
           ] as const
         ).map((item) => (
           <Row key={item.key} label={item.label}>
@@ -535,16 +544,16 @@ export function SettingsView() {
           </Row>
         ))}
         {sb.showPinnedDdl && (
-          <Row label="置顶哪个项目的截止日">
+          <Row label={t('置顶哪个项目的截止日')}>
             <Select
-              ariaLabel="置顶哪个项目的截止日"
+              ariaLabel={t('置顶哪个项目的截止日')}
               variant="field"
               value={sb.pinnedDdlProjectId ?? ''}
               onChange={(id) => void updateStatusBar({ pinnedDdlProjectId: id || null })}
               className="w-[260px]"
               align="end"
               options={[
-                { value: '', label: '自动：最近截止的项目' },
+                { value: '', label: t('自动：最近截止的项目') },
                 ...projects
                   .filter((p) => p.deadline && p.status !== 'done')
                   .map((p) => ({ value: p.id, label: p.title, dot: p.color, hint: p.deadline?.slice(5) })),
@@ -555,55 +564,55 @@ export function SettingsView() {
       </Section>
 
       {/* ==================== 桌面与数据 ==================== */}
-      <Section title="桌面与数据" hint="所有数据只保存在本机。">
-        <Row label={isWindows ? '关闭窗口后驻留系统托盘' : '关闭窗口后驻留状态栏'} hint="计时会在后台继续">
+      <Section title={t('桌面与数据')} hint={t('所有数据只保存在本机。')}>
+        <Row label={isWindows ? t('关闭窗口后驻留系统托盘') : t('关闭窗口后驻留状态栏')} hint={t('计时会在后台继续')}>
           <Toggle
             checked={settings.closeToTray}
-            label={isWindows ? '关闭窗口后驻留系统托盘' : '关闭窗口后驻留状态栏'}
+            label={isWindows ? t('关闭窗口后驻留系统托盘') : t('关闭窗口后驻留状态栏')}
             onChange={(v) => void desktopBridge.setCloseToTray(v).then((res) => updateSettings({ closeToTray: res }))}
           />
         </Row>
-        <Row label="开机自动启动">
+        <Row label={t('开机自动启动')}>
           <Toggle
             checked={settings.autoLaunch}
-            label="开机自动启动"
+            label={t('开机自动启动')}
             onChange={(v) => void desktopBridge.setAutoLaunch(v).then((res) => updateSettings({ autoLaunch: res }))}
           />
         </Row>
-        <Row label="备份与迁移" hint="JSON 含项目、任务、专注记录、笔记、设置和交付清单，文件副本需单独备份">
+        <Row label={t('备份与迁移')} hint={t('JSON 含项目、任务、专注记录、笔记、设置和交付清单，文件副本需单独备份')}>
           <div className="flex flex-wrap items-center gap-1">
             <button type="button" onClick={() => void handleExportJson()} className={quietBtn}>
               <Download size={13} />
-              导出备份
+              {t('导出备份')}
             </button>
             <button type="button" onClick={() => fileRef.current?.click()} className={quietBtn}>
               <Upload size={13} />
-              从备份恢复
+              {t('从备份恢复')}
             </button>
           </div>
         </Row>
         {desktopBridge.isDesktop() && (
-          <Row label="本地备份" hint="手动备份单独保留。每日自动保留 7 份，覆盖数据前的备份保留 5 份">
+          <Row label={t('本地备份')} hint={t('手动备份单独保留。每日自动保留 7 份，覆盖数据前的备份保留 5 份')}>
             <AutoBackupList buttonClassName={quietBtn} />
           </Row>
         )}
         {desktopBridge.isDesktop() && <CopyBackupRow Row={Row} buttonClass={quietBtn} />}
-        <Row label="导出日历" hint="有排期或截止日的任务导出为 .ics">
+        <Row label={t('导出日历')} hint={t('有排期或截止日的任务导出为 .ics')}>
           <button type="button" onClick={() => void handleExportIcs()} className={quietBtn}>
             <Download size={13} />
-            导出 .ics
+            {t('导出 .ics')}
           </button>
         </Row>
-        <Row label="数据大小">
+        <Row label={t('数据大小')}>
           <span className="font-mono-num text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
             {dataSize}
           </span>
         </Row>
         {desktopBridge.isDesktop() && (
-          <Row label="数据目录">
+          <Row label={t('数据目录')}>
             <button type="button" onClick={() => void desktopBridge.openDataDirectory()} className={quietBtn}>
               <FolderOpen size={13} />
-              在{fileManager}中打开
+              {t('在{0}中打开', [fileManager])}
             </button>
           </Row>
         )}
@@ -621,34 +630,34 @@ export function SettingsView() {
       </Section>
 
       {/* ==================== 本地 Agent ==================== */}
-      <Section title="本地 Agent（MCP）" toc="本地 Agent" hint="让 Claude Code、Codex、OpenCode 等本机 AI 助手读写你的项目、阶段、任务和笔记：排计划、拆任务、写汇报都可以直接跟它说。只在本机，不联网。">
-        <Row label="打开本地 Agent 接口" hint="默认关闭；关着时 Agent 读不到也写不了任何数据">
-          <Toggle checked={settings.agentApiEnabled} label="打开本地 Agent 接口" disabled={agentAccessBusy} onChange={(v) => void configureAgentAccess(v)} />
+      <Section title={t('本地 Agent（MCP）')} toc={t('本地 Agent')} hint={t('让 Claude Code、Codex、OpenCode 等本机 AI 助手读写你的项目、阶段、任务和笔记：排计划、拆任务、写汇报都可以直接跟它说。只在本机，不联网。')}>
+        <Row label={t('打开本地 Agent 接口')} hint={t('默认关闭；关着时 Agent 读不到也写不了任何数据')}>
+          <Toggle checked={settings.agentApiEnabled} label={t('打开本地 Agent 接口')} disabled={agentAccessBusy} onChange={(v) => void configureAgentAccess(v)} />
         </Row>
         <AgentHistory />
         <AgentApiDetails />
       </Section>
 
       {/* ==================== 关于与更新 ==================== */}
-      <Section title="关于与更新">
+      <Section title={t('关于与更新')}>
         <AppUpdateRow className={quietBtn} />
-        <Row label="启动时自动检查更新" hint="每天最多查一次；有新版只在右下角提示，不打扰">
-          <Toggle checked={settings.autoCheckUpdates} label="启动时自动检查更新" onChange={(v) => void updateSettings({ autoCheckUpdates: v })} />
+        <Row label={t('启动时自动检查更新')} hint={t('每天最多查一次；有新版只在右下角提示，不打扰')}>
+          <Toggle checked={settings.autoCheckUpdates} label={t('启动时自动检查更新')} onChange={(v) => void updateSettings({ autoCheckUpdates: v })} />
         </Row>
-        <Row label="帮助">
+        <Row label={t('帮助')}>
           <AboutLinks className={quietBtn} />
         </Row>
       </Section>
 
       {/* ==================== 危险区 ==================== */}
       <section className="mt-2 rounded-[var(--radius-lg)] px-4 py-1" style={{ border: '1px solid color-mix(in srgb, var(--danger) 35%, transparent)' }}>
-        <Row label="恢复演示数据" hint="用示例项目覆盖当前数据，建议先导出备份">
+        <Row label={t('恢复演示数据')} hint={t('用示例项目覆盖当前数据，建议先导出备份')}>
           <button type="button" onClick={() => void resetDemoData()} className={quietBtn} style={{ color: 'var(--ink-secondary)' }}>
             <RotateCcw size={13} />
-            恢复演示
+            {t('恢复演示')}
           </button>
         </Row>
-        <Row label="清空全部数据" hint="删除所有项目、任务与记录，无法撤销">
+        <Row label={t('清空全部数据')} hint={t('删除所有项目、任务与记录，无法撤销')}>
           <button
             type="button"
             onClick={() => void clearAllData()}
@@ -656,7 +665,7 @@ export function SettingsView() {
             style={{ color: 'var(--danger)' }}
           >
             <Trash2 size={13} />
-            清空数据
+            {t('清空数据')}
           </button>
         </Row>
       </section>

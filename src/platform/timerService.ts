@@ -8,6 +8,7 @@ import type { CompletedFocus, FocusMode, FocusTaskAtStart, TimerSnapshot } from 
  * 所有窗口只发命令、订阅变更，不在前端累加秒数。
  */
 
+import { t as _t } from '../i18n';
 export interface TrayContext {
   showTimer: boolean;
   timerLabel: string;
@@ -114,7 +115,7 @@ function createMemoryBackend(): TimerBackend {
 
   const updateRunning = (running?: boolean): TimerSnapshot => {
     const now = Date.now();
-    if (running !== undefined && !timerIsActive(state, now)) throw new Error('现在没有在计时');
+    if (running !== undefined && !timerIsActive(state, now)) throw new Error(_t('现在没有在计时'));
 
     const nextRunning = running ?? !state.running;
     if (nextRunning === state.running) return state;
@@ -191,7 +192,7 @@ function createMemoryBackend(): TimerBackend {
     toggle: async () => updateRunning(),
     setRunning: async (running) => updateRunning(running),
     async configure(taskId, mode, targetSeconds) {
-      if (timerIsActive(state)) throw new Error('当前一轮专注进行中，请先结束再修改');
+      if (timerIsActive(state)) throw new Error(_t('当前一轮专注进行中，请先结束再修改'));
       const target = taskId === undefined ? {} : { taskId, targetSelected: taskId !== null, finishedFree: false };
       return commit({ ...state, ...target, mode, targetSeconds: Math.max(60, targetSeconds) });
     },

@@ -1,6 +1,7 @@
 import type { Deliverable, Project, Task } from './types';
 
 /** 重复任务会生成下一期，不参与完成比例，但仍可能在等。 */
+import { t as _t } from '../i18n';
 export const countsForProgress = (task: Task) => task.recurrence === 'none';
 
 export function taskRatio(tasks: Task[]) {
@@ -66,6 +67,6 @@ export function nextStep(row: WorkCounts) {
   if (row.rework) return '需返工';
   if (row.review) return '待验收';
   if (row.done < row.total || row.waiting || row.blocked) return '';
-  if (row.delivered < row.deliveries) return row.total ? '未交付' : '';
+  if (row.delivered < row.deliveries) return row.total ? _t('未交付') : '';
   return row.total || row.deliveries ? '待收尾' : '';
 }

@@ -6,6 +6,7 @@ import { replaceSessionState, useSessionState } from '../../hooks/useSessionStat
 import { useSandglassStore } from '../../store/useSandglassStore';
 import { formatTimeHHMM, isoDateOfTs } from '../../utils/date';
 
+import { t } from '../../i18n';
 const ICON: Record<NoteTemplate, typeof FileText> = {
   quick: FileText,
   experiment: FlaskConical,
@@ -25,14 +26,14 @@ export function ProjectNotesPanel({ projectId, notes, phase = 'all' }: { project
   if (!active) {
     return (
       <EmptyState icon={NotebookPen} className="py-0.5">
-        这个项目还没有笔记
+        {t('这个项目还没有笔记')}
       </EmptyState>
     );
   }
 
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-0.5" aria-label="项目笔记">
+      <div className="flex flex-col gap-0.5" aria-label={t('项目笔记')}>
         {notes.map((n) => {
           const Icon = ICON[n.template];
           const on = n.id === active.id;
@@ -46,7 +47,7 @@ export function ProjectNotesPanel({ projectId, notes, phase = 'all' }: { project
               data-active={on || undefined}
             >
               <Icon size={12} className="shrink-0" style={{ color: 'var(--ink-muted)' }} />
-              <span className={`min-w-0 flex-1 truncate ${on ? 'font-semibold' : ''}`}>{n.title || '未命名笔记'}</span>
+              <span className={`min-w-0 flex-1 truncate ${on ? 'font-semibold' : ''}`}>{n.title || t('未命名笔记')}</span>
               <span className="font-mono-num shrink-0 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                 {isoDateOfTs(n.updatedAt).slice(5)}
               </span>
@@ -58,11 +59,11 @@ export function ProjectNotesPanel({ projectId, notes, phase = 'all' }: { project
       <article
         className="min-w-0 rounded-[var(--radius-lg)] px-5 py-4"
         style={{ background: 'var(--bg-surface)', border: '1px solid var(--hairline)' }}
-        aria-label={`预览：${active.title || '未命名笔记'}`}
+        aria-label={t('预览：{0}', [active.title || '未命名笔记'])}
       >
         <header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="sg-display text-lg leading-snug">{active.title || '未命名笔记'}</h3>
+            <h3 className="sg-display text-lg leading-snug">{active.title || t('未命名笔记')}</h3>
             <p className="font-mono-num mt-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
               {NOTE_TEMPLATE_LABEL[active.template]} · {isoDateOfTs(active.updatedAt)} {formatTimeHHMM(active.updatedAt)}
             </p>
@@ -77,11 +78,11 @@ export function ProjectNotesPanel({ projectId, notes, phase = 'all' }: { project
             style={{ background: 'var(--bg-surface)' }}
           >
             <PenLine size={13} />
-            去编辑
+            {t('去编辑')}
           </button>
         </header>
         <NotePreview key={active.id} note={active}
-          origin={{ label: active.title || '项目笔记', projectTarget: { kind: 'tab', tab: 'notes', phase } }} />
+          origin={{ label: active.title || t('项目笔记'), projectTarget: { kind: 'tab', tab: 'notes', phase } }} />
       </article>
     </div>
   );

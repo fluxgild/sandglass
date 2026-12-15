@@ -27,13 +27,14 @@ import { formatHoursShort, isoDateOfTs } from '../../utils/date';
 import { displayUrl } from './shared';
 import { ResumeRow } from './ResumeRow';
 
+import { t } from '../../i18n';
 export type StudioTab = 'board' | 'milestones' | 'notes' | 'context';
 
 const STATUS_HINT: Record<ProjectStatus, string> = {
-  planned: '还没开始：不上首页轨道，不提醒停滞',
-  active: '正在推进：上首页轨道，5 天没动静会提示停滞',
-  blocked: '写下等待原因。设置跟进日后，过了那天再提醒',
-  done: '做完了：记下完成日期，收进项目切换菜单里的已归档',
+  planned: t('还没开始：不上首页轨道，不提醒停滞'),
+  active: t('正在推进：上首页轨道，5 天没动静会提示停滞'),
+  blocked: t('写下等待原因。设置跟进日后，过了那天再提醒'),
+  done: t('做完了：记下完成日期，收进项目切换菜单里的已归档'),
 };
 
 const Sep = () => <span style={{ color: 'var(--ink-faint, var(--ink-muted))' }}>·</span>;
@@ -67,12 +68,12 @@ export function ResourceMenu({ project, onBind, origin }: { project: Project; on
         ref={trigger} tabIndex={0}
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
-        title="本地路径和外部链接"
+        title={t('本地路径和外部链接')}
         className="flex h-7 items-center gap-1 rounded-[var(--radius-sm)] px-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
         style={{ border: '1px solid var(--hairline-strong)', color: 'var(--ink-secondary)' }}
       >
         <FolderOpen size={12} style={{ color: 'var(--accent)' }} />
-        资料 <span className="font-mono-num">{count}</span>
+        {t('资料')} <span className="font-mono-num">{count}</span>
         <ChevronDown size={11} className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>
@@ -81,14 +82,14 @@ export function ResourceMenu({ project, onBind, origin }: { project: Project; on
             <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
             <motion.div
               role="menu"
-              aria-label="资料"
+              aria-label={t('资料')}
               initial={{ opacity: 0, y: -4, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -3, scale: 0.98, transition: { duration: 0.1 } }}
               transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
               className={`sg-menu absolute ${alignRight ? 'right-0' : 'left-0'} top-9 z-40 max-h-[60vh] w-[min(360px,90vw)] overflow-y-auto p-1`}
             >
-              {count === 0 && <p className="px-2 py-2 text-xs text-[var(--ink-muted)]">还没有绑定路径或链接</p>}
+              {count === 0 && <p className="px-2 py-2 text-xs text-[var(--ink-muted)]">{t('还没有绑定路径或链接')}</p>}
               {project.localPaths.filter(lp => !lp.deliverableOnly && !attached.has(lp.id)).map(lp => {
                 const material = index.byId.get(lp.id)!;
                 return <LocalMaterial key={lp.id} projectId={project.id} item={lp} menu
@@ -120,7 +121,7 @@ export function ResourceMenu({ project, onBind, origin }: { project: Project; on
                   className="sg-menu-item flex w-full items-center gap-2 text-left text-[var(--ink-muted)]"
                 >
                   <Plus size={13} />
-                  绑定路径 / 链接
+                  {t('绑定路径 / 链接')}
                 </button>
               </div>
             </motion.div>
@@ -142,14 +143,14 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
   // 「阻塞」原因输入框；带上项目 id
   const [blockDraft, setBlockDraft] = useState<{ projectId: string; reason: string; followUp: string } | null>(null);
   const { work } = health;
-  const range = project.deadline ? dateRangeLabel(project.startDate, project.deadline) : `${project.startDate} 起`;
+  const range = project.deadline ? dateRangeLabel(project.startDate, project.deadline) : t('{0} 起', [project.startDate]);
 
   return (
     <>
       <section className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-xs" style={{ color: 'var(--ink-secondary)' }}>
           <Select
-            ariaLabel="项目状态"
+            ariaLabel={t('项目状态')}
             variant="pill"
             value={project.status}
             options={PROJECT_STATUS_OPTIONS}
@@ -164,24 +165,24 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
             <span className="font-mono-num" style={{ color: 'var(--ink-muted)' }}>{range}</span>
             {project.milestones.length > 0 && <>
               <Sep />
-              <span className="font-mono-num" title={`阶段推进 ${health.progress.percent}% · 已收尾阶段加当前阶段任务进度，交付单独验收`}>
-                阶段收尾 {work.closed}/{project.milestones.length}
+              <span className="font-mono-num" title={t('阶段推进 {0}% · 已收尾阶段加当前阶段任务进度，交付单独验收', [health.progress.percent])}>
+                {t('阶段收尾')} {work.closed}/{project.milestones.length}
               </span>
             </>}
             {work.total > 0 && <>
               <Sep />
-              <span className="font-mono-num" title="整个项目的任务完成数，不含重复任务">任务完成 {work.done}/{work.total}</span>
+              <span className="font-mono-num" title={t('整个项目的任务完成数，不含重复任务')}>{t('任务完成')} {work.done}/{work.total}</span>
             </>}
             {project.deliverables.length > 0 && (
               <>
                 <Sep />
-                <span className="font-mono-num" title="已交付 / 全部交付物">
-                  交付验收 {work.delivered}/{work.deliveries}
+                <span className="font-mono-num" title={t('已交付 / 全部交付物')}>
+                  {t('交付验收')} {work.delivered}/{work.deliveries}
                 </span>
               </>
             )}
             <Sep />
-            <span className="font-mono-num">投入 {formatHoursShort(health.totalFocusMinutes)}</span>
+            <span className="font-mono-num">{t('投入')} {formatHoursShort(health.totalFocusMinutes)}</span>
           </>}
           <ResourceMenu project={project} onBind={onOpenContext} origin={resourceOrigin} />
 
@@ -189,15 +190,15 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
             {project.status !== 'done' && <PinButton projectId={project.id} pinned={project.pinned} withLabel />}
             <PhaseReportButton project={project} milestoneId={null}
               className="sg-link flex h-7 items-center gap-1 px-1"
-              title="复制结构化项目汇报（Markdown）"
+              title={t('复制结构化项目汇报（Markdown）')}
             >
               <Copy size={12} />
-              复制项目汇报
+              {t('复制项目汇报')}
             </PhaseReportButton>
           </div>}
           {compact && <button type="button" aria-expanded={details}
             onClick={() => setDetails(!details)} className="sg-link inline-flex items-center gap-1 px-1 py-1">
-            项目概况<ChevronDown size={14} className={details ? 'rotate-180' : ''}/>
+            {t('项目概况')}<ChevronDown size={14} className={details ? 'rotate-180' : ''}/>
           </button>}
         </div>
 
@@ -207,10 +208,10 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
             onClick={() => setBlockDraft({ projectId: project.id, reason: project.blockedReason, followUp: project.blockedFollowUpDate ?? '' })}
             className="flex w-fit max-w-full items-center gap-1.5 rounded-[var(--radius-sm)] px-2 py-1 text-left text-xs font-medium"
             style={{ background: quietWait ? 'var(--badge-bg)' : 'var(--danger-soft)', color: quietWait ? 'var(--ink-muted)' : 'var(--danger)' }}
-            title="修改阻塞原因和跟进日期"
+            title={t('修改阻塞原因和跟进日期')}
           >
             <CircleAlert size={12} className="shrink-0" />
-            <span className="truncate">阻塞：{project.blockedReason || '（未写原因）'}{project.blockedFollowUpDate && (quietWait ? ` · ${project.blockedFollowUpDate} 再问` : ' · 待跟进')}</span>
+            <span className="truncate">{t('阻塞：')}{project.blockedReason || t('（未写原因）')}{project.blockedFollowUpDate && (quietWait ? t(' · {0} 再问', [project.blockedFollowUpDate]) : t(' · 待跟进'))}</span>
           </button>
         )}
         {!brief && <ResumeRow key={project.id} project={project} origin={resourceOrigin} />}
@@ -220,19 +221,19 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
             style={{ background: 'var(--success-soft)', color: 'var(--success)' }}
           >
             <Archive size={12} />
-            {project.completedAt ? `${isoDateOfTs(project.completedAt)} 完成，` : '已完成，'}已归档
+            {project.completedAt ? t('{0} 完成，', [isoDateOfTs(project.completedAt)]) : t('已完成，')}{t('已归档')}
             <button
               type="button"
               onClick={() => void setProjectStatus(project.id, 'active')}
               className="font-semibold underline-offset-2 hover:underline"
             >
-              重新启用
+              {t('重新启用')}
             </button>
           </div>
         )}
       </section>
 
-      <Dialog open={!!blockDraft} onClose={() => setBlockDraft(null)} size="sm" ariaLabel="阻塞原因">
+      <Dialog open={!!blockDraft} onClose={() => setBlockDraft(null)} size="sm" ariaLabel={t('阻塞原因')}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -243,8 +244,8 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
           className="flex flex-col"
         >
           <div className="flex items-center justify-between px-6 pb-2 pt-5">
-            <span className="text-sm font-semibold">卡在哪里了？</span>
-            <button type="button" onClick={() => setBlockDraft(null)} aria-label="关闭弹窗">
+            <span className="text-sm font-semibold">{t('卡在哪里了？')}</span>
+            <button type="button" onClick={() => setBlockDraft(null)} aria-label={t('关闭弹窗')}>
               <X size={16} />
             </button>
           </div>
@@ -255,12 +256,12 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
               maxLength={80}
               value={blockDraft?.reason ?? ''}
               onChange={(e) => setBlockDraft((d) => (d ? { ...d, reason: e.target.value } : d))}
-              placeholder="一句话，例如：等客户提供测试账号 / 等导师回复修改意见"
+              placeholder={t('一句话，例如：等客户提供测试账号 / 等导师回复修改意见')}
               className="w-full rounded-[var(--radius-md)] px-3 py-2 text-sm outline-none"
               style={{ background: 'var(--badge-bg)', color: 'var(--ink-primary)' }}
             />
-            <div className="flex items-center justify-between gap-2 text-[var(--ink-secondary)]">哪天再问
-              <DateField label="哪天再问" value={blockDraft?.followUp ?? ''} onChange={(v) => setBlockDraft((d) => d && { ...d, followUp: v })} />
+            <div className="flex items-center justify-between gap-2 text-[var(--ink-secondary)]">{t('哪天再问')}
+              <DateField label={t('哪天再问')} value={blockDraft?.followUp ?? ''} onChange={(v) => setBlockDraft((d) => d && { ...d, followUp: v })} />
             </div>
           </div>
           <div
@@ -268,7 +269,7 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
             style={{ borderTop: '1px solid var(--hairline)', background: 'var(--bg-elevated)' }}
           >
             <button type="button" onClick={() => setBlockDraft(null)} className="rounded-[var(--radius-sm)] px-3 py-1.5 text-xs">
-              取消
+              {t('取消')}
             </button>
             <button
               type="submit"
@@ -276,7 +277,7 @@ export function ProjectHeader({ health, onOpenContext, resourceOrigin, compact }
               className="px-btn-primary rounded-[var(--radius-sm)] px-4 py-1.5 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50"
               style={{ background: 'var(--accent)' }}
             >
-              标为阻塞
+              {t('标为阻塞')}
             </button>
           </div>
         </form>
@@ -306,18 +307,18 @@ export function ProjectToolbar({
   onSidebarLayout?: () => void;
 }) {
   const tabs = [
-    { key: 'board', label: '任务板', count: taskCount },
-    { key: 'milestones', label: '阶段与交付', count: project.milestones.length },
-    { key: 'notes', label: '笔记', count: noteCount },
-    { key: 'context', label: '资料与设置', count: null },
+    { key: 'board', label: t('任务板'), count: taskCount },
+    { key: 'milestones', label: t('阶段与交付'), count: project.milestones.length },
+    { key: 'notes', label: t('笔记'), count: noteCount },
+    { key: 'context', label: t('资料与设置'), count: null },
   ] as const;
   const currentPhase = project.milestones.find((m) => !m.done);
   const phaseOptions = [
-    { value: 'all', label: '全部阶段' },
+    { value: 'all', label: t('全部阶段') },
     ...project.milestones.map((ms, idx) => ({
       value: ms.id,
       label: `${phaseCode(idx)} · ${phaseName(ms.title)}`,
-      hint: ms.done ? '已完成' : ms === currentPhase ? '当前' : undefined,
+      hint: ms.done ? t('已完成') : ms === currentPhase ? t('当前') : undefined,
     })),
   ];
   const index = phaseOptions.findIndex(o => o.value === milestoneFilter);
@@ -327,7 +328,7 @@ export function ProjectToolbar({
   return (
     <div className="@container shrink-0">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="项目视角" className="relative flex shrink-0 rounded-[var(--radius-md)] p-0.5 text-xs" style={{ background: 'var(--bg-sidebar)' }}>
+        <div role="tablist" aria-label={t('项目视角')} className="relative flex shrink-0 rounded-[var(--radius-md)] p-0.5 text-xs" style={{ background: 'var(--bg-sidebar)' }}>
           {tabs.map((tab) => {
             const on = studioTab === tab.key;
             return (
@@ -358,7 +359,7 @@ export function ProjectToolbar({
         {(studioTab === 'board' || studioTab === 'milestones') && project.milestones.length > 0 && (
           <div className="flex min-w-[108px] flex-1 items-center gap-0.5 @max-[432px]:basis-full">
             <Select
-              ariaLabel="按阶段筛选"
+              ariaLabel={t('按阶段筛选')}
               title={selected.label}
               value={selected.value}
               options={phaseOptions}
@@ -373,9 +374,9 @@ export function ProjectToolbar({
               }
             />
             {index > 0 && phaseOptions.length > 2 && <div className="flex shrink-0 text-[var(--ink-secondary)]">
-              <button type="button" className={arrow} aria-label="上一阶段" title={index > 1 ? phaseOptions[index - 1].label : '已是第一阶段'}
+              <button type="button" className={arrow} aria-label={t('上一阶段')} title={index > 1 ? phaseOptions[index - 1].label : t('已是第一阶段')}
                 disabled={index === 1} onClick={() => setMilestoneFilter(phaseOptions[index - 1].value)}><ChevronLeft size={14}/></button>
-              <button type="button" className={arrow} aria-label="下一阶段" title={phaseOptions[index + 1]?.label ?? '已是最后阶段'}
+              <button type="button" className={arrow} aria-label={t('下一阶段')} title={phaseOptions[index + 1]?.label ?? t('已是最后阶段')}
                 disabled={index === phaseOptions.length - 1} onClick={() => setMilestoneFilter(phaseOptions[index + 1].value)}><ChevronRight size={14}/></button>
             </div>}
           </div>
@@ -385,8 +386,8 @@ export function ProjectToolbar({
           <button
             type="button"
             onClick={onSidebarLayout}
-            title="项目列表改为竖排侧栏"
-            aria-label="项目列表改为竖排侧栏"
+            title={t('项目列表改为竖排侧栏')}
+            aria-label={t('项目列表改为竖排侧栏')}
             className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-btn)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
             style={{ color: 'var(--ink-muted)' }}
           >

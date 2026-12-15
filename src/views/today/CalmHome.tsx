@@ -12,6 +12,7 @@ import { HomeHero, HomeTimer, PrimaryButton, FocusContext, FocusSecondaryButton 
 /* ================================================================
  * 意境态：一个主视觉 + 一个入口，其余全部退场
  * ================================================================ */
+import { t } from '../../i18n';
 export function CalmHome({ m, onExpand }: { m: HomeModel; onExpand: () => void }) {
   const { copy, motion: tm, focusTask, focusProject, focusMilestone, settings } = m;
   const openTaskDialog = useSandglassStore((s) => s.openTaskDialog);
@@ -41,7 +42,7 @@ export function CalmHome({ m, onExpand }: { m: HomeModel; onExpand: () => void }
             onClick={() => setCmdkOpen(true)}
             className="font-mono-num h-7 rounded-[var(--radius-sm)] px-2 text-[11px] hover:bg-[var(--bg-hover)]"
             style={{ border: '1px solid var(--hairline-strong)', color: 'var(--ink-muted)' }}
-            aria-label="搜索或命令"
+            aria-label={t('搜索或命令')}
           >
             {keys.search}
           </button>
@@ -50,7 +51,7 @@ export function CalmHome({ m, onExpand }: { m: HomeModel; onExpand: () => void }
             onClick={() => void updateSettings({ themeMode: m.appearance === 'dark' ? 'light' : 'dark' })}
             className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--ink-muted)' }}
-            aria-label="切换明暗"
+            aria-label={t('切换明暗')}
           >
             {m.appearance === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
           </button>
@@ -77,7 +78,7 @@ export function CalmHome({ m, onExpand }: { m: HomeModel; onExpand: () => void }
           layoutId="home-title"
           transition={tm.layout}
           type="button"
-          title={focusTask ? undefined : '新建任务'}
+          title={focusTask ? undefined : t('新建任务')}
           onClick={() => (focusTask ? openTaskDialog({ taskId: focusTask.id }) : openTaskDialog())}
           className="sg-display mt-3 max-w-[620px] text-[22px] leading-snug tracking-[-0.01em] hover:text-[var(--accent-ink)]"
           style={{ color: 'var(--ink-primary)' }}
@@ -97,7 +98,7 @@ export function CalmHome({ m, onExpand }: { m: HomeModel; onExpand: () => void }
               {focusMilestone ? ` · ${phaseName(focusMilestone.title)}` : ''}
             </span>
           ) : (
-            <span>{focusTask ? '未归属项目的任务' : '新建一个任务，或直接开始一轮自由专注'}</span>
+            <span>{focusTask ? t('未归属项目的任务') : t('新建一个任务，或直接开始一轮自由专注')}</span>
           )}
         </motion.div>
 
@@ -115,8 +116,8 @@ export function CalmHome({ m, onExpand }: { m: HomeModel; onExpand: () => void }
 
       <div className="relative flex shrink-0 justify-center gap-12 pb-7 pt-4">
         <CalmStat m={m} id="hours" value={formatHoursShort(m.todayStats.focusMinutes)} label={copy.statHours} />
-        <CalmStat m={m} id="pick" value={m.pick.total ? `${m.pick.done}/${m.pick.total}` : '未设'} label="今日主推" />
-        <CalmStat m={m} id="streak" value={`${m.weekly.streakDays} 天`} label={copy.statStreak} />
+        <CalmStat m={m} id="pick" value={m.pick.total ? `${m.pick.done}/${m.pick.total}` : t('未设')} label={t('今日主推')} />
+        <CalmStat m={m} id="streak" value={t('{0} 天', [m.weekly.streakDays])} label={copy.statStreak} />
         <motion.button
           variants={tm.item}
           type="button"
@@ -124,7 +125,7 @@ export function CalmHome({ m, onExpand }: { m: HomeModel; onExpand: () => void }
           className="absolute bottom-7 right-7 hidden text-[11px] md:block"
           style={{ color: 'var(--ink-muted)' }}
         >
-          滚动或 ↓ 展开
+          {t('滚动或 ↓ 展开')}
         </motion.button>
       </div>
     </motion.div>

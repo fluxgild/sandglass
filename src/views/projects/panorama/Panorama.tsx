@@ -19,6 +19,7 @@ import { MapFoot, MapTools } from './MapTools';
 import { useMapViewport } from './useMapViewport';
 import './panorama.css';
 
+import { t } from '../../../i18n';
 const isMapLayout = (v: unknown): v is MapLayout => v === 'down' || v === 'side' || v === 'outline' || v === 'across';
 
 export default function Panorama({ ref, project, work, restore, milestoneFilter, setMilestoneFilter, pendingDelivery, clearDelivery, ...editors }: Editors & {
@@ -101,7 +102,7 @@ export default function Panorama({ ref, project, work, restore, milestoneFilter,
         el.scrollTop = Math.max(0, box.y * canvas.zoom - Math.max(4, el.clientHeight - 244));
         if (focus.steps.length > 1 || direct) {
           el.scrollTop = graph.height * canvas.zoom;
-          el.querySelector<HTMLElement>('[aria-label="等待路径"] button')?.focus({ preventScroll: true });
+          el.querySelector<HTMLElement>(t('[aria-label="等待路径"] button'))?.focus({ preventScroll: true });
         }
       }
       focusPath.current = false;
@@ -178,7 +179,7 @@ export default function Panorama({ ref, project, work, restore, milestoneFilter,
   }
   useImperativeHandle(ref, () => snapshot);
   function origin(key: string, traceSource?: string): NavigationOrigin {
-    return { label: '全景', projectTarget: { kind: 'tab', tab: 'milestones', phase: milestoneFilter, panorama: { ...snapshot(key), traceSource } } };
+    return { label: t('全景'), projectTarget: { kind: 'tab', tab: 'milestones', phase: milestoneFilter, panorama: { ...snapshot(key), traceSource } } };
   }
   function showDetails(key: string, trigger: HTMLButtonElement) {
     source.current = trigger;
@@ -270,8 +271,8 @@ export default function Panorama({ ref, project, work, restore, milestoneFilter,
     const path = focusBranch([phase], key, project.id);
     if (path) selectPath({ ...focus, key, steps: [path.step] });
   }
-  const breadcrumb = focus && [project.title, phase?.title ?? '阶段已变动',
-    ...focus.steps.slice(0, -1).map(step => waits?.get(step.key)?.item.title ?? '已移除')].join(' / ');
+  const breadcrumb = focus && [project.title, phase?.title ?? t('阶段已变动'),
+    ...focus.steps.slice(0, -1).map(step => waits?.get(step.key)?.item.title ?? t('已移除'))].join(' / ');
   const zoom = canvas.zoom;
   const anchor = focus && graph.byKey.get(focus.key);
   // 侧向树的任务在右边，单列横排在左边。来源跟随任务所在列，避免接在无关节点下方。
@@ -279,7 +280,7 @@ export default function Panorama({ ref, project, work, restore, milestoneFilter,
     ? (anchor.x + anchor.w / 2 - graph.width / 2) * zoom : 0;
   const pathWidth = Math.min(canvas.width, direct ? 760 : offset ? 396 : 504);
   const pathLeft = Math.min(canvas.width - pathWidth, Math.max(0, (canvas.width - pathWidth) / 2 + offset));
-  return <section className="sg-panorama" aria-label="阶段全景图" data-map-layout={layout}>
+  return <section className="sg-panorama" aria-label={t('阶段全景图')} data-map-layout={layout}>
     <MapTools layout={layout} setLayout={next => {
       if (layout === next) return;
       if (focus) focusPath.current = true;
@@ -287,13 +288,13 @@ export default function Panorama({ ref, project, work, restore, milestoneFilter,
       setLayout(next);
     }} filter={filter} setFilter={f => search(f, query)} query={query} setQuery={q => search(filter, q)} jump={jump}
       focusTools={focus && <>
-        <button type="button" className="sg-map-icon sg-link" onClick={back} title="Esc 逐层返回">
-          <ArrowLeft size={14}/>{focus.steps.length > 1 ? '返回上一步' : '返回全景'}</button>
+        <button type="button" className="sg-map-icon sg-link" onClick={back} title={t('Esc 逐层返回')}>
+          <ArrowLeft size={14}/>{focus.steps.length > 1 ? t('返回上一步') : t('返回全景')}</button>
         <span className="min-w-16 flex-1 truncate" title={breadcrumb}>{breadcrumb}</span>
         {choices.length > (index < 0 ? 0 : 1) && <>
-          <button type="button" className="sg-map-icon" aria-label="上一项" onClick={() => move(-1)}><ChevronLeft size={14}/></button>
+          <button type="button" className="sg-map-icon" aria-label={t('上一项')} onClick={() => move(-1)}><ChevronLeft size={14}/></button>
           <span className="font-mono-num" aria-live="polite">{index + 1} / {choices.length}</span>
-          <button type="button" className="sg-map-icon" aria-label="下一项" onClick={() => move(index < 0 ? 0 : 1)}><ChevronRight size={14}/></button>
+          <button type="button" className="sg-map-icon" aria-label={t('下一项')} onClick={() => move(index < 0 ? 0 : 1)}><ChevronRight size={14}/></button>
         </>}
       </>}
       ready={ready.length} showReady={trigger => showDetails('ready', trigger)}
@@ -313,10 +314,10 @@ export default function Panorama({ ref, project, work, restore, milestoneFilter,
         changeOpen(new Set(level === 'all' ? allKeys : level === 'group' ? shown.map(p => p.key) :
           level === 'default' ? initialBranches(shown) : []));
       }}/>
-    <div ref={canvas.viewport} className="sg-map-viewport" tabIndex={0} aria-label="全景画布" role="region" {...canvas.dragProps}>
+    <div ref={canvas.viewport} className="sg-map-viewport" tabIndex={0} aria-label={t('全景画布')} role="region" {...canvas.dragProps}>
       {!shown.length ? <EmptyState icon={filtering ? SearchX : FolderKanban} className="py-16">
-        {filtering ? <>未找到符合条件的内容<button type="button" className="sg-link ml-2" onClick={() => search('all', '')}>显示全部</button></> :
-          '可以新增阶段或交付物，也可以从模板追加'}
+        {filtering ? <>{t('未找到符合条件的内容')}<button type="button" className="sg-link ml-2" onClick={() => search('all', '')}>{t('显示全部')}</button></> :
+          t('可以新增阶段或交付物，也可以从模板追加')}
       </EmptyState> :
       <div className="mx-auto overflow-hidden" style={{ width: graph.width * zoom, height: graph.height * zoom }}>
         <div className="sg-map-world" style={{ width: graph.width, height: graph.height, transform: 'scale(' + zoom + ')' }}>
@@ -341,10 +342,10 @@ export default function Panorama({ ref, project, work, restore, milestoneFilter,
             origin={key => origin(focus.key, key)} />
         </div> : branch?.group.delivery && focus.key === branch.group.key && focus.steps.length === 1 && focus.steps[0].direction === 'wait' ?
           <div className="flex flex-wrap justify-center gap-4 text-xs">
-            <button type="button" className="sg-link" onClick={e => showDetails(focus.key, e.currentTarget)}>查看验收与交付</button>
+            <button type="button" className="sg-link" onClick={e => showDetails(focus.key, e.currentTarget)}>{t('查看验收与交付')}</button>
             {!!branch.group.waiters.length && <button type="button" className="sg-link"
               onClick={() => start(focus.key, 'impact')}>
-              谁在等它 · {branch.group.waiters.length}</button>}
+              {t('谁在等它 ·')} {branch.group.waiters.length}</button>}
           </div> : <WaitPath attached={!!branch} nodes={waits} steps={focus.steps} traceSource={restore?.traceSource} origin={key => origin(focus.key, key)}
           advance={step => selectPath({ ...focus, steps: [...focus.steps, step] })}/>}
       </div>}

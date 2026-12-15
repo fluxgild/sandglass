@@ -11,7 +11,8 @@ import { nextStep } from '../../domain/workProgress';
 import { isoDateOfTs } from '../../utils/date';
 import { isImeKey } from '../../utils/ime';
 
-const STATUS_SHORT: Record<ProjectStatus, string> = { planned: '规划中', active: '推进中', blocked: '阻塞', done: '已归档' };
+import { t } from '../../i18n';
+const STATUS_SHORT: Record<ProjectStatus, string> = { planned: t('规划中'), active: t('推进中'), blocked: t('阻塞'), done: t('已归档') };
 type SwitcherFilter = ProjectStatus | 'all';
 
 /** 项目列表里的一行（页头切换菜单和竖排侧栏共用）：点击切换；未归档的可以上下拖动调整顺序（全应用共用这一顺序） */
@@ -46,7 +47,7 @@ export function SwitcherRow({
         onClick={onPick}
         {...(sortable ? sort.attributes : {})}
         {...(sortable ? sort.listeners : {})}
-        title={sortable ? '点击打开；按住上下拖动调整顺序' : '点击打开'}
+        title={sortable ? t('点击打开；按住上下拖动调整顺序') : t('点击打开')}
         className="sg-menu-item relative w-full text-left"
         data-active={selected || undefined}
         style={{
@@ -87,7 +88,7 @@ function projectMeta(h: ProjectHealthItem): ReactNode {
   const step = h.progressPercent === 100 && nextStep(h.work);
   const percent = status === 'active' && (h.progress.phaseCount > 0 || h.totalTasks > 0);
   return <span className="inline-flex items-center gap-1" style={{ color: PROJECT_STATUS_TONE[status].fg }}
-    title={percent ? (h.progress.phaseCount ? '阶段推进 ' : '任务完成 ') + h.progressPercent + '%' : undefined}>
+    title={percent ? (h.progress.phaseCount ? t('阶段推进 ') : t('任务完成 ')) + h.progressPercent + '%' : undefined}>
     <StatusMark status={status} size={12} />
     {percent ? step || `${h.progressPercent}%` : STATUS_SHORT[status]}
   </span>;
@@ -188,8 +189,8 @@ export function ProjectSwitcherMenu({
         type="button"
         onClick={() => (show ? close() : setShow(true))}
         aria-expanded={show}
-        aria-label={`切换项目，当前：${current.project.title}`}
-        title={`${current.project.title}\n点击切换项目`}
+        aria-label={t('切换项目，当前：{0}', [current.project.title])}
+        title={t(`{0}\n点击切换项目`, [current.project.title])}
         className="-mx-1.5 flex min-w-0 items-center gap-2 rounded-[var(--radius-sm)] px-1.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
       >
         <span className="h-2.5 w-2.5 shrink-0 rounded-[var(--radius-dot)]" style={{ background: current.project.color }} />
@@ -205,7 +206,7 @@ export function ProjectSwitcherMenu({
           <>
             <div className="fixed inset-0 z-30" onClick={close} />
             <motion.section
-              aria-label="全部项目"
+              aria-label={t('全部项目')}
               initial={{ opacity: 0, y: -4, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -3, scale: 0.98, transition: { duration: 0.1 } }}
@@ -223,12 +224,12 @@ export function ProjectSwitcherMenu({
                     const first = visibleOpen[0] ?? visibleArchived[0];
                     if (e.key === 'Enter' && first) pick(first.project.id);
                   }}
-                  placeholder="搜索项目"
-                  aria-label="搜索项目"
+                  placeholder={t('搜索项目')}
+                  aria-label={t('搜索项目')}
                   className="min-w-0 flex-1 rounded-[var(--radius-md)] px-2 py-1.5 text-xs outline-none"
                 />
               </div>
-              <div role="radiogroup" aria-label="按项目状态筛选" className="flex flex-wrap gap-1 p-2 pb-1.5">
+              <div role="radiogroup" aria-label={t('按项目状态筛选')} className="flex flex-wrap gap-1 p-2 pb-1.5">
                 {filters.map((f) => {
                   const on = statusFilter === f;
                   return (
@@ -256,12 +257,12 @@ export function ProjectSwitcherMenu({
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-1.5" style={{ borderTop: '1px solid var(--hairline)' }}>
                 {visibleOpen.length === 0 && visibleArchived.length === 0 && (
-                  <p className="px-2 py-3 text-xs text-[var(--ink-muted)]">{q ? '没有名称里带这个词的项目' : '没有符合此状态的项目'}</p>
+                  <p className="px-2 py-3 text-xs text-[var(--ink-muted)]">{q ? t('没有名称里带这个词的项目') : t('没有符合此状态的项目')}</p>
                 )}
                 {visibleOpen.length > 0 && (
                   <div className="sg-menu-group flex items-center justify-between pt-2">
-                    <span>未归档 {visibleOpen.length}</span>
-                    <span>按住拖动排序</span>
+                    <span>{t('未归档')} {visibleOpen.length}</span>
+                    <span>{t('按住拖动排序')}</span>
                   </div>
                 )}
                 <SortableProjectRows items={visibleOpen} selectedId={selectedId} onPick={pick} onMove={onMove} />
@@ -270,7 +271,7 @@ export function ProjectSwitcherMenu({
                     className="sg-menu-group mt-1 pt-2"
                     style={{ borderTop: visibleOpen.length > 0 ? '1px solid var(--hairline)' : undefined }}
                   >
-                    已归档 {visibleArchived.length} · 点开可以查看或重新启用
+                    {t('已归档')} {visibleArchived.length} {t('· 点开可以查看或重新启用')}
                   </div>
                 )}
                 {visibleArchived.map((h) => (
@@ -294,7 +295,7 @@ export function ProjectSwitcherMenu({
                   className="sg-menu-item flex w-full items-center gap-2 text-left"
                 >
                   <Plus size={13} />
-                  新建项目
+                  {t('新建项目')}
                 </button>
               </div>
             </motion.section>

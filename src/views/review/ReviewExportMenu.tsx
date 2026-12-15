@@ -4,6 +4,7 @@ import { Download, ChevronDown, type LucideIcon } from 'lucide-react';
 import { PageActionButton } from '../../components/PageHeaderSlots';
 
 /** 页头「导出」：本页唯一的主操作，点开选导出什么 */
+import { t } from '../../i18n';
 export function ReviewExportMenu({ items }: { items: { icon: LucideIcon; label: string; run: () => void }[] }) {
   const [open, setOpen] = useState(false);
   return (
@@ -15,7 +16,7 @@ export function ReviewExportMenu({ items }: { items: { icon: LucideIcon; label: 
     >
       <PageActionButton
         icon={Download}
-        label="导出"
+        label={t('导出')}
         expanded={open}
         onClick={() => setOpen((v) => !v)}
         trailing={<ChevronDown size={12} className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />}
@@ -26,7 +27,7 @@ export function ReviewExportMenu({ items }: { items: { icon: LucideIcon; label: 
             <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
             <motion.div
               role="menu"
-              aria-label="导出"
+              aria-label={t('导出')}
               initial={{ opacity: 0, y: -4, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -3, scale: 0.98, transition: { duration: 0.1 } }}

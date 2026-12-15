@@ -4,6 +4,7 @@ import type { Activity } from './activity';
 import type { Deliverable, DeliveryMaterial, DeliveryRecord, DeliveryTrace, Project, Task } from './types';
 import { formatTimeHHMM, isoDateOfTs } from '../utils/date';
 
+import { t as _t } from '../i18n';
 export function retainedFiles(cards: Deliverable[]) {
   const files = new Map<string, DeliveryMaterial>();
   for (const d of cards) for (const record of d.records ?? []) {
@@ -58,7 +59,7 @@ export function deliveryTrace(projectId: string, cardId: string, ready: Task[], 
   const titles = new Map(state.projects.map(p => [p.id, p.title]));
   const released = ready.map(t => ({
     id: t.id, title: t.title, projectId: t.projectId,
-    projectTitle: t.projectId ? titles.get(t.projectId) ?? '原项目已移除' : '无项目',
+    projectTitle: t.projectId ? titles.get(t.projectId) ?? _t('原项目已移除') : _t('无项目'),
   }));
   const linked = new Map(state.tasks.filter(t => t.projectId === projectId && t.deliverableId === cardId).map(t => [t.id, t.title]));
   const sources: DeliveryTrace['sources'] = [];
@@ -87,22 +88,22 @@ export interface ReceiptChange { field: string; before: string; after: string }
 export function compareReceipts(previous: DeliveryRecord, current: DeliveryRecord) {
   const changes: ReceiptChange[] = [];
   const add = (field: string, before: string, after: string) => changes.push({ field, before, after });
-  if (previous.title !== current.title) add('交付物名称', previous.title, current.title);
-  if (previous.note !== current.note) add('验收说明', previous.note, current.note);
+  if (previous.title !== current.title) add(_t('交付物名称'), previous.title, current.title);
+  if (previous.note !== current.note) add(_t('验收说明'), previous.note, current.note);
   function compare<T extends { id: string }>(field: string, left: T[], right: T[], text: (item: T) => string) {
     const remaining = new Map(left.map(item => [item.id, item]));
     for (const item of right) {
       const old = remaining.get(item.id);
-      if (!old) add('新增' + field, '', text(item));
+      if (!old) add(_t('新增') + field, '', text(item));
       else if (text(old) !== text(item)) add(field, text(old), text(item));
       remaining.delete(item.id);
     }
-    for (const item of remaining.values()) add('移除' + field, text(item), '');
+    for (const item of remaining.values()) add(_t('移除') + field, text(item), '');
   }
   const known = previous.criteria !== undefined && current.criteria !== undefined;
-  if (previous.criteria && current.criteria) compare('验收条件', previous.criteria, current.criteria,
-    c => (c.checkedOn ? '已勾选 ' + c.checkedOn : '未勾选') + ' · ' + c.title);
-  compare('笔记引用', previous.notes, current.notes, n => n.title || '未命名笔记');
+  if (previous.criteria && current.criteria) compare(_t('验收条件'), previous.criteria, current.criteria,
+    c => (c.checkedOn ? _t('已勾选 ') + c.checkedOn : _t('未勾选')) + ' · ' + c.title);
+  compare(_t('笔记引用'), previous.notes, current.notes, n => n.title || _t('未命名笔记'));
   const files = new Map(previous.materials.map(m => [m.id, m]));
   const siblings = [...previous.materials, ...current.materials];
   const names = new Map<string, string | null>();
@@ -114,21 +115,21 @@ export function compareReceipts(previous: DeliveryRecord, current: DeliveryRecor
   let unverified = 0;
   for (const m of current.materials) {
     const old = files.get(m.id);
-    if (!old) { add('新增材料', '', name(m)); continue; }
+    if (!old) { add(_t('新增材料'), '', name(m)); continue; }
     files.delete(m.id);
-    if (old.kind !== m.kind || old.value !== m.value) add('引用位置', old.value, m.value);
-    if (old.name !== m.name) add('材料名称', name(old), name(m));
+    if (old.kind !== m.kind || old.value !== m.value) add(_t('引用位置'), old.value, m.value);
+    if (old.name !== m.name) add(_t('材料名称'), name(old), name(m));
     if (old.sha256 && m.sha256) {
       if (old.sha256 !== m.sha256) {
         const n = old.sha256.slice(0, 12) === m.sha256.slice(0, 12) ? 64 : 12;
-        add(name(m) + ' · 文件内容已变化（SHA-256）', old.sha256.slice(0, n), m.sha256.slice(0, n));
+        add(name(m) + _t(' · 文件内容已变化（SHA-256）'), old.sha256.slice(0, n), m.sha256.slice(0, n));
       }
     } else {
       unverified++;
-      if (!!old.sha256 !== !!m.sha256) add(name(m) + ' · 核对方式', old.sha256 ? '已核对' : '仅记引用', m.sha256 ? '已核对' : '仅记引用');
+      if (!!old.sha256 !== !!m.sha256) add(name(m) + _t(' · 核对方式'), old.sha256 ? _t('已核对') : _t('仅记引用'), m.sha256 ? _t('已核对') : _t('仅记引用'));
     }
-    if (!!old.kept !== !!m.kept) add(name(m) + ' · 副本', old.kept ? '已留存' : '未留存', m.kept ? '已留存' : '未留存');
+    if (!!old.kept !== !!m.kept) add(name(m) + _t(' · 副本'), old.kept ? _t('已留存') : _t('未留存'), m.kept ? _t('已留存') : _t('未留存'));
   }
-  for (const m of files.values()) add('移除材料', name(m), '');
+  for (const m of files.values()) add(_t('移除材料'), name(m), '');
   return { changes, known, unverified };
 }

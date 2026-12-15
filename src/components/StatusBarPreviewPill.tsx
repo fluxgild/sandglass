@@ -9,6 +9,7 @@ import { useSandglassStore } from '../store/useSandglassStore';
 import { MotifIcon } from './MotifIcon';
 
 /** 窗口内的状态栏预览：文字与 Rust 端状态栏同构（含暂停标记） */
+import { t } from '../i18n';
 export function StatusBarPreviewPill({
   active,
   onClick,
@@ -33,10 +34,10 @@ export function StatusBarPreviewPill({
 
   // 顶栏缩写看不懂时悬停看说明（F0：看不懂的数字旁边放小问号）
   const help = [
-    isWindows ? '鼠标悬停在系统托盘图标上也能看到这些信息，点一下预览快捷面板' : '和 macOS 菜单栏上显示的一样，点一下预览菜单栏面板',
-    `${MOTIFS[settings.motif].statusVerb} x/y：x 是今天完成的任务数，y 是 x 加上「今天要做」中未完成的任务数。临时待办单独计数`,
-    '项目名 + 天数：最近截止（或置顶）的项目还剩几天，「超」表示已超期',
-    `显示哪些，在「设置 › ${trayName}」里挑`,
+    isWindows ? t('鼠标悬停在系统托盘图标上也能看到这些信息，点一下预览快捷面板') : t('和 macOS 菜单栏上显示的一样，点一下预览菜单栏面板'),
+    t('{0} x/y：x 是今天完成的任务数，y 是 x 加上「今天要做」中未完成的任务数。临时待办单独计数', [MOTIFS[settings.motif].statusVerb]),
+    t('项目名 + 天数：最近截止（或置顶）的项目还剩几天，「超」表示已超期'),
+    t('显示哪些，在「设置 › {0}」里挑', [trayName]),
   ].join('\n');
 
   return (

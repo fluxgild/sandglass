@@ -13,6 +13,7 @@ import { noteWidgets } from './noteWidgets';
 import { isImeKey } from '../utils/ime';
 import './markdownField.css';
 
+import { t } from '../i18n';
 const icons = { task: SquareCheck, milestone: Flag, deliverable: Package };
 
 function positionMenu(view: EditorView, start: number, menu: HTMLDivElement) {
@@ -148,7 +149,7 @@ export function NoteEditor({ note, project, edit, origin, mode }: {
           e.preventDefault();
         }}
       >
-        <WritingArea ref={area} label="笔记正文" placeholder="直接写正文，支持 Markdown，输入 @ 关联任务、交付物或阶段…"
+        <WritingArea ref={area} label={t('笔记正文')} placeholder={t('直接写正文，支持 Markdown，输入 @ 关联任务、交付物或阶段…')}
           value={note.content} onChange={change} source={mode !== 'edit'} widgets={widgets} />
       </div>
       {notice}
@@ -158,12 +159,12 @@ export function NoteEditor({ note, project, edit, origin, mode }: {
           {project && (
             <div className="flex items-center gap-2 px-2 py-1.5">
               <span className="size-2 shrink-0 rounded-[1px]" style={{ background: project.color }} />
-              <span className="flex-1 truncate">{project.title}</span>插入关联
+              <span className="flex-1 truncate">{project.title}</span>{t('插入关联')}
             </div>
           )}
-          <div id={listId} role="listbox" aria-label="插入关联" className="min-h-0 overflow-y-auto">
+          <div id={listId} role="listbox" aria-label={t('插入关联')} className="min-h-0 overflow-y-auto">
             {!options.length && <div role="status" className="px-2 py-3">
-              {project ? '没有匹配的任务、交付物或阶段' : '先在标题下选择所属项目，再输入 @ 关联'}
+              {project ? t('没有匹配的任务、交付物或阶段') : t('先在标题下选择所属项目，再输入 @ 关联')}
             </div>}
             {options.map((item, i) => {
               const Icon = icons[item.ref.kind];
@@ -173,12 +174,12 @@ export function NoteEditor({ note, project, edit, origin, mode }: {
                   onMouseMove={() => setIndex(i)} onClick={() => insert(item)}>
                   <Icon size={14} className="shrink-0" />
                   <span className="min-w-0 flex-1 truncate" title={item.label}>{item.label}</span>
-                  <span className="text-[11.5px] text-[var(--ink-muted)]">{item.linked && '已关联 · '}{item.type}</span>
+                  <span className="text-[11.5px] text-[var(--ink-muted)]">{item.linked && t('已关联 · ')}{item.type}</span>
                 </div>
               );
             })}
           </div>
-          {!!options.length && <div className="mt-1 border-t border-[var(--hairline)] px-2 pb-1 pt-2"><span>↑ ↓ 选择</span><span className="mx-4">↵ 插入</span>Esc 收起</div>}
+          {!!options.length && <div className="mt-1 border-t border-[var(--hairline)] px-2 pb-1 pt-2"><span>{t('↑ ↓ 选择')}</span><span className="mx-4">{t('↵ 插入')}</span>{t('Esc 收起')}</div>}
         </div>, document.body,
       )}
     </div>

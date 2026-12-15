@@ -18,6 +18,7 @@ import { createTaskActions } from './taskActions';
 import { createDueActions } from './dueActions';
 import type { BackEntry, NavigationOrigin, SandglassStore } from './types';
 
+import { t as _t } from '../i18n';
 export { applyTaskPatch, nextRecurrenceDate, uid } from '../domain/taskPatch';
 
 export type { BackEntry, ConfirmOptions } from './types';
@@ -182,7 +183,7 @@ export const useSandglassStore = create<SandglassStore>((set, get) => {
       if (!opts?.taskId) {
         if (get().taskDialog.open) return;
         if (opts?.defaultProjectId && get().projects.find(p => p.id === opts.defaultProjectId)?.status === 'done') {
-          get().showToast('项目已归档，请先重新启用或切换项目');
+          get().showToast(_t('项目已归档，请先重新启用或切换项目'));
           return;
         }
       }
@@ -254,18 +255,18 @@ export const useSandglassStore = create<SandglassStore>((set, get) => {
       const projectId = init.projectId ?? null;
       const now = Date.now();
       const templates: Record<NoteTemplate, { title: string; content: string }> = {
-        quick: { title: '未命名随手记', content: '' },
+        quick: { title: _t('未命名随手记'), content: '' },
         meeting: {
-          title: `会议纪要 · ${todayIso()}`,
-          content: '## 议题\n- \n\n## 关键结论\n- \n\n## 下一步行动\n- [ ] ',
+          title: _t('会议纪要 · {0}', [todayIso()]),
+          content: _t(`## 议题\n- \n\n## 关键结论\n- \n\n## 下一步行动\n- [ ] `),
         },
         experiment: {
-          title: `实验记录 · ${todayIso()}`,
-          content: '## 实验设置\n- 数据集：\n- 硬件：\n\n## 关键指标\n| 方案 | 指标 | 耗时 |\n| --- | --- | --- |\n| 基线 | | |\n\n## 结论\n',
+          title: _t('实验记录 · {0}', [todayIso()]),
+          content: _t(`## 实验设置\n- 数据集：\n- 硬件：\n\n## 关键指标\n| 方案 | 指标 | 耗时 |\n| --- | --- | --- |\n| 基线 | | |\n\n## 结论\n`),
         },
         literature: {
-          title: '新文献摘录',
-          content: '### 核心贡献\n- \n\n### 方法与启发\n- \n\n### 局限与思考\n- ',
+          title: _t('新文献摘录'),
+          content: _t(`### 核心贡献\n- \n\n### 方法与启发\n- \n\n### 局限与思考\n- `),
         },
       };
       const preset = templates[template];
@@ -303,9 +304,9 @@ export const useSandglassStore = create<SandglassStore>((set, get) => {
       const note = get().notes.find((n) => n.id === id);
       if (!note) return false;
       const ok = await get().requestConfirm({
-        title: `删除笔记「${note.title || '未命名'}」？`,
-        message: '此操作无法撤销。',
-        confirmLabel: '删除',
+        title: _t('删除笔记「{0}」？', [note.title || '未命名']),
+        message: _t('此操作无法撤销。'),
+        confirmLabel: _t('删除'),
         danger: true,
       });
       if (!ok) return false;
@@ -326,7 +327,7 @@ export const useSandglassStore = create<SandglassStore>((set, get) => {
         set({ agentAccess: {
           enabled: current?.enabled ?? get().settings.agentApiEnabled,
           info: null,
-          error: '主窗口未能监听 Agent 请求，请重新打开流沙',
+          error: _t('主窗口未能监听 Agent 请求，请重新打开流沙'),
         } });
         return;
       }

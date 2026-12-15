@@ -1,6 +1,7 @@
 import { BookOpen, FileText, GitFork, Link2, Server } from 'lucide-react';
 import { LINK_KIND_LABEL, type ProjectLink } from '../domain/types';
 
+import { t } from '../i18n';
 type Kind = ProjectLink['kind'];
 const kinds = {
   repo: { icon: GitFork, color: 'var(--proj-3)' },
@@ -20,7 +21,7 @@ export function ProjectLinkKind({ kind = 'other', label = false }: { kind?: Kind
 }
 
 export function LinkKindPicker({ value, onChange }: { value: Kind; onChange: (kind: Kind) => void }) {
-  return <div role="group" aria-label="链接类型" className="flex flex-wrap gap-1">
+  return <div role="group" aria-label={t('链接类型')} className="flex flex-wrap gap-1">
     {(Object.keys(kinds) as Kind[]).map(kind =>
       <button type="button" key={kind} aria-pressed={value === kind} onClick={() => onChange(kind)}
         className="inline-flex rounded-[var(--radius-sm)] p-0.5 hover:bg-[var(--bg-hover)] aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-[var(--ink-secondary)]">

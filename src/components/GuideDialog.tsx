@@ -7,16 +7,17 @@ import { Dialog } from './Dialog';
 import { ConceptMap } from './ConceptMap';
 import { splitGuide, useGuideStore } from '../hooks/useGuide';
 
+import { t } from '../i18n';
 export function GuideDialog() {
   const { isOpen, section, close, go } = useGuideStore();
   const sections = useMemo(() => splitGuide(guideSource), []);
   const current = sections[Math.min(section, sections.length - 1)];
 
   return (
-    <Dialog open={isOpen} onClose={close} size="xl" ariaLabel="使用指南">
+    <Dialog open={isOpen} onClose={close} size="xl" ariaLabel={t('使用指南')}>
       <div className="flex min-h-0 flex-1">
-        <nav className="flex w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto p-3" style={{ background: 'var(--bg-window)', borderRight: '1px solid var(--hairline)' }} aria-label="指南目录">
-          <div className="sg-label mb-2 px-2 pt-1">使用指南</div>
+        <nav className="flex w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto p-3" style={{ background: 'var(--bg-window)', borderRight: '1px solid var(--hairline)' }} aria-label={t('指南目录')}>
+          <div className="sg-label mb-2 px-2 pt-1">{t('使用指南')}</div>
           {sections.map((s, i) => {
             const on = s === current;
             return (
@@ -39,7 +40,7 @@ export function GuideDialog() {
           })}
         </nav>
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <button type="button" onClick={close} aria-label="关闭指南" className="absolute right-3 top-3 z-10 rounded p-1.5 hover:bg-[var(--bg-hover)]" style={{ color: 'var(--ink-muted)' }}>
+          <button type="button" onClick={close} aria-label={t('关闭指南')} className="absolute right-3 top-3 z-10 rounded p-1.5 hover:bg-[var(--bg-hover)]" style={{ color: 'var(--ink-muted)' }}>
             <X size={15} />
           </button>
           <article key={current.title} className="sg-prose sg-guide min-h-0 flex-1 overflow-y-auto px-7 pb-7 pt-5 text-[13.5px]">

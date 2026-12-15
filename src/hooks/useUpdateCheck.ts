@@ -9,6 +9,7 @@ import {
 } from '../platform/updateService';
 import { useSandglassStore } from '../store/useSandglassStore';
 
+import { t } from '../i18n';
 type UpdatePhase = 'idle' | 'checking' | 'downloading' | 'downloaded' | 'installing' | 'failed' | 'installed' | 'restarting';
 
 interface UpdateState {
@@ -27,11 +28,11 @@ interface UpdateState {
 // Windows 启动安装器后直接退出。下载期间或等待落盘时，仍可能开始编辑或计时。
 function installationBlocker(afterSave = false) {
   const app = useSandglassStore.getState();
-  if (timerIsActive(app.timer)) return '请先结束本轮专注，再退出安装';
+  if (timerIsActive(app.timer)) return t('请先结束本轮专注，再退出安装');
   if (app.taskDialog.open || app.confirmDialog || app.deliveryCheck || app.phaseSlip || app.resumePrompt ||
-      document.querySelector('[aria-modal="true"], dialog[open], [data-unsaved]')) return '请先完成当前编辑，再退出安装';
+      document.querySelector('[aria-modal="true"], dialog[open], [data-unsaved]')) return t('请先完成当前编辑，再退出安装');
   if (app.phase !== 'ready' || app.agentAccessBusy || (afterSave && (app.hasPendingWrites() || app.saveError || app.pendingActivity.length))) {
-    return '还有操作未保存，请稍后再试';
+    return t('还有操作未保存，请稍后再试');
   }
   return '';
 }
@@ -66,7 +67,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       });
       set({ phase: isWindows ? 'downloaded' : 'installed' });
     } catch (err) {
-      set({ phase: 'failed', error: typeof err === 'string' ? err : '更新失败，请稍后重试' });
+      set({ phase: 'failed', error: typeof err === 'string' ? err : t('更新失败，请稍后重试') });
     }
   },
   finish: async () => {
@@ -83,13 +84,13 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       try {
         await useSandglassStore.getState().flushPersist(true);
       } catch {
-        return set({ phase: 'downloaded', error: '修改尚未保存，已取消安装。请先重试保存' });
+        return set({ phase: 'downloaded', error: t('修改尚未保存，已取消安装。请先重试保存') });
       }
       const blocked = installationBlocker(true);
       if (blocked) return set({ phase: 'downloaded', error: blocked });
       await finishWindowsUpdate(last.info.version);
     } catch (err) {
-      set({ phase: 'downloaded', error: typeof err === 'string' ? err : '无法启动安装器，请重试' });
+      set({ phase: 'downloaded', error: typeof err === 'string' ? err : t('无法启动安装器，请重试') });
     } finally {
       document.body.inert = inert;
       window.removeEventListener('keydown', blockShortcut, true);
@@ -99,20 +100,20 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     if (get().phase !== 'installed') return;
     const app = useSandglassStore.getState();
     if (app.taskDialog.open || app.confirmDialog || app.deliveryCheck || app.phaseSlip) {
-      set({ error: '请先完成当前编辑，再重启流沙' });
+      set({ error: t('请先完成当前编辑，再重启流沙') });
       return;
     }
     set({ phase: 'restarting', error: '' });
     try {
       await app.flushPersist(true);
     } catch {
-      set({ phase: 'installed', error: '修改尚未保存，已取消重启。请先重试保存' });
+      set({ phase: 'installed', error: t('修改尚未保存，已取消重启。请先重试保存') });
       return;
     }
     try {
       await restartAfterUpdate();
     } catch (err) {
-      set({ phase: 'installed', error: typeof err === 'string' ? err : '请退出流沙，再重新打开' });
+      set({ phase: 'installed', error: typeof err === 'string' ? err : t('请退出流沙，再重新打开') });
     }
   },
   dismiss: () => set({ banner: null }),
@@ -133,19 +134,19 @@ export function useUpdateCheck(active: boolean) {
 export function useUpdateStatusText() {
   const { phase, last, progress, error } = useUpdateStore();
   if (error) return error;
-  if (phase === 'checking') return '正在检查…';
-  if (phase === 'downloading') return progress ? `正在下载更新 · ${progress}%` : '正在下载更新…';
-  if (phase === 'downloaded') return '已下载并验证签名。安装时流沙将退出';
-  if (phase === 'installing' && isWindows) return '正在保存并启动安装器…';
-  if (phase === 'installing') return '签名已验证，正在安装，请勿退出';
-  if (phase === 'installed') return '更新已安装，下次启动时生效';
-  if (phase === 'restarting') return '正在保存并重启…';
-  if (!last && isWindows) return '检查 Windows x64 正式版更新，下载和安装前会等你确认';
-  if (!last) return supportsAppUpdate() ? '点击后自动下载并安装正式版，重启时间由你决定' : '检查 GitHub 上的正式版本';
-  if (last.status === 'available' && isWindows) return `有新版本 ${last.info.version}，下载后可选择退出并安装`;
+  if (phase === 'checking') return t('正在检查…');
+  if (phase === 'downloading') return progress ? t('正在下载更新 · {0}%', [progress]) : t('正在下载更新…');
+  if (phase === 'downloaded') return t('已下载并验证签名。安装时流沙将退出');
+  if (phase === 'installing' && isWindows) return t('正在保存并启动安装器…');
+  if (phase === 'installing') return t('签名已验证，正在安装，请勿退出');
+  if (phase === 'installed') return t('更新已安装，下次启动时生效');
+  if (phase === 'restarting') return t('正在保存并重启…');
+  if (!last && isWindows) return t('检查 Windows x64 正式版更新，下载和安装前会等你确认');
+  if (!last) return supportsAppUpdate() ? t('点击后自动下载并安装正式版，重启时间由你决定') : t('检查 GitHub 上的正式版本');
+  if (last.status === 'available' && isWindows) return t('有新版本 {0}，下载后可选择退出并安装', [last.info.version]);
   if (last.status === 'available') return last.info.canInstall
-    ? `有新版本 ${last.info.version}，安装完成后可自行选择重启时间`
-    : `有新版本 ${last.info.version}，请下载并覆盖安装`;
-  if (last.status === 'latest') return '已经是最新版本';
+    ? t('有新版本 {0}，安装完成后可自行选择重启时间', [last.info.version])
+    : t('有新版本 {0}，请下载并覆盖安装', [last.info.version]);
+  if (last.status === 'latest') return t('已经是最新版本');
   return last.message;
 }

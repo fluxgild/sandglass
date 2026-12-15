@@ -17,6 +17,7 @@ import { shiftIso, todayIso } from '../utils/date';
 import type { ProjectActions, GetStore, SetStore } from './types';
 
 // 手动操作与助手分别创建 actions，共享正在写盘的卡片，避免失败回滚时丢失原对象。
+import { t as _t } from '../i18n';
 const savingDeliveries = new WeakSet<Deliverable>();
 
 const DELIVERABLE_CYCLE: DeliverableStatus[] = [
@@ -35,10 +36,10 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       const destinations = new Map(move.matches.map(m => [m.projectId, m.projectTitle]));
       const names = [...destinations.values()].join('、');
       const evidence = move.matches.filter(m => m.evidence);
-      const warning = evidence.length ? ` 其中 ${evidence.length} 张交付卡把它作为验收依据。一起改会更新依据的位置，保留原交付状态和日期。` : '';
+      const warning = evidence.length ? _t(' 其中 {0} 张交付卡把它作为验收依据。一起改会更新依据的位置，保留原交付状态和日期。', [evidence.length]) : '';
       if (await get().requestConfirm({
-        title: names + ' 也绑定了原来的位置', message: `「${move.old.name}」从 ${move.old.value} 改为 ${move.next.value}，要一起更新吗？` + warning,
-        confirmLabel: '一起改', cancelLabel: '只改这里',
+        title: names + _t(' 也绑定了原来的位置'), message: _t('「{0}」从 {1} 改为 {2}，要一起更新吗？', [move.old.name, move.old.value, move.next.value]) + warning,
+        confirmLabel: _t('一起改'), cancelLabel: _t('只改这里'),
       })) confirmed.push(move);
     }
     return confirmed;
@@ -46,8 +47,8 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
 
   function prepareDeliverableSave(projectId: string, deliverableId: string | null, patch: DeliverableInput) {
     const p = get().projects.find(project => project.id === projectId);
-    if (!p) throw new Error('找不到所属项目');
-    if (deliverableId !== null && !p.deliverables.some(d => d.id === deliverableId)) throw new Error('这项交付物已被移除');
+    if (!p) throw new Error(_t('找不到所属项目'));
+    if (deliverableId !== null && !p.deliverables.some(d => d.id === deliverableId)) throw new Error(_t('这项交付物已被移除'));
     const id = deliverableId ?? uid('del');
     const notes = get().notes;
     const draft = writeDeliverable(p, notes, id, patch);
@@ -55,11 +56,11 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
     const save = async () => {
       const confirmed = moves.length ? await confirmMoves(moves) : [];
       if (get().projects.find(project => project.id === projectId) !== p) {
-        throw new Error('项目资料已变更，请重新保存');
+        throw new Error(_t('项目资料已变更，请重新保存'));
       }
       const result = moves.length || get().notes !== notes ? writeDeliverable(p, get().notes, id, patch) : draft;
       const previous = p.deliverables.find(d => d.id === id);
-      if (previous && savingDeliveries.has(previous)) throw new Error('这项交付物正在保存，请稍后重试');
+      if (previous && savingDeliveries.has(previous)) throw new Error(_t('这项交付物正在保存，请稍后重试'));
       const released = previous && previous.status !== 'delivered' && result.deliverable.status === 'delivered'
         ? releaseWaiters('deliverable', id, get().tasks, projectId) : [];
       const ready = released.filter(t => !t.done);
@@ -107,7 +108,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
           savingDeliveries.delete(result.deliverable);
         }
       } else await get().persist();
-      const message = releasedMessage(result.deliverable.title, '已交付', ready);
+      const message = releasedMessage(result.deliverable.title, _t('已交付'), ready);
       if (message) get().showToast(message);
       return result.deliverable;
     };
@@ -153,7 +154,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
           : s.settings,
       }));
       await get().persist();
-      get().showToast(`已创建项目「${proj.title}」`);
+      get().showToast(_t('已创建项目「{0}」', [proj.title]));
       return proj;
     },
 
@@ -170,7 +171,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
         } : p),
       }));
       await get().persist();
-      get().showToast(`已追加 ${added.milestones.length} 个阶段、${added.deliverables.length} 个交付物`);
+      get().showToast(_t('已追加 {0} 个阶段、{1} 个交付物', [added.milestones.length, added.deliverables.length]));
       return true;
     },
 
@@ -188,7 +189,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       if (!next || next === from) return false;
       const { settings } = get();
       if (settings.projectTags.includes(next)) {
-        get().showToast(`已有分类「${next}」`);
+        get().showToast(_t('已有分类「{0}」', [next]));
         return false;
       }
       set((s) => ({
@@ -208,9 +209,9 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       const usage = projectTagUsage(tag, projects, settings.projectTemplates);
       if (usage.inUse) {
         const ok = await get().requestConfirm({
-          title: `删除分类「${tag}」？`,
-          message: `${usage.label}正在使用「${tag}」。删除后会改为「未分类」，项目和模板的内容保留。`,
-          confirmLabel: '删除',
+          title: _t('删除分类「{0}」？', [tag]),
+          message: _t('{0}正在使用「{1}」。删除后会改为「未分类」，项目和模板的内容保留。', [usage.label, tag]),
+          confirmLabel: _t('删除'),
           danger: true,
         });
         if (!ok) return false;
@@ -231,13 +232,13 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       const project = get().projects.find((p) => p.id === projectId);
       if (!project) return;
       if (project.milestones.length === 0) {
-        get().showToast('这个项目还没有阶段，先加几个阶段再存成模板');
+        get().showToast(_t('这个项目还没有阶段，先加几个阶段再存成模板'));
         return;
       }
       const tpl = templateFromProject(project, name, uid('tpl'));
       set((s) => ({ settings: { ...s.settings, projectTemplates: [...s.settings.projectTemplates, tpl] } }));
       await get().persist();
-      get().showToast(`已存为模板「${tpl.name}」，新建项目时可以选用`);
+      get().showToast(_t('已存为模板「{0}」，新建项目时可以选用', [tpl.name]));
     },
 
     updateProject: async (id, patch) => {
@@ -257,7 +258,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       if (moves.length) {
         const current = get().projects.find(p => p.id === id);
         if (!current || (patch.links && current.links !== original.links) || (patch.localPaths && current.localPaths !== original.localPaths)) {
-          get().showToast('确认期间项目资料已变更，请重新保存');
+          get().showToast(_t('确认期间项目资料已变更，请重新保存'));
           return false;
         }
       }
@@ -277,7 +278,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
         if (proj.status === 'done') return false;
         const pinned = get().projects.filter((p) => p.pinned);
         if (pinned.length >= MAX_PINNED) {
-          get().showToast(`重点项目最多 ${MAX_PINNED} 个，先取消一个（${pinned.map((p) => p.title).join('、')}）`);
+          get().showToast(_t('重点项目最多 {0} 个，先取消一个（{1}）', [MAX_PINNED, pinned.map((p) => p.title).join('、')]));
           return false;
         }
       }
@@ -296,8 +297,8 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       await get().savePhasePlan(projectId, plan.milestones, deadlineAfterSlip(proj.deadline, plan.lastEnd, extendDeadline));
       get().showToast(
         plan.shifted.length > 0
-          ? `已延到 ${newEnd.slice(5)}，后面 ${plan.shifted.length} 个阶段一起顺延 ${plan.delta} 天`
-          : `阶段截止日改到 ${newEnd.slice(5)}`,
+          ? _t('已延到 {0}，后面 {1} 个阶段一起顺延 {2} 天', [newEnd.slice(5), plan.shifted.length, plan.delta])
+          : _t('阶段截止日改到 {0}', [newEnd.slice(5)]),
       );
     },
 
@@ -306,7 +307,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       if (!proj) return;
       const moved = await get().savePhasePlan(projectId, proj.milestones, proj.deadline, { milestoneId, moveTo });
       const target = proj.milestones.find((m) => m.id === moveTo);
-      get().showToast(moved > 0 && target ? `阶段已收尾，${moved} 个任务移到了「${phaseName(target.title)}」` : '阶段已标为完成');
+      get().showToast(moved > 0 && target ? _t('阶段已收尾，{0} 个任务移到了「{1}」', [moved, phaseName(target.title)]) : _t('阶段已标为完成'));
     },
 
     savePhasePlan: async (projectId, milestones, deadline, wrapUp) => {
@@ -329,14 +330,14 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       if (status === 'done' && proj.status !== 'done') {
         const open = get().tasks.filter((t) => t.projectId === id && !t.done && countsForProgress(t)).length;
         const ok = await get().requestConfirm({
-          title: `把「${proj.title}」标为已完成？`,
+          title: _t('把「{0}」标为已完成？', [proj.title]),
           message:
-            `完成日期记为今天。它会离开首页的项目轨道，收进项目列表的「已归档」，统计与周报里的历史记录都保留。` +
-            (open > 0 ? `还有 ${open} 个没勾掉的任务，会原样留在归档项目里。` : '') +
-            '之后随时可以在「已归档」里重新启用。' +
-            (patch.title ? `项目名称会一并改为「${patch.title}」。` : '') +
-            (Object.keys(patch).some((key) => key !== 'title' && key !== 'pinned') ? '本次请求的其他项目字段也会一并保存。' : ''),
-          confirmLabel: '标为已完成',
+            _t('完成日期记为今天。它会离开首页的项目轨道，收进项目列表的「已归档」，统计与周报里的历史记录都保留。') +
+            (open > 0 ? _t('还有 {0} 个没勾掉的任务，会原样留在归档项目里。', [open]) : '') +
+            _t('之后随时可以在「已归档」里重新启用。') +
+            (patch.title ? _t('项目名称会一并改为「{0}」。', [patch.title]) : '') +
+            (Object.keys(patch).some((key) => key !== 'title' && key !== 'pinned') ? _t('本次请求的其他项目字段也会一并保存。') : ''),
+          confirmLabel: _t('标为已完成'),
         });
         if (!ok) return false;
       }
@@ -359,8 +360,8 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
         ),
       }));
       await get().persist();
-      if (status === 'done' && proj.status !== 'done') get().showToast(`「${proj.title}」已完成，收进了「已归档」`);
-      if (proj.status === 'done' && status !== 'done') get().showToast(`已重新启用「${proj.title}」`);
+      if (status === 'done' && proj.status !== 'done') get().showToast(_t('「{0}」已完成，收进了「已归档」', [proj.title]));
+      if (proj.status === 'done' && status !== 'done') get().showToast(_t('已重新启用「{0}」', [proj.title]));
       return true;
     },
 
@@ -379,9 +380,9 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       const proj = get().projects.find((p) => p.id === id);
       if (!proj) return false;
       const ok = await get().requestConfirm({
-        title: `删除项目「${proj.title}」？`,
-        message: '阶段、交付物、本地路径与链接会一并删除；关联任务保留为「无项目」状态。此操作无法撤销。' + copyImpact(get, proj.deliverables),
-        confirmLabel: '删除项目',
+        title: _t('删除项目「{0}」？', [proj.title]),
+        message: _t('阶段、交付物、本地路径与链接会一并删除；关联任务保留为「无项目」状态。此操作无法撤销。') + copyImpact(get, proj.deliverables),
+        confirmLabel: _t('删除项目'),
         danger: true,
       });
       if (!ok) return false;
@@ -464,9 +465,9 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       const ms = get().projects.find((p) => p.id === projectId)?.milestones.find((m) => m.id === milestoneId);
       if (!ms) return false;
       const ok = await get().requestConfirm({
-        title: `删除阶段「${ms.title}」？`,
-        message: '阶段总结会一并删除；该阶段下的任务与交付物保留，但不再归属任何阶段。',
-        confirmLabel: '删除阶段',
+        title: _t('删除阶段「{0}」？', [ms.title]),
+        message: _t('阶段总结会一并删除；该阶段下的任务与交付物保留，但不再归属任何阶段。'),
+        confirmLabel: _t('删除阶段'),
         danger: true,
       });
       if (!ok) return false;
@@ -493,7 +494,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
     prepareDeliverableSave,
     addDeliverable: async (projectId, input) => {
       const deliverable = await prepareDeliverableSave(projectId, null, input).save();
-      get().showToast(`已添加交付物「${deliverable.title}」`);
+      get().showToast(_t('已添加交付物「{0}」', [deliverable.title]));
       return deliverable;
     },
 
@@ -535,9 +536,9 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       const del = get().projects.find((p) => p.id === projectId)?.deliverables.find((d) => d.id === deliverableId);
       if (!del) return false;
       const ok = await get().requestConfirm({
-        title: `删除交付物「${del.title}」？`,
-        message: '验收记录和只绑定在这张卡上的材料引用将一并移除。原文件、任务和笔记会保留。' + copyImpact(get, [del]),
-        confirmLabel: '删除',
+        title: _t('删除交付物「{0}」？', [del.title]),
+        message: _t('验收记录和只绑定在这张卡上的材料引用将一并移除。原文件、任务和笔记会保留。') + copyImpact(get, [del]),
+        confirmLabel: _t('删除'),
         danger: true,
       });
       if (!ok) return false;
@@ -573,13 +574,13 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       if (!project) return;
       const target = materialKey('link', item.url);
       const existing = project.links.find(l => materialKey('link', l.url) === target);
-      if (existing && !existing.deliverableOnly) return get().showToast(`已绑定「${existing.label}」，保留原名称`);
+      if (existing && !existing.deliverableOnly) return get().showToast(_t('已绑定「{0}」，保留原名称', [existing.label]));
       const links = existing
         ? project.links.map(l => l === existing ? { ...l, deliverableOnly: false } : l)
         : [...project.links, item];
       set(s => ({ projects: s.projects.map(p => p === project ? { ...p, links, updatedAt: Date.now() } : p) }));
       await get().persist();
-      get().showToast(existing ? `已将「${existing.label}」加入项目资料` : '已添加外部链接');
+      get().showToast(existing ? _t('已将「{0}」加入项目资料', [existing.label]) : _t('已添加外部链接'));
     },
 
     removeProjectLink: async (projectId, linkId) => {
@@ -606,13 +607,13 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       if (!project) return;
       const target = materialKey(item.kind, item.path);
       const existing = project.localPaths.find(l => materialKey(l.kind, l.path) === target);
-      if (existing && !existing.deliverableOnly) return get().showToast(`已绑定「${existing.label}」，保留原名称`);
+      if (existing && !existing.deliverableOnly) return get().showToast(_t('已绑定「{0}」，保留原名称', [existing.label]));
       const localPaths = existing
         ? project.localPaths.map(l => l === existing ? { ...l, deliverableOnly: false } : l)
         : [...project.localPaths, item];
       set(s => ({ projects: s.projects.map(p => p === project ? { ...p, localPaths, updatedAt: Date.now() } : p) }));
       await get().persist();
-      get().showToast(existing ? `已将「${existing.label}」加入项目资料` : '已绑定本地路径');
+      get().showToast(existing ? _t('已将「{0}」加入项目资料', [existing.label]) : _t('已绑定本地路径'));
     },
 
     removeLocalResource: async (projectId, resId, scope) => {
@@ -621,7 +622,7 @@ export function createProjectActions(set: SetStore, get: GetStore, agent?: strin
       const removal = planLocalRemoval(project, resId, scope === 'projectAndCards');
       if (!removal) return;
       if (removal.confirm && !await get().requestConfirm(removal.confirm)) return;
-      if (!get().projects.includes(project)) return get().showToast('项目资料已变更，请重新确认');
+      if (!get().projects.includes(project)) return get().showToast(_t('项目资料已变更，请重新确认'));
       set(s => ({ projects: s.projects.map(p => p === project ? removal.apply() : p) }));
       await get().persist();
     },

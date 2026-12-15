@@ -7,6 +7,7 @@ import { createSeedSnapshot } from './seed';
 import { normalizeSnapshot, type RawSnapshot } from './normalize';
 import { SANDGLASS_SCHEMA_V1 } from './schema';
 
+import { t } from '../i18n';
 export { normalizeSnapshot };
 
 const BROWSER_STORAGE_KEY = 'sandglass.snapshot.v3';
@@ -30,7 +31,7 @@ export function isPerfPreview(): boolean {
 export class SnapshotCorruptError extends Error {
   constructor(public readonly backupKey: string, cause: unknown) {
     super(
-      `本地数据无法解析，已原样备份为「${backupKey}」，未做任何覆盖。` +
+      t('本地数据无法解析，已原样备份为「{0}」，未做任何覆盖。', [backupKey]) +
         `（${cause instanceof Error ? cause.message : String(cause)}）`,
     );
     this.name = 'SnapshotCorruptError';
@@ -70,7 +71,7 @@ class SandglassRepository {
           throw new SnapshotCorruptError(backupKey, err);
         },
         () => {
-          throw new SnapshotCorruptError(`${backupKey}（备份失败，原始数据仍在 snapshot 键中）`, err);
+          throw new SnapshotCorruptError(t('{0}（备份失败，原始数据仍在 snapshot 键中）', [backupKey]), err);
         },
       );
     }
@@ -176,7 +177,7 @@ class SandglassRepository {
 
   /** 菜单栏追加一条操作；同一 id 只记一次 */
   async appendOp(op: WindowOp): Promise<void> {
-    if (!isTauriRuntime()) throw new Error('只有桌面端的菜单栏会追加操作');
+    if (!isTauriRuntime()) throw new Error(t('只有桌面端的菜单栏会追加操作'));
     await this.ensureSqlite();
     await invoke('execute_transaction', {
       statements: [{

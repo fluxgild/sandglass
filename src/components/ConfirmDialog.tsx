@@ -8,6 +8,7 @@ import { isImeKey } from '../utils/ime';
  * 全局二次确认。由 store.requestConfirm() 驱动，叠在任务弹窗等其他浮层之上；
  * Esc 只关闭自己（捕获阶段拦截，不会连带关闭下层弹窗），Enter 确认。
  */
+import { t } from '../i18n';
 export function ConfirmDialog() {
   const confirm = useSandglassStore((s) => s.confirmDialog);
   const resolveConfirm = useSandglassStore((s) => s.resolveConfirm);
@@ -89,7 +90,7 @@ export function ConfirmDialog() {
                 className="px-btn h-8 min-w-0 truncate rounded-[var(--radius-md)] px-3.5 text-xs font-medium"
                 style={{ background: 'var(--bg-surface)', color: 'var(--ink-primary)' }}
               >
-                {confirm.cancelLabel ?? '取消'}
+                {confirm.cancelLabel ?? t('取消')}
               </button>
               <button
                 type="button"
@@ -98,7 +99,7 @@ export function ConfirmDialog() {
                 className="px-btn-primary h-8 min-w-0 truncate rounded-[var(--radius-md)] px-3.5 text-xs font-semibold text-[var(--on-accent)]"
                 style={{ background: confirm.danger ? 'var(--danger)' : 'var(--accent)' }}
               >
-                {confirm.confirmLabel ?? '确认'}
+                {confirm.confirmLabel ?? t('确认')}
               </button>
             </div>
           </motion.div>

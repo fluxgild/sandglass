@@ -13,6 +13,7 @@ import { backupService, RESTORE_ACTIVE_TIMER, type SafetyReason } from '../platf
 import { timerIsActive, timerService } from '../platform/timerService';
 import type { GetStore, PersistenceActions, SandglassStore, SetStore } from './types';
 
+import { t } from '../i18n';
 const SAVE_DEBOUNCE_MS = 400;
 /** 菜单栏窗口不写快照，写操作排进队列，由主窗口补写（F9） */
 const isPopoverWriter = () => currentWindowLabel() === 'popover';
@@ -37,7 +38,7 @@ export async function snapshotForBackup(get: GetStore) {
   while (state.pendingActivity.length) {
     await state.flushPersist(true);
     const next = get();
-    if (next.pendingActivity === state.pendingActivity) throw new Error('尚有改动未保存，请稍后重试');
+    if (next.pendingActivity === state.pendingActivity) throw new Error(t('尚有改动未保存，请稍后重试'));
     state = next;
   }
   return extractSnapshot(state);
@@ -81,7 +82,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
       try {
         await sandglassRepository.appendOp(op);
       } catch (err) {
-        get().showToast(`没记上：${err instanceof Error ? err.message : String(err)}`);
+        get().showToast(t('没记上：{0}', [err instanceof Error ? err.message : String(err)]));
         return null;
       }
       // 让进行中的读取作废，免得读到的旧数据盖掉刚套用的操作
@@ -101,7 +102,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
     try {
       ops = await sandglassRepository.readOps();
     } catch (err) {
-      throw new Error(`读取菜单栏的操作失败：${err instanceof Error ? err.message : String(err)}`);
+      throw new Error(t('读取菜单栏的操作失败：{0}', [err instanceof Error ? err.message : String(err)]));
     }
     if (ops.length === 0) return;
     // 上次保存失败时，内存已含这些操作；只重试保存，避免撤销后续修改。
@@ -143,17 +144,17 @@ export function createPersistence(set: SetStore, get: GetStore) {
           const latest = await timer.get();
           if (timerIsActive(latest)) return { backupError: RESTORE_ACTIVE_TIMER };
           if (latest.revision !== before.revision || pending.length || queuedFocus) {
-            return { backupError: '备份期间专注记录有更新，请稍后重试恢复备份' };
+            return { backupError: t('备份期间专注记录有更新，请稍后重试恢复备份') };
           }
         }
         // 主窗口的编辑不走菜单栏队列。备份写盘期间有编辑时，保留它并取消覆盖。
         const current = get();
         const fields = Object.keys(snapshot) as (keyof SandglassSnapshot)[];
         if (fields.some((key) => current[key] !== snapshot[key])) {
-          return { backupError: '备份期间数据有更新，已保留最新改动，请重试。' };
+          return { backupError: t('备份期间数据有更新，已保留最新改动，请重试。') };
         }
       } catch (err) {
-        return { backupError: `没能先备份当前数据（${err instanceof Error ? err.message : String(err)}），已取消覆盖` };
+        return { backupError: t('没能先备份当前数据（{0}），已取消覆盖', [err instanceof Error ? err.message : String(err)]) };
       }
       try { replace(); }
       catch (err) { return { backupError: err instanceof Error ? err.message : String(err) }; }
@@ -170,7 +171,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
       await flushPersist(true);
       return null;
     } catch (err) {
-      return `${err instanceof Error ? err.message : String(err)}，改动还在当前窗口，没有存进数据库`;
+      return t('{0}，改动还在当前窗口，没有存进数据库', [err instanceof Error ? err.message : String(err)]);
     }
   }
 
@@ -180,7 +181,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
    */
   async function recordFocus(done: CompletedFocus, verb?: string): Promise<boolean> {
     if (done.elapsedSeconds < 60) {
-      if (verb) get().showToast('本轮不足 1 分钟，未计入统计');
+      if (verb) get().showToast(t('本轮不足 1 分钟，未计入统计'));
       await confirmFocus([done.id]);
       return false;
     }
@@ -190,7 +191,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
     if (!committed) return false;
     const minutes = Math.round(done.elapsedSeconds / 60);
     set((s) => ({ sandBurstTick: s.sandBurstTick + 1 }));
-    if (verb) get().showToast(`${verb} ${minutes} 分钟`);
+    if (verb) get().showToast(t('{0} {1} 分钟', [verb, minutes]));
     if (isPopoverWriter()) await confirmFocus([done.id]);
     return true;
   }
@@ -201,7 +202,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
       await timerService().confirm(ids);
       ids.forEach((id) => pendingFocusConfirms.delete(id));
     } catch (err) {
-      get().showToast(`确认专注记录失败：${err instanceof Error ? err.message : String(err)}`);
+      get().showToast(t('确认专注记录失败：{0}', [err instanceof Error ? err.message : String(err)]));
     }
   }
 
@@ -214,7 +215,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
       const next = await svc.configure(undefined, 'pomodoro', targetSeconds);
       set((s) => next.revision >= s.timer.revision ? { timer: next } : s);
     } catch (err) {
-      console.warn('启动时同步番茄钟时长失败', err);
+      console.warn(t('启动时同步番茄钟时长失败'), err);
     }
   }
 
@@ -223,7 +224,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
     try {
       rounds = await timerService().unconfirmed();
     } catch (err) {
-      get().showToast(`读取待确认的专注记录失败：${err instanceof Error ? err.message : String(err)}`);
+      get().showToast(t('读取待确认的专注记录失败：{0}', [err instanceof Error ? err.message : String(err)]));
       return;
     }
     if (rounds.length === 0) return;
@@ -235,7 +236,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
       if (savedIds.has(round.id) || get().focusSessions.some((s) => s.id === round.id)) continue;
       if (await recordFocus(round)) restored += 1;
     }
-    if (restored) get().showToast(`补上了 ${restored} 轮上次没存进去的专注`);
+    if (restored) get().showToast(t('补上了 {0} 轮上次没存进去的专注', [restored]));
   }
 
   const actions: PersistenceActions = {
@@ -289,7 +290,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
 
     persist: () => {
       if (isPopoverWriter()) {
-        if (import.meta.env.DEV) console.error('菜单栏窗口不写快照：这个写操作要改走 commitOp');
+        if (import.meta.env.DEV) console.error(t('菜单栏窗口不写快照：这个写操作要改走 commitOp'));
         return Promise.resolve();
       }
       saveRevision += 1;
@@ -338,7 +339,7 @@ export function createPersistence(set: SetStore, get: GetStore) {
           await confirmFocus(focusIds);
         } catch (err) {
           saveDirty = true;
-          const failure = new Error(`保存失败：${err instanceof Error ? err.message : String(err)}`);
+          const failure = new Error(t('保存失败：{0}', [err instanceof Error ? err.message : String(err)]));
           set({ saveError: failure.message });
           throw failure;
         } finally {
@@ -363,11 +364,11 @@ export function createPersistence(set: SetStore, get: GetStore) {
 
     importSnapshot: async (data) => {
       if (!data || typeof data !== 'object') {
-        return { ok: false, error: '文件内容不是合法的 JSON 对象' };
+        return { ok: false, error: t('文件内容不是合法的 JSON 对象') };
       }
       const raw = data as Partial<SandglassSnapshot>;
       if (!Array.isArray(raw.projects) || !Array.isArray(raw.tasks)) {
-        return { ok: false, error: '缺少 projects 或 tasks 字段' };
+        return { ok: false, error: t('缺少 projects 或 tasks 字段') };
       }
       // 覆盖前先给当前数据存一份，恢复错了还能找回；存不下就不导入
       const { backupError, saveError } = await overwriteWithBackup('import', () => {
@@ -390,11 +391,11 @@ export function createPersistence(set: SetStore, get: GetStore) {
 
     resetDemoData: async () => {
       const ok = await get().requestConfirm({
-        title: '用演示数据替换当前全部数据？',
+        title: t('用演示数据替换当前全部数据？'),
         message: backupService.available()
-          ? '现有项目、任务、专注记录、笔记与复盘都会被覆盖。替换前会自动存一份备份，可在「设置 › 本地备份」找回。'
-          : '现有项目、任务、专注记录、笔记与复盘都会被覆盖。建议先在上方「导出备份」。',
-        confirmLabel: '替换为演示数据',
+          ? t('现有项目、任务、专注记录、笔记与复盘都会被覆盖。替换前会自动存一份备份，可在「设置 › 本地备份」找回。')
+          : t('现有项目、任务、专注记录、笔记与复盘都会被覆盖。建议先在上方「导出备份」。'),
+        confirmLabel: t('替换为演示数据'),
         danger: true,
       });
       if (!ok) return false;
@@ -409,10 +410,10 @@ export function createPersistence(set: SetStore, get: GetStore) {
         });
       });
       if (backupError) {
-        get().showToast(`没有换成演示数据：${backupError}`);
+        get().showToast(t('没有换成演示数据：{0}', [backupError]));
         return false;
       }
-      get().showToast(saveError ? `已换成演示数据，但${saveError}` : '已重置为多项目演示数据');
+      get().showToast(saveError ? t('已换成演示数据，但{0}', [saveError]) : t('已重置为多项目演示数据'));
       return !saveError;
     },
 
@@ -435,11 +436,11 @@ export function createPersistence(set: SetStore, get: GetStore) {
     clearAllData: async () => {
       const removed = get().projects.flatMap(p => p.deliverables);
       const ok = await get().requestConfirm({
-        title: '清空全部本地数据？',
+        title: t('清空全部本地数据？'),
         message: backupService.available()
-          ? '所有项目、任务、专注记录、笔记与复盘将被删除，设置保留。清空前会自动存一份备份，可在「设置 › 本地备份」找回。' + copyImpact(get, removed)
-          : '所有项目、任务、专注记录、笔记与复盘将被永久删除，设置保留。此操作无法撤销。',
-        confirmLabel: '清空',
+          ? t('所有项目、任务、专注记录、笔记与复盘将被删除，设置保留。清空前会自动存一份备份，可在「设置 › 本地备份」找回。') + copyImpact(get, removed)
+          : t('所有项目、任务、专注记录、笔记与复盘将被永久删除，设置保留。此操作无法撤销。'),
+        confirmLabel: t('清空'),
         danger: true,
       });
       if (!ok) return false;
@@ -457,10 +458,10 @@ export function createPersistence(set: SetStore, get: GetStore) {
         });
       });
       if (backupError) {
-        get().showToast(`没有清空：${backupError}`);
+        get().showToast(t('没有清空：{0}', [backupError]));
         return false;
       }
-      get().showToast(saveError ? `已清空，但${saveError}` : '已清空本地数据');
+      get().showToast(saveError ? t('已清空，但{0}', [saveError]) : t('已清空本地数据'));
       if (!saveError) await offerCopyCleanup(get, removed);
       return !saveError;
     },

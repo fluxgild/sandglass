@@ -12,6 +12,7 @@ import { EmptyState } from '../../components/EmptyState';
 import type { HomeModel } from './useHomeModel';
 
 /* ---------------- 今天要做：今日主推 + 逾期 + 今天截止 + 排在今天的任务（「每日待办」就是这张表，不是另一种东西） ---------------- */
+import { t as _t } from '../../i18n';
 export function TodayTodo({ m }: { m: HomeModel }) {
   const tasks = useSandglassStore((s) => s.tasks);
   const projects = useSandglassStore((s) => s.projects);
@@ -40,23 +41,23 @@ export function TodayTodo({ m }: { m: HomeModel }) {
 
   const renderRow = ({ t, overdue, personal }: (typeof list)[number]) => {
     const proj = t.projectId ? projectById.get(t.projectId) : undefined;
-    const meta = t.waitingFor ? (t.dueDate ? `截止 ${t.dueDate.slice(5)}` : null) : personal
+    const meta = t.waitingFor ? (t.dueDate ? _t('截止 {0}', [t.dueDate.slice(5)]) : null) : personal
       ? null
       : overdue
-        ? `逾期 ${-daysFromToday(t.dueDate!, today)} 天`
+        ? _t('逾期 {0} 天', [-daysFromToday(t.dueDate!, today)])
         : t.scheduledDate === today && t.scheduledStart
           ? `${t.scheduledStart}${t.scheduledEnd ? `–${t.scheduledEnd}` : ''}`
           : t.dueDate === today
-            ? '今天截止'
+            ? _t('今天截止')
             : t.scheduledDate === today
-              ? '今天'
+              ? _t('今天')
               : null;
     return (
       <div key={t.id} className="sg-row group flex items-center gap-2.5 py-2">
         <button
           type="button"
           onClick={() => void toggleTaskDone(t.id)}
-          aria-label={`完成任务：${t.title}`}
+          aria-label={_t('完成任务：{0}', [t.title])}
           className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border-[1.5px] transition-colors hover:bg-[var(--accent-soft)]"
           style={{
             borderColor: overdue && !t.waitingFor ? 'var(--danger)' : 'var(--hairline-strong)',
@@ -66,12 +67,12 @@ export function TodayTodo({ m }: { m: HomeModel }) {
         {personal ? (
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[12.5px]" title={t.title}>{t.title}</span>
-            <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>临时待办 · 还没归入项目</span>
+            <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{_t('临时待办 · 还没归入项目')}</span>
           </span>
         ) : (
           <button type="button" onClick={() => openTaskDialog({ taskId: t.id })} className="min-w-0 flex-1 text-left">
             <span className="flex min-w-0 items-center gap-1 text-[12.5px] hover:text-[var(--accent-ink)]">
-              {t.isFocus && <Star size={11} fill="currentColor" className="shrink-0 text-[var(--accent)]" role="img" aria-label="今日主推" />}
+              {t.isFocus && <Star size={11} fill="currentColor" className="shrink-0 text-[var(--accent)]" role="img" aria-label={_t('今日主推')} />}
               <span className="truncate">{t.title}</span>
             </span>
             <WaitingChip task={t} today={today} currentProjectId={t.projectId} projects={projects} />
@@ -101,7 +102,7 @@ export function TodayTodo({ m }: { m: HomeModel }) {
     <div>
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2">
         <motion.h2 variants={tm.item} className="sg-section-title flex items-baseline gap-1.5">
-          今天要做
+          {_t('今天要做')}
           <span className="font-mono-num text-[14px]" style={{ color: 'var(--ink-muted)' }}>
             {list.length}
           </span>
@@ -114,33 +115,33 @@ export function TodayTodo({ m }: { m: HomeModel }) {
             onClick={() => setTriageOpen(true)}
             className="rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-semibold hover:bg-[var(--danger-soft)]"
             style={{ color: 'var(--danger)' }}
-            title="一次把逾期的任务改到今天、明天或某天，或去掉截止日"
+            title={_t('一次把逾期的任务改到今天、明天或某天，或去掉截止日')}
           >
-            整理逾期 {overdueCount} →
+            {_t('整理逾期')} {overdueCount} →
           </motion.button>
         ) : (
           <motion.span variants={tm.item} className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            主推 · 逾期 · 今天截止 · 排在今天 · 临时待办
+            {_t('主推 · 逾期 · 今天截止 · 排在今天 · 临时待办')}
           </motion.span>
         )}
       </div>
       <motion.div variants={tm.item}>
         {list.length === 0 ? (
           <EmptyState icon={CalendarCheck}>
-            今天没有主推、到期或排期的任务。把任务标为今日主推，或给它设「截止」「排期」日期，它就会出现在这里；零碎的事在下面记一句就行。
+            {_t('今天没有主推、到期或排期的任务。把任务标为今日主推，或给它设「截止」「排期」日期，它就会出现在这里；零碎的事在下面记一句就行。')}
           </EmptyState>
         ) : (
           shown.map(renderRow)
         )}
         {regular.length > 5 && (
           <button type="button" onClick={() => setExpanded((v) => !v)} className="sg-link mt-1.5">
-            {expanded ? '收起' : `还有 ${regular.length - 5} 项 →`}
+            {expanded ? _t('收起') : _t('还有 {0} 项 →', [regular.length - 5])}
           </button>
         )}
         {waiting.length > 0 && (
           <details className="mt-2 border-t border-[var(--hairline)] pt-2">
             <summary className="cursor-pointer text-xs text-[var(--ink-secondary)]">
-              <span>在等 {waiting.length}</span>{dueToFollow > 0 && <span className="ml-2 text-[var(--warning)]">待跟进 {dueToFollow}</span>}
+              <span>{_t('在等')} {waiting.length}</span>{dueToFollow > 0 && <span className="ml-2 text-[var(--warning)]">{_t('待跟进')} {dueToFollow}</span>}
             </summary>
             {waiting.map(renderRow)}
           </details>

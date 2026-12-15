@@ -24,11 +24,12 @@ import { formatTimeHHMM, isoDateOfTs } from '../utils/date';
 import { EmptyState } from '../components/EmptyState';
 import { isImeKey } from '../utils/ime';
 
+import { t as _t } from '../i18n';
 const modes = [
-  { key: 'edit', label: '即时' },
-  { key: 'source', label: '源码' },
-  { key: 'split', label: '分屏' },
-  { key: 'preview', label: '阅读' },
+  { key: 'edit', label: _t('即时') },
+  { key: 'source', label: _t('源码') },
+  { key: 'split', label: _t('分屏') },
+  { key: 'preview', label: _t('阅读') },
 ] satisfies { key: 'edit' | 'source' | 'split' | 'preview'; label: string }[];
 
 const TEMPLATES: Array<{ key: NoteTemplate; icon: React.ReactNode }> = [
@@ -40,10 +41,10 @@ const TEMPLATES: Array<{ key: NoteTemplate; icon: React.ReactNode }> = [
 
 type NoteSort = 'updated' | 'created' | 'project' | 'type';
 const NOTE_SORT_LABEL: Record<NoteSort, string> = {
-  updated: '最近编辑',
-  created: '创建时间',
-  project: '按项目',
-  type: '按类型',
+  updated: _t('最近编辑'),
+  created: _t('创建时间'),
+  project: _t('按项目'),
+  type: _t('按类型'),
 };
 const NOTE_SORT_KEY = 'sandglass.notes.sort';
 
@@ -85,8 +86,8 @@ function NoteTitle({ value, onChange }: { value: string; onChange: (title: strin
         if (isImeKey(e.nativeEvent)) return;
         if (e.key === 'Enter') e.preventDefault();
       }}
-      aria-label="笔记标题"
-      placeholder="笔记标题"
+      aria-label={_t('笔记标题')}
+      placeholder={_t('笔记标题')}
       className="sg-display max-h-[5.4em] min-w-0 flex-1 basis-full @min-[500px]:basis-0 resize-none overflow-y-auto bg-transparent py-0.5 text-[18px] leading-[1.35] outline-none"
       style={{ color: 'var(--ink-primary)' }}
     />
@@ -149,14 +150,14 @@ export function NotesView() {
   }, [filter, notes, projectById, query, sortBy]);
   /** 按项目 / 类型排序时，在每组第一条前插入组标题 */
   const groupOf = (n: NoteItem): string | null => {
-    if (sortBy === 'project') return n.projectId && projectById.has(n.projectId) ? projectById.get(n.projectId)!.title : '未关联项目';
+    if (sortBy === 'project') return n.projectId && projectById.has(n.projectId) ? projectById.get(n.projectId)!.title : _t('未关联项目');
     if (sortBy === 'type') return NOTE_TEMPLATE_LABEL[n.template];
     return null;
   };
 
   // 正在编辑的笔记只认用户选中的那篇，不随搜索和筛选变化；没有选中时才取结果第一篇
   const activeNote = notes.find((n) => n.id === selectedId) ?? filtered[0] ?? null;
-  const origin = { label: activeNote?.title || '笔记', noteReturn: { noteId: activeNote?.id ?? '', filter, query } };
+  const origin = { label: activeNote?.title || _t('笔记'), noteReturn: { noteId: activeNote?.id ?? '', filter, query } };
   const activeOutside = !!activeNote && !filtered.some((n) => n.id === activeNote.id);
   /** 开始编辑就选中这篇：回退显示的第一篇改着改着不再匹配搜索，也不会换成别的 */
   const editActive = (patch: Partial<NoteItem>) => {
@@ -180,7 +181,7 @@ export function NotesView() {
       {/* Left Note Index */}
       <aside className="relative flex min-h-0 flex-col pt-1">
         <ResizeHandle
-          label="调整笔记列表宽度"
+          label={_t('调整笔记列表宽度')}
           value={listW}
           min={NOTE_LIST.min}
           max={NOTE_LIST.max}
@@ -195,20 +196,20 @@ export function NotesView() {
         />
         <div className="mb-3 flex items-center justify-between gap-2">
           <Select
-            ariaLabel="按笔记模板筛选"
+            ariaLabel={_t('按笔记模板筛选')}
             variant="ghost"
             value={filter}
             onChange={setFilter}
             menuWidth={200}
             options={[
-              { value: 'all', label: '全部笔记', hint: String(notes.length) },
+              { value: 'all', label: _t('全部笔记'), hint: String(notes.length) },
               ...TEMPLATES.map((t) => ({
                 value: t.key,
                 label: NOTE_TEMPLATE_LABEL[t.key],
                 hint: String(notes.filter((n) => n.template === t.key).length),
               })),
             ]}
-            display={filter === 'all' ? `全部笔记 (${notes.length})` : NOTE_TEMPLATE_LABEL[filter]}
+            display={filter === 'all' ? _t('全部笔记 ({0})', [notes.length]) : NOTE_TEMPLATE_LABEL[filter]}
           />
 
           <div className="relative">
@@ -219,7 +220,7 @@ export function NotesView() {
               style={{ color: 'var(--ink-secondary)', border: '1px solid var(--hairline-strong)' }}
             >
               <Plus size={13} />
-              新建
+              {_t('新建')}
               <ChevronDown size={12} />
             </motion.button>
             <AnimatePresence>
@@ -255,12 +256,12 @@ export function NotesView() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索标题或正文"
-            aria-label="搜索笔记"
+            placeholder={_t('搜索标题或正文')}
+            aria-label={_t('搜索笔记')}
             className="min-w-0 flex-1 rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs outline-none"
           />
           <Select
-            ariaLabel="笔记排序"
+            ariaLabel={_t('笔记排序')}
             variant="field"
             value={sortBy}
             onChange={changeSort}
@@ -273,12 +274,12 @@ export function NotesView() {
         <div className="-mx-1 flex flex-1 flex-col overflow-y-auto">
           {activeOutside && (
             <p className="px-2 pb-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-              正在编辑的笔记不在当前搜索结果里
+              {_t('正在编辑的笔记不在当前搜索结果里')}
             </p>
           )}
           {filtered.length === 0 && (
             <EmptyState icon={query ? SearchX : NotebookPen} className="px-2">
-              {query ? '没有匹配的笔记' : '还没有笔记，点「新建」选一个模板开始'}
+              {query ? _t('没有匹配的笔记') : _t('还没有笔记，点「新建」选一个模板开始')}
             </EmptyState>
           )}
           {filtered.map((n, idx) => {
@@ -317,7 +318,7 @@ export function NotesView() {
                     <span className="shrink-0" style={{ color: 'var(--ink-muted)' }}>
                       {TEMPLATES.find((t) => t.key === n.template)?.icon}
                     </span>
-                    <span className="truncate">{n.title || '未命名笔记'}</span>
+                    <span className="truncate">{n.title || _t('未命名笔记')}</span>
                   </div>
                   <div className="num mt-1 flex items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                     <span className="flex min-w-0 items-center gap-1">
@@ -348,7 +349,7 @@ export function NotesView() {
         {!activeNote ? (
           <div className="flex flex-1 items-center justify-center">
             <EmptyState icon={FileText} center>
-              {notes.length === 0 ? '点左上角「新建」选一个模板，写第一篇笔记或文献摘录' : '没有选中的笔记'}
+              {notes.length === 0 ? _t('点左上角「新建」选一个模板，写第一篇笔记或文献摘录') : _t('没有选中的笔记')}
             </EmptyState>
           </div>
         ) : (
@@ -361,13 +362,13 @@ export function NotesView() {
               />
 
               <div className="flex shrink-0 items-center gap-2">
-                <Segmented label="笔记模式" options={modes} value={editorMode} onChange={setEditorMode} />
+                <Segmented label={_t('笔记模式')} options={modes} value={editorMode} onChange={setEditorMode} />
 
                 <button
                   onClick={() => void deleteNote(activeNote.id)}
                   className="rounded-[var(--radius-lg)] p-1.5 hover:bg-[var(--danger-soft)]"
                   style={{ color: 'var(--danger)' }}
-                  aria-label="删除笔记"
+                  aria-label={_t('删除笔记')}
                 >
                   <Trash2 size={15} />
                 </button>
@@ -376,7 +377,7 @@ export function NotesView() {
 
             <NoteRefsBar key={activeNote.id} note={activeNote} returnId={pendingNoteReturn?.deliverableId} returnButton={serviceButton}
               onOpenDeliverable={deliverableId => activeNote.projectId && openDeliverable(activeNote.projectId, deliverableId, {
-                label: activeNote.title || '笔记', noteReturn: { noteId: activeNote.id, deliverableId, filter, query },
+                label: activeNote.title || _t('笔记'), noteReturn: { noteId: activeNote.id, deliverableId, filter, query },
               })} />
 
             {/* Optional Literature Metadata Strip */}
@@ -393,7 +394,7 @@ export function NotesView() {
                         literature: { ...activeNote.literature!, authors: e.target.value },
                       })
                     }
-                    placeholder="作者"
+                    placeholder={_t('作者')}
                     className="min-w-0 flex-1 rounded-[var(--radius-lg)] px-2 py-1 outline-none"
                     style={{ background: 'var(--bg-surface)' }}
                   />
@@ -406,8 +407,8 @@ export function NotesView() {
                       });
                     }}
                     inputMode="numeric"
-                    placeholder="年份"
-                    aria-label="发表年份"
+                    placeholder={_t('年份')}
+                    aria-label={_t('发表年份')}
                     className="num w-14 shrink-0 rounded-[var(--radius-lg)] px-2 py-1 outline-none"
                     style={{ background: 'var(--bg-surface)' }}
                   />
@@ -440,14 +441,14 @@ export function NotesView() {
                       onClick={() => void desktopBridge.openExternal(activeNote.literature!.url)}
                       className="rounded-[var(--radius-lg)] p-1.5"
                       style={{ color: 'var(--accent-ink)' }}
-                      title="在浏览器打开链接"
+                      title={_t('在浏览器打开链接')}
                     >
                       <ExternalLink size={14} />
                     </button>
                   )}
                 </div>
                 <Select
-                  ariaLabel="阅读状态"
+                  ariaLabel={_t('阅读状态')}
                   variant="field"
                   value={activeNote.literature.readingStatus}
                   onChange={(readingStatus) =>

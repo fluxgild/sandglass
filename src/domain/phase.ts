@@ -2,8 +2,9 @@
  * 「阶段」的统一叫法：名词只用「阶段」（不再混用「里程碑」），编号写作「阶段1」。
  * 标题里用户自己写的「阶段一：」前缀在展示时去掉，避免出现「阶段1 阶段一：…」。
  */
+import { t } from '../i18n';
 export const phaseName = (title: string) => title.replace(/^阶段[一二三四五六七八九十\d]+\s*[：:]\s*/, '');
-export const phaseCode = (idx: number) => `阶段${idx + 1}`;
+export const phaseCode = (idx: number) => t('阶段{0}', [idx + 1]);
 
 /**
  * 阶段的唯一顺序：按开始日期，其次按截止日期（同日保持原顺序）。

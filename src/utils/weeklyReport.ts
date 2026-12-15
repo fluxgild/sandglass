@@ -16,6 +16,7 @@ import { EMOTIONS, MOOD_LABELS, reviewWritten } from '../domain/dailyReview';
 import { formatHoursShort, getWeekDates, isoDateOfTs, isoWeekNumber, parseIsoDate, shiftIso, todayIso } from './date';
 
 /** 周报按自然周（周一到周日）统计 */
+import { t as _t } from '../i18n';
 export interface WeeklyReportInput {
   projects: Project[];
   tasks: Task[];
@@ -174,7 +175,7 @@ export function computeWeeklyReport(input: WeeklyReportInput, weekStart: string,
       phases,
       deliverables,
       notes: projNotes,
-      blockedReason: blocked ? project.blockedReason || '未写原因' : null,
+      blockedReason: blocked ? project.blockedReason || _t('未写原因') : null,
     });
   }
   sections.sort((a, b) => b.minutes - a.minutes || b.completed.length - a.completed.length);
@@ -215,7 +216,7 @@ export function computeWeeklyReport(input: WeeklyReportInput, weekStart: string,
 }
 
 /** 例如「S 1 天 · A 3 天 · 休息 1 天」 */
-export const gradeDaysText = (r: Pick<WeeklyReport, 'gradeDays'>) => r.gradeDays.map(({ grade, days }) => `${grade ?? '休息'} ${days} 天`).join(' · ');
+export const gradeDaysText = (r: Pick<WeeklyReport, 'gradeDays'>) => r.gradeDays.map(({ grade, days }) => _t('{0} {1} 天', [grade ?? '休息', days])).join(' · ');
 
 const md = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** 拼接成一句时去掉每段末尾的句号，避免「。；」 */
@@ -225,79 +226,79 @@ const mmdd = (iso: string) => iso.slice(5);
 /** 例如「很好 2 天 · 不错 3 天；常见情绪：专注、疲惫」；没有心情和情绪时为空 */
 export const moodDaysText = (r: Pick<WeeklyReport, 'moodDays' | 'emotions'>) =>
   [
-    r.moodDays.map(({ mood, days }) => `${MOOD_LABELS[mood - 1]} ${days} 天`).join(' · '),
-    r.emotions.length ? `常见情绪：${r.emotions.join('、')}` : '',
+    r.moodDays.map(({ mood, days }) => _t('{0} {1} 天', [MOOD_LABELS[mood - 1], days])).join(' · '),
+    r.emotions.length ? _t('常见情绪：{0}', [r.emotions.map((e) => _t(e)).join('、')]) : '',
   ].filter(Boolean).join('；');
 
 /** mood：要不要写心情概况（设置里的 weeklyReportMood） */
 export function weeklyReportMarkdown(r: WeeklyReport, { mood = true }: { mood?: boolean } = {}): string {
   const delta = r.focusMinutes - r.prevFocusMinutes;
   const deltaText =
-    r.prevFocusMinutes === 0 ? '' : `（上周 ${formatHoursShort(r.prevFocusMinutes)}，${delta >= 0 ? '+' : '−'}${formatHoursShort(Math.abs(delta))}）`;
+    r.prevFocusMinutes === 0 ? '' : _t('（上周 {0}，{1}{2}）', [formatHoursShort(r.prevFocusMinutes), delta >= 0 ? '+' : '−', formatHoursShort(Math.abs(delta))]);
   const lines: string[] = [
-    `# 周报 · 第 ${r.weekNumber} 周（${r.weekStart} ~ ${r.weekEnd}）`,
+    _t('# 周报 · 第 {0} 周（{1} ~ {2}）', [r.weekNumber, r.weekStart, r.weekEnd]),
     '',
-    `- **专注投入**：${formatHoursShort(r.focusMinutes)}${r.manualMinutes > 0 ? `（含补记 ${formatHoursShort(r.manualMinutes)}）` : ''}${deltaText}`,
-    `- **完成任务**：${r.completedCount} 项${r.onTimeRate === null ? '' : `，按时 ${r.onTimeRate}%`}`,
-    `- **活跃天数**：${r.activeDays} / 7 天 · 写复盘 ${r.reviewDays} 天`,
+    _t('- **专注投入**：{0}{1}{2}', [formatHoursShort(r.focusMinutes), r.manualMinutes > 0 ? `（含补记 ${formatHoursShort(r.manualMinutes)}）` : '', deltaText]),
+    _t('- **完成任务**：{0} 项{1}', [r.completedCount, r.onTimeRate === null ? '' : `，按时 ${r.onTimeRate}%`]),
+    _t('- **活跃天数**：{0} / 7 天 · 写复盘 {1} 天', [r.activeDays, r.reviewDays]),
   ];
-  if (r.gradeDays.length) lines.push(`- **推进评级**：${gradeDaysText(r)}`);
-  if (mood && moodDaysText(r)) lines.push(`- **心情**：${moodDaysText(r)}`);
+  if (r.gradeDays.length) lines.push(_t('- **推进评级**：{0}', [gradeDaysText(r)]));
+  if (mood && moodDaysText(r)) lines.push(_t('- **心情**：{0}', [moodDaysText(r)]));
 
   if (r.projects.length > 0) {
-    lines.push('', '## 各项目进展');
+    lines.push('', _t('## 各项目进展'));
     for (const s of r.projects) {
       lines.push('', `### ${s.project.title} · ${formatHoursShort(s.minutes)}`);
-      if (s.blockedReason) lines.push(`- **阻塞**：${md(s.blockedReason)}`);
+      if (s.blockedReason) lines.push(_t('- **阻塞**：{0}', [md(s.blockedReason)]));
       // 回看已结束的周时，周末之后才归档的项目不写「已完成」
-      if (s.project.status === 'done' && s.project.completedAt && s.project.completedAt < parseIsoDate(shiftIso(r.weekEnd, 1)).getTime()) lines.push(`- **项目已完成**（${mmdd(isoDateOfTs(s.project.completedAt))}）`);
+      if (s.project.status === 'done' && s.project.completedAt && s.project.completedAt < parseIsoDate(shiftIso(r.weekEnd, 1)).getTime()) lines.push(_t('- **项目已完成**（{0}）', [mmdd(isoDateOfTs(s.project.completedAt))]));
       for (const ph of s.phases) {
         const details = [];
-        if (ph.done !== null) details.push(ph.done ? '已完成' : '推进中');
-        if (ph.totalTasks > 0 || ph.done === null) details.push(`任务 ${ph.doneTasks}/${ph.totalTasks}`);
+        if (ph.done !== null) details.push(ph.done ? _t('已完成') : _t('推进中'));
+        if (ph.totalTasks > 0 || ph.done === null) details.push(_t('任务 {0}/{1}', [ph.doneTasks, ph.totalTasks]));
         lines.push(`- **${ph.label}**（${details.join('，')}）`);
       }
       if (s.completed.length > 0) {
-        lines.push('- 本周完成：');
+        lines.push(_t('- 本周完成：'));
         for (const t of s.completed) lines.push(`  - ${md(t.title)}`);
       }
       for (const d of s.deliverables) {
         const status = d.status === null ? '' : `— ${DELIVERABLE_STATUS_LABEL[d.status]}`;
-        const due = d.targetDate ? ` · 目标 ${mmdd(d.targetDate)}` : '';
+        const due = d.targetDate ? _t(' · 目标 {0}', [mmdd(d.targetDate)]) : '';
         const note = d.outcomeNote.trim() ? `：${md(d.outcomeNote)}` : '';
-        lines.push(`- 交付物「${md(d.title)}」${status}${due}${note}`);
+        lines.push(_t('- 交付物「{0}」{1}{2}{3}', [md(d.title), status, due, note]));
       }
       if (s.notes.length > 0) {
-        lines.push(`- 笔记：${s.notes.map((n) => `${md(n.title || '未命名笔记')}（${mmdd(isoDateOfTs(n.updatedAt))}）`).join('；')}`);
+        lines.push(_t('- 笔记：{0}', [s.notes.map((n) => `${md(n.title || '未命名笔记')}（${mmdd(isoDateOfTs(n.updatedAt))}）`).join('；')]));
       }
     }
   }
 
   if (r.otherCompleted.length > 0) {
-    lines.push('', '## 其他完成 / 计划外产出');
-    for (const t of r.otherCompleted) lines.push(`- ${md(t.title)}${t.isQuickWin ? '（计划外）' : ''}`);
+    lines.push('', _t('## 其他完成 / 计划外产出'));
+    for (const t of r.otherCompleted) lines.push(`- ${md(t.title)}${t.isQuickWin ? _t('（计划外）') : ''}`);
   }
 
   if (r.upcomingDeliverables.length > 0 || r.overdueTasks.length > 0) {
-    lines.push('', '## 下周关注');
+    lines.push('', _t('## 下周关注'));
     for (const { project, deliverable: d } of r.upcomingDeliverables) {
-      const overdue = d.targetDate! < r.asOf ? '（已逾期）' : '';
-      lines.push(`- ${mmdd(d.targetDate!)} 交付「${md(d.title)}」${overdue} — ${project.title} · ${DELIVERABLE_STATUS_LABEL[d.status]}`);
+      const overdue = d.targetDate! < r.asOf ? _t('（已逾期）') : '';
+      lines.push(_t('- {0} 交付「{1}」{2} — {3} · {4}', [mmdd(d.targetDate!), md(d.title), overdue, project.title, DELIVERABLE_STATUS_LABEL[d.status]]));
     }
     if (r.overdueTasks.length > 0) {
-      if (r.asOf > r.weekEnd) lines.push('以下任务按现有截止日和完成时间回算，未还原当时的等待状态。');
+      if (r.asOf > r.weekEnd) lines.push(_t('以下任务按现有截止日和完成时间回算，未还原当时的等待状态。'));
       const names = r.overdueTasks.slice(0, 5).map((t) => md(t.title)).join('、');
-      lines.push(`- 已逾期未完成的任务 ${r.overdueTasks.length} 项：${names}${r.overdueTasks.length > 5 ? ' 等' : ''}`);
+      lines.push(_t('- 已逾期未完成的任务 {0} 项：{1}{2}', [r.overdueTasks.length, names, r.overdueTasks.length > 5 ? ' 等' : '']));
     }
   }
 
   if (r.reviews.length > 0) {
-    lines.push('', '## 每日复盘摘录');
+    lines.push('', _t('## 每日复盘摘录'));
     for (const rv of r.reviews) {
       const parts = [
-        rv.winNote.trim() && `进展：${clause(rv.winNote)}`,
-        rv.blockerNote.trim() && `卡点：${clause(rv.blockerNote)}`,
-        rv.nextStepNote.trim() && `下一步：${clause(rv.nextStepNote)}`,
+        rv.winNote.trim() && _t('进展：{0}', [clause(rv.winNote)]),
+        rv.blockerNote.trim() && _t('卡点：{0}', [clause(rv.blockerNote)]),
+        rv.nextStepNote.trim() && _t('下一步：{0}', [clause(rv.nextStepNote)]),
       ].filter(Boolean);
       lines.push(`- **${mmdd(rv.date)}** ${parts.join('；')}`);
     }

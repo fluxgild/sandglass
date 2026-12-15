@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { isTauriRuntime } from '../data/repository';
 import type { MotifKey } from '../domain/types';
 
+import { t } from '../i18n';
 export type WindowLabel = 'main' | 'popover';
 
 export interface AgentAccess {
@@ -81,11 +82,11 @@ export const desktopBridge = {
   /** missing：本机找不到这个路径（被移走、改名或删除） */
   async openLocalPath(path: string): Promise<{ ok: boolean; message: string; missing?: boolean }> {
     const trimmed = path.trim();
-    if (!trimmed) return { ok: false, message: '路径为空' };
+    if (!trimmed) return { ok: false, message: t('路径为空') };
     if (isTauriRuntime()) {
       try {
         await invoke('open_local_path_cmd', { path: trimmed });
-        return { ok: true, message: `已打开 ${trimmed}` };
+        return { ok: true, message: t('已打开 {0}', [trimmed]) };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         return { ok: false, message, missing: message.startsWith('本机未找到该路径') };
@@ -93,9 +94,9 @@ export const desktopBridge = {
     }
     try {
       await navigator.clipboard.writeText(trimmed);
-      return { ok: true, message: `浏览器预览模式已复制路径：${trimmed}` };
+      return { ok: true, message: t('浏览器预览模式已复制路径：{0}', [trimmed]) };
     } catch {
-      return { ok: true, message: `本地路径：${trimmed}` };
+      return { ok: true, message: t('本地路径：{0}', [trimmed]) };
     }
   },
 

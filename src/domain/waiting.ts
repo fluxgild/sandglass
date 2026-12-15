@@ -1,5 +1,6 @@
 import type { Deliverable, Project, Task } from './types';
 
+import { t as _t } from '../i18n';
 type Kind = NonNullable<Task['waitingOn']>['kind'];
 export type TraceStep = { key: string; direction: 'wait' | 'impact'; targetKey?: string };
 export type WaitNode = {
@@ -132,5 +133,5 @@ export function patchWaiters(tasks: Task[], patches: Array<Partial<Task> & { id:
 
 export function releasedMessage(title: string, event: string, released: Task[]) {
   if (!released.length) return null;
-  return `「${title}」${event}，${released.length === 1 ? released[0].title + ' 可以开始了' : released.length + ' 项不用再等了'}`;
+  return `「${title}」${event}，${released.length === 1 ? released[0].title + _t(' 可以开始了') : released.length + _t(' 项不用再等了')}`;
 }

@@ -1,11 +1,12 @@
 import type { Task } from '../../domain/types';
 
+import { t } from '../../i18n';
 const names = {
-  default: '默认排序',
-  due: '截止日最早', dueDesc: '截止日最晚',
-  priority: '高优先在前', priorityDesc: '低优先在前',
-  newest: '最近创建', oldest: '最早创建',
-  shortest: '耗时最短', longest: '耗时最长',
+  default: t('默认排序'),
+  due: t('截止日最早'), dueDesc: t('截止日最晚'),
+  priority: t('高优先在前'), priorityDesc: t('低优先在前'),
+  newest: t('最近创建'), oldest: t('最早创建'),
+  shortest: t('耗时最短'), longest: t('耗时最长'),
 };
 export type TaskOrder = keyof typeof names;
 export const isTaskOrder = (v: unknown): v is TaskOrder => typeof v === 'string' && Object.prototype.hasOwnProperty.call(names, v);

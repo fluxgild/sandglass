@@ -3,37 +3,39 @@ import { daysFromToday, formatIsoDate, parseIsoDate, shiftIso } from '../utils/d
 
 /** 到期事项（F8）：会员、订阅、还款、证件这类到某天前要处理的事。和任务、项目没有关系 */
 
-export const DUE_CATEGORIES: Array<{ key: DueCategory; label: string }> = [
-  { key: 'member', label: '会员' },
-  { key: 'subscription', label: '订阅' },
-  { key: 'loan', label: '还款' },
-  { key: 'bill', label: '缴费' },
-  { key: 'insurance', label: '保险' },
-  { key: 'document', label: '证件' },
-  { key: 'other', label: '其他' },
-];
-export const DUE_CATEGORY_LABEL = Object.fromEntries(DUE_CATEGORIES.map((c) => [c.key, c.label])) as Record<DueCategory, string>;
+import { t } from '../i18n';
+import { live } from '../i18n/live';
+export const DUE_CATEGORIES: Array<{ key: DueCategory; label: string }> = live(() => [
+  { key: 'member', label: t('会员') },
+  { key: 'subscription', label: t('订阅') },
+  { key: 'loan', label: t('还款') },
+  { key: 'bill', label: t('缴费') },
+  { key: 'insurance', label: t('保险') },
+  { key: 'document', label: t('证件') },
+  { key: 'other', label: t('其他') },
+]);
+export const DUE_CATEGORY_LABEL = live(() => Object.fromEntries(DUE_CATEGORIES.map((c) => [c.key, c.label])) as Record<DueCategory, string>);
 /** 证件要提前一个月办，其他提前 3 天 */
 export const defaultRemindDays = (category: DueCategory) => (category === 'document' ? 30 : 3);
 
 /** 统计折成人民币用的大概汇率，随版本更新，不联网 */
-export const CURRENCIES: Record<Currency, { symbol: string; label: string; toCny: number }> = {
-  CNY: { symbol: '¥', label: '人民币', toCny: 1 },
-  USD: { symbol: '$', label: '美元', toCny: 7.2 },
-  HKD: { symbol: 'HK$', label: '港币', toCny: 0.92 },
-  EUR: { symbol: '€', label: '欧元', toCny: 7.8 },
-  GBP: { symbol: '£', label: '英镑', toCny: 9.1 },
-  JPY: { symbol: 'JP¥', label: '日元', toCny: 0.048 },
-};
+export const CURRENCIES: Record<Currency, { symbol: string; label: string; toCny: number }> = live(() => ({
+  CNY: { symbol: '¥', label: t('人民币'), toCny: 1 },
+  USD: { symbol: '$', label: t('美元'), toCny: 7.2 },
+  HKD: { symbol: 'HK$', label: t('港币'), toCny: 0.92 },
+  EUR: { symbol: '€', label: t('欧元'), toCny: 7.8 },
+  GBP: { symbol: '£', label: t('英镑'), toCny: 9.1 },
+  JPY: { symbol: 'JP¥', label: t('日元'), toCny: 0.048 },
+}));
 export const RATES_AS_OF = '2026 年 12 月';
 
-export const DUE_CYCLES: Array<{ key: DueCycle; label: string }> = [
-  { key: 'none', label: '不重复' },
-  { key: 'month', label: '每月' },
-  { key: 'quarter', label: '每季' },
-  { key: 'year', label: '每年' },
-  { key: 'days', label: '每 N 天' },
-];
+export const DUE_CYCLES: Array<{ key: DueCycle; label: string }> = live(() => [
+  { key: 'none', label: t('不重复') },
+  { key: 'month', label: t('每月') },
+  { key: 'quarter', label: t('每季') },
+  { key: 'year', label: t('每年') },
+  { key: 'days', label: t('每 N 天') },
+]);
 const CYCLE_MONTHS = { month: 1, quarter: 3, year: 12 } as const;
 
 /** 金额可以空着。输入有误时保留草稿，让用户改正后再记账。 */
@@ -54,7 +56,7 @@ export function formatMoney(amount: number, currency: Currency): string {
 export function priceLabel(item: Pick<DueItem, 'amount' | 'currency' | 'cycle' | 'everyDays'>): string | null {
   if (item.amount === null) return null;
   const money = formatMoney(item.amount, item.currency);
-  const unit = { none: '', month: '月', quarter: '季', year: '年', days: `${item.everyDays} 天` }[item.cycle];
+  const unit = { none: '', month: '月', quarter: '季', year: '年', days: t('{0} 天', [item.everyDays]) }[item.cycle];
   return unit ? `${money} / ${unit}` : money;
 }
 
@@ -96,12 +98,12 @@ export const dueDaysLeft = (item: Pick<DueItem, 'dueDate'>, today: string) => da
 
 /** 「3 天后」「过了 2 天」「4 个月后」 */
 export function dueRelative(left: number): string {
-  if (left < 0) return `过了 ${-left} 天`;
+  if (left < 0) return t('过了 {0} 天', [-left]);
   if (left === 0) return '今天';
   if (left === 1) return '明天';
-  if (left <= 60) return `${left} 天后`;
-  if (left < 730) return `${Math.round(left / 30.44)} 个月后`;
-  return `${Math.round(left / 365.25)} 年后`;
+  if (left <= 60) return t('{0} 天后', [left]);
+  if (left < 730) return t('{0} 个月后', [Math.round(left / 30.44)]);
+  return t('{0} 年后', [Math.round(left / 365.25)]);
 }
 
 /** 进了提醒窗口（还剩天数 ≤ 提前几天）或过期没处理；自动续费的过了就自己滚走，不算过期 */

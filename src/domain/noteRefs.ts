@@ -1,6 +1,7 @@
 import type { NoteItem, NoteRef, Project, Task } from './types';
 import { phaseCode, phaseName } from './phase';
 
+import { t as _t } from '../i18n';
 export interface ResolvedNoteRef {
   ref: NoteRef;
   label: string;
@@ -70,8 +71,8 @@ export function noteRefGroups(project: Project, tasks: Task[], query: string) {
     .filter((o) => match(o.label));
 
   return [
-    { title: '阶段', items: phaseOptions },
-    { title: '交付物', items: deliverableOptions },
-    { title: '任务', items: taskOptions },
+    { title: _t('阶段'), items: phaseOptions },
+    { title: _t('交付物'), items: deliverableOptions },
+    { title: _t('任务'), items: taskOptions },
   ];
 }

@@ -6,17 +6,19 @@ import { ChartTooltip, TipRow } from '../../components/ChartTooltip';
 import { useChartTip } from '../../hooks/useChartTip';
 import { DataCard } from './DataCard';
 
+import { t } from '../../i18n';
+import { live } from '../../i18n/live';
 const COMPLETION = {
-  onTime: { label: '按时', color: 'var(--success)' },
-  late: { label: '过了截止', color: 'var(--heat-2)' },
-  noDue: { label: '没有截止日', color: 'var(--hairline-strong)' },
+  onTime: { label: t('按时'), color: 'var(--success)' },
+  late: { label: t('过了截止'), color: 'var(--heat-2)' },
+  noDue: { label: t('没有截止日'), color: 'var(--hairline-strong)' },
 } as const;
 const GOAL = {
-  reached: { label: '到目标', color: 'var(--accent)' },
-  half: { label: '一半以上', color: 'var(--heat-2)' },
-  low: { label: '不到一半', color: 'var(--heat-0)' },
+  reached: { label: t('到目标'), color: 'var(--accent)' },
+  half: { label: t('一半以上'), color: 'var(--heat-2)' },
+  low: { label: t('不到一半'), color: 'var(--heat-0)' },
 } as const;
-const WEEKDAY_SHORT = ['一', '二', '三', '四', '五', '六', '日'];
+const WEEKDAY_SHORT = live(() => ['一', '二', '三', '四', '五', '六', '日'].map((d) => t(d)));
 
 function Legend({ items }: { items: Array<{ label: string; color: string; count: number }> }) {
   return (
@@ -49,9 +51,9 @@ export function ReviewDataOutput({ stats, goalHours }: { stats: DataStats; goalH
 
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <DataCard title="完成情况" sub={`${range.label}完成 ${stats.completed} 项`} note={stats.notes.completion}
-        how={`${range.label}完成的任务按完成先后排，一格一项：截止日当天或之前完成算按时，之后算过了截止。临时待办不算。`}>
-        <div className="flex flex-wrap gap-[3px]" role="img" aria-label={`按时 ${stats.completionCounts.onTime} 项，过了截止 ${stats.completionCounts.late} 项，没有截止日 ${stats.completionCounts.noDue} 项`}>
+      <DataCard title={t('完成情况')} sub={t('{0}完成 {1} 项', [range.label, stats.completed])} note={stats.notes.completion}
+        how={t('{0}完成的任务按完成先后排，一格一项：截止日当天或之前完成算按时，之后算过了截止。临时待办不算。', [range.label])}>
+        <div className="flex flex-wrap gap-[3px]" role="img" aria-label={t('按时 {0} 项，过了截止 {1} 项，没有截止日 {2} 项', [stats.completionCounts.onTime, stats.completionCounts.late, stats.completionCounts.noDue])}>
           {stats.completion.map((c, i) => (
             <i key={i} className="h-3 w-3 rounded-[var(--radius-sm)]" style={{ background: COMPLETION[c].color }} />
           ))}
@@ -59,14 +61,14 @@ export function ReviewDataOutput({ stats, goalHours }: { stats: DataStats; goalH
         <Legend items={(['onTime', 'late', 'noDue'] as const).map((k) => ({ ...COMPLETION[k], count: stats.completionCounts[k] }))} />
       </DataCard>
 
-      <DataCard title="交付物流转" sub="进行中的项目 · 现在" note={stats.notes.flow}
-        how="进行中的项目里，每个交付物现在在哪一步；需返工的算在推进中。待验收的天数从最近一次送验收那天算起。不跟着上面的范围变。">
+      <DataCard title={t('交付物流转')} sub={t('进行中的项目 · 现在')} note={stats.notes.flow}
+        how={t('进行中的项目里，每个交付物现在在哪一步；需返工的算在推进中。待验收的天数从最近一次送验收那天算起。不跟着上面的范围变。')}>
         <div className="flex items-stretch gap-1">
           {[
-            { label: '未启动', value: flow.notStarted },
-            { label: '推进中', value: flow.inProgress, extra: flow.rework ? `含返工 ${flow.rework}` : '' },
+            { label: t('未启动'), value: flow.notStarted },
+            { label: t('推进中'), value: flow.inProgress, extra: flow.rework ? t('含返工 {0}', [flow.rework]) : '' },
             { label: '待验收', value: flow.review },
-            { label: '已交付', value: flow.delivered },
+            { label: t('已交付'), value: flow.delivered },
           ].map((box, i) => (
             <Fragment key={box.label}>
               {i > 0 && <ChevronRight size={14} aria-hidden="true" className="shrink-0 self-center text-[var(--ink-muted)]" />}
@@ -89,7 +91,7 @@ export function ReviewDataOutput({ stats, goalHours }: { stats: DataStats; goalH
                   className="font-mono-num shrink-0 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px]"
                   style={w.days > 3 ? { background: 'var(--warning-soft)', color: 'var(--warning)' } : { color: 'var(--ink-muted)' }}
                 >
-                  {w.days ? `待验收 ${w.days} 天` : '今天送验收'}
+                  {w.days ? t('待验收 {0} 天', [w.days]) : t('今天送验收')}
                 </span>
               </li>
             ))}
@@ -97,9 +99,9 @@ export function ReviewDataOutput({ stats, goalHours }: { stats: DataStats; goalH
         )}
       </DataCard>
 
-      <DataCard title="计划完成率" sub="近 8 周" note={stats.notes.plan}
-        how="每天保存时记下「今天要做」几项、完成了几项（日结），按周合计完成的比例。2.10.0 以前没有日结的周是空的。不跟着上面的范围变。">
-        <div className="relative h-[104px]" role="img" aria-label={`近 8 周计划完成率：${plan.map((w) => `W${w.week} ${w.rate === null ? '无记录' : `${w.rate}%`}`).join('，')}`}>
+      <DataCard title={t('计划完成率')} sub={t('近 8 周')} note={stats.notes.plan}
+        how={t('每天保存时记下「今天要做」几项、完成了几项（日结），按周合计完成的比例。2.10.0 以前没有日结的周是空的。不跟着上面的范围变。')}>
+        <div className="relative h-[104px]" role="img" aria-label={t('近 8 周计划完成率：{0}', [plan.map((w) => `W${w.week} ${w.rate === null ? '无记录' : `${w.rate}%`}`).join('，')])}>
           <svg viewBox="0 0 420 104" preserveAspectRatio="none" className="h-full w-full overflow-visible">
             <line x1="0" y1={py(100)} x2="420" y2={py(100)} stroke="var(--hairline)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
             <line x1="0" y1={py(50)} x2="420" y2={py(50)} stroke="var(--hairline)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
@@ -125,8 +127,8 @@ export function ReviewDataOutput({ stats, goalHours }: { stats: DataStats; goalH
         </div>
       </DataCard>
 
-      <DataCard title="每日目标" sub={`${range.label} · 目标 ${formatHoursShort(stats.goal)}/天`} note={stats.notes.goal}
-        how={`每天的专注（含补记）和设置里的每日目标 ${goalHours} 小时比：到目标、一半以上、不到一半。按星期几看是这段时间里每个星期几到目标的比例。`}>
+      <DataCard title={t('每日目标')} sub={t('{0} · 目标 {1}/天', [range.label, formatHoursShort(stats.goal)])} note={stats.notes.goal}
+        how={t('每天的专注（含补记）和设置里的每日目标 {0} 小时比：到目标、一半以上、不到一半。按星期几看是这段时间里每个星期几到目标的比例。', [goalHours])}>
         <div ref={goalTip.ref} className="relative" onMouseLeave={goalTip.hide}>
           <div className="grid h-6 gap-[2px]" style={{ gridTemplateColumns: `repeat(${range.days === 7 ? 7 : stats.goalDays.length}, minmax(0, 1fr))` }}>
             {stats.goalDays.map((d, idx) => (
@@ -137,7 +139,7 @@ export function ReviewDataOutput({ stats, goalHours }: { stats: DataStats; goalH
           {goalTip.tip && stats.goalDays[goalTip.tip.data.idx] && (
             <ChartTooltip x={goalTip.tip.x} y={goalTip.tip.y} title={stats.goalDays[goalTip.tip.data.idx].date.slice(5).replace('-', '/')}>
               <TipRow label="专注" value={formatHoursShort(stats.goalDays[goalTip.tip.data.idx].minutes)} color={GOAL[stats.goalDays[goalTip.tip.data.idx].level].color} />
-              <TipRow label="目标" value={formatHoursShort(stats.goal)} />
+              <TipRow label={t('目标')} value={formatHoursShort(stats.goal)} />
             </ChartTooltip>
           )}
         </div>
@@ -146,7 +148,7 @@ export function ReviewDataOutput({ stats, goalHours }: { stats: DataStats; goalH
             {WEEKDAY_SHORT.map((w) => <span key={w}>{w}</span>)}
           </div>
         ) : (
-          <div className="mt-3 grid grid-cols-7 gap-2" role="img" aria-label={`按星期几到目标的比例：${stats.weekdays.map((v, i) => `周${WEEKDAY_SHORT[i]} ${v ?? 0}%`).join('，')}`}>
+          <div className="mt-3 grid grid-cols-7 gap-2" role="img" aria-label={t('按星期几到目标的比例：{0}', [stats.weekdays.map((v, i) => `周${WEEKDAY_SHORT[i]} ${v ?? 0}%`).join('，')])}>
             {stats.weekdays.map((v, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
                 <div className="flex h-12 w-full items-end rounded-[var(--radius-sm)] bg-[var(--badge-bg)]">

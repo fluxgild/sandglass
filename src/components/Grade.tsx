@@ -4,7 +4,8 @@ import { GRADE_THRESHOLDS, gradeTerms } from '../domain/grade';
 import type { DayGrade } from '../domain/types';
 import { AnchoredPopover } from './AnchoredPopover';
 
-export const REST_NOTE = '今天没有安排，也没有专注和推进，不评级。开始专注或完成一项任务后会算';
+import { t as _t } from '../i18n';
+export const REST_NOTE = _t('今天没有安排，也没有专注和推进，不评级。开始专注或完成一项任务后会算');
 
 /** S / A / B / C，或者「休息」 */
 export function GradeBadge({ g, onDark = false, size }: { g: Pick<DayGrade, 'grade'>; onDark?: boolean; size?: 'sm' | 'lg' }) {
@@ -13,7 +14,7 @@ export function GradeBadge({ g, onDark = false, size }: { g: Pick<DayGrade, 'gra
     return (
       <span className={cls} data-grade="rest">
         <Coffee size={11} aria-hidden="true" />
-        休息
+        {_t('休息')}
       </span>
     );
   }
@@ -59,8 +60,8 @@ function GradeCard({ g }: { g: DayGrade }) {
     <div className="px-1 pb-0.5 pt-0.5">
       <div className="mb-2.5 flex items-center gap-2 border-b border-[var(--hairline)] pb-2.5">
         <GradeBadge g={g} />
-        <b className="text-[13px] font-semibold">推进评级</b>
-        {g.grade && <span className="font-mono-num ml-auto text-xs font-semibold text-[var(--ink-secondary)]">{g.score} 分</span>}
+        <b className="text-[13px] font-semibold">{_t('推进评级')}</b>
+        {g.grade && <span className="font-mono-num ml-auto text-xs font-semibold text-[var(--ink-secondary)]">{g.score} {_t('分')}</span>}
       </div>
       {g.grade ? (
         <>
@@ -91,8 +92,8 @@ export function GradeButton({ g, label, size, hint = false, className = '' }: {
         ref={anchor}
         type="button"
         aria-expanded={open}
-        aria-label={`推进评级 ${g.grade ?? '休息'}，看怎么算`}
-        title="看怎么算"
+        aria-label={_t('推进评级 {0}，看怎么算', [g.grade ?? '休息'])}
+        title={_t('看怎么算')}
         onClick={() => setOpen(!open)}
         className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)] ${className}`}
       >
@@ -100,7 +101,7 @@ export function GradeButton({ g, label, size, hint = false, className = '' }: {
         <GradeBadge g={g} size={size} />
         {hint && <CircleHelp size={12} aria-hidden="true" />}
       </button>
-      <AnchoredPopover anchor={anchor} open={open} onClose={() => setOpen(false)} width={330} label="推进评级怎么算">
+      <AnchoredPopover anchor={anchor} open={open} onClose={() => setOpen(false)} width={330} label={_t('推进评级怎么算')}>
         <GradeCard g={g} />
       </AnchoredPopover>
     </>

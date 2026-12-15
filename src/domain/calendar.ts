@@ -5,6 +5,7 @@ import { phaseName } from './phase';
 import { isArchived } from './projectStatus';
 import type { Project, Task } from './types';
 
+import { t as _t } from '../i18n';
 export const DAY_MINUTES = 24 * 60;
 /** 拖动和改时长都按 15 分钟对齐 */
 export const SNAP_MINUTES = 15;
@@ -95,16 +96,16 @@ export function calendarMarks(projects: Project[], today: string): Map<string, C
   }
   for (const p of projects) {
     if (isArchived(p)) continue;
-    add(p.deadline, { kind: 'project', phaseId: null, id: p.id, projectId: p.id, label: '项目截止' });
+    add(p.deadline, { kind: 'project', phaseId: null, id: p.id, projectId: p.id, label: _t('项目截止') });
     for (const m of p.milestones) {
       if (m.done) continue;
       const phase = { kind: 'phase' as const, phaseId: m.id, id: m.id, projectId: p.id };
       const name = phaseName(m.title);
-      if (m.startDate !== m.date) add(m.startDate, { ...phase, label: `${name} 开始` }, false);
-      add(m.date, { ...phase, label: `${name} ${m.startDate === m.date ? '起止' : '结束'}` });
+      if (m.startDate !== m.date) add(m.startDate, { ...phase, label: _t('{0} 开始', [name]) }, false);
+      add(m.date, { ...phase, label: `${name} ${m.startDate === m.date ? _t('起止') : _t('结束')}` });
     }
     for (const d of p.deliverables) {
-      if (d.status !== 'delivered') add(d.targetDate, { kind: 'deliverable', phaseId: d.milestoneId, id: d.id, projectId: p.id, label: `${d.title} 交付` });
+      if (d.status !== 'delivered') add(d.targetDate, { kind: 'deliverable', phaseId: d.milestoneId, id: d.id, projectId: p.id, label: _t('{0} 交付', [d.title]) });
     }
   }
   return out;

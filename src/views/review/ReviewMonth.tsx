@@ -9,7 +9,9 @@ import { useSandglassStore } from '../../store/useSandglassStore';
 import { formatHoursShort, getMonthGrid, shiftIso, shiftMonthIso } from '../../utils/date';
 import { RangeLayerCard } from './RangeLayerCard';
 
-const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
+import { t } from '../../i18n';
+import { live } from '../../i18n/live';
+const WEEKDAYS = live(() => ['一', '二', '三', '四', '五', '六', '日'].map((d) => t(d)));
 /** 热力 4 档：到每日目标是最深一档 */
 const HEAT = [22, 42, 64, 88];
 const heat = (level: number) => `color-mix(in srgb, var(--heat-2) ${HEAT[level - 1]}%, var(--bg-surface))`;
@@ -37,7 +39,7 @@ export function ReviewMonth({ first, today }: { first: string; today: string }) 
   return (
     <div className="@container">
       <div className="grid items-start gap-4 @min-[640px]:grid-cols-[minmax(0,1fr)_minmax(270px,32%)]">
-        <section className="min-w-0" aria-label="这个月">
+        <section className="min-w-0" aria-label={t('这个月')}>
           <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-[11px] text-[var(--ink-muted)]">
             {WEEKDAYS.map((w) => <span key={w} className="px-1.5">{w}</span>)}
           </div>
@@ -69,12 +71,12 @@ export function ReviewMonth({ first, today }: { first: string; today: string }) 
             })}
           </div>
           <div className="mt-2 flex items-center gap-1 text-[11px] text-[var(--ink-muted)]" aria-hidden="true">
-            少
+            {t('少')}
             {HEAT.map((_, i) => <i key={i} className="h-2.5 w-2.5 rounded-[2px] border border-[var(--hairline)]" style={{ background: heat(i + 1) }} />)}
-            到每日目标
+            {t('到每日目标')}
           </div>
         </section>
-        <RangeLayerCard title={layerTitle(MOTIFS[settings.motif], '本月')} code={first.slice(0, 7)} range={range} unit="月" spend={dueSpend(dueItems, first, end)} />
+        <RangeLayerCard title={layerTitle(MOTIFS[settings.motif], t('本月'))} code={first.slice(0, 7)} range={range} unit="月" spend={dueSpend(dueItems, first, end)} />
       </div>
     </div>
   );

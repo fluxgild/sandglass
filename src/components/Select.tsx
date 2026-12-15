@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
 
+import { t as _t } from '../i18n';
 export interface SelectOption<V extends string = string> {
   value: V;
   label: string;
@@ -61,7 +62,7 @@ function SelectInner<V extends string>(
     ariaLabel,
     variant = 'field',
     display,
-    placeholder = '请选择',
+    placeholder = _t('请选择'),
     title,
     disabled,
     tabIndex,

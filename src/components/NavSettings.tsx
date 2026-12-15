@@ -7,17 +7,18 @@ import type { MotifKey, NavView } from '../domain/types';
 import { useSandglassStore } from '../store/useSandglassStore';
 import { NavIcon } from './NavIcon';
 
+import { t } from '../i18n';
 const iconBtn =
   'flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] disabled:pointer-events-none';
 
 const DND_A11Y = {
-  screenReaderInstructions: { draggable: '按空格键拿起，用上下方向键移动，再按空格键放下；按 Esc 取消' },
+  screenReaderInstructions: { draggable: t('按空格键拿起，用上下方向键移动，再按空格键放下；按 Esc 取消') },
 };
 
 function NavRowBody({ view, motif, hidden, onToggle }: { view: NavView; motif: MotifKey; hidden: boolean; onToggle?: () => void }) {
   const label = NAV_LABEL[view];
   const fixed = view === 'settings';
-  const lockedHint = view === 'today' ? '首页是启动页，不能隐藏' : '设置固定在最下面，不能隐藏';
+  const lockedHint = view === 'today' ? t('首页是启动页，不能隐藏') : t('设置固定在最下面，不能隐藏');
   return (
     <>
       <span className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px]" style={{ color: 'var(--ink-primary)', opacity: hidden ? 0.45 : 1 }}>
@@ -27,7 +28,7 @@ function NavRowBody({ view, motif, hidden, onToggle }: { view: NavView; motif: M
         <span className="truncate">{label}</span>
         {fixed && (
           <span className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-            固定在最下面
+            {t('固定在最下面')}
           </span>
         )}
       </span>
@@ -35,9 +36,9 @@ function NavRowBody({ view, motif, hidden, onToggle }: { view: NavView; motif: M
         <button
           type="button"
           onClick={onToggle}
-          aria-label={hidden ? `显示「${label}」` : `隐藏「${label}」`}
+          aria-label={hidden ? t('显示「{0}」', [label]) : t('隐藏「{0}」', [label])}
           aria-pressed={!hidden}
-          title={hidden ? '在侧栏显示' : '从侧栏隐藏'}
+          title={hidden ? t('在侧栏显示') : t('从侧栏隐藏')}
           className={iconBtn}
           style={{ color: hidden ? 'var(--ink-muted)' : 'var(--ink-secondary)' }}
         >
@@ -69,8 +70,8 @@ function SortableNavRow({ view, motif, hidden, onToggle }: { view: NavView; moti
         type="button"
         {...sort.attributes}
         {...sort.listeners}
-        aria-label={`拖动调整「${NAV_LABEL[view]}」的位置`}
-        title="拖动调整顺序"
+        aria-label={t('拖动调整「{0}」的位置', [NAV_LABEL[view]])}
+        title={t('拖动调整顺序')}
         className={`${iconBtn} cursor-grab active:cursor-grabbing`}
         style={{
           color: 'var(--ink-muted)',
@@ -128,7 +129,7 @@ export function NavSettings() {
           style={{ color: 'var(--ink-secondary)', border: '1px solid var(--hairline-strong)' }}
         >
           <RotateCcw size={13} />
-          恢复默认
+          {t('恢复默认')}
         </button>
       </div>
     </div>

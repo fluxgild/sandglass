@@ -4,6 +4,7 @@ import { resolveNoteRef } from '../domain/noteRefs';
 import type { NoteRef, Project, Task } from '../domain/types';
 import type { MarkdownWidgets } from './WritingArea';
 
+import { t as _t } from '../i18n';
 interface Commands {
   open: (ref: NoteRef, id: string) => void;
   convert: (offset: number) => void;
@@ -61,7 +62,7 @@ export function noteWidgets(project: Project | undefined, tasks: Task[], command
           () => commands.toggle(task.id), task.id, task.done) };
       }
       if (row.taskId || row.checked || !singleLine || project?.status === 'done') return;
-      return { action: new NoteButton('note-edit-' + offset, project ? '转成任务' : '转成临时待办',
+      return { action: new NoteButton('note-edit-' + offset, project ? _t('转成任务') : _t('转成临时待办'),
         'sg-link sg-writing-convert', () => commands.convert(offset)) };
     },
   };

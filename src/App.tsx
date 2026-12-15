@@ -54,6 +54,8 @@ import { GradeButton } from './components/Grade';
 import { clampWidth, isWidthIn, resolveSidebarDrag, type SidebarSize } from './utils/resizable';
 
 // 页面按需加载：状态栏弹窗窗口只需要 PopoverApp，不再下载整套工作台（看板拖拽、Markdown 等）
+import { t, initLocale } from './i18n';
+import { loadDicts } from './i18n/dicts';
 const VIEW_LOADERS = {
   today: () => import('./views/TodayView').then((m) => ({ default: m.TodayView })),
   telemetry: () => import('./views/TelemetryView').then((m) => ({ default: m.TelemetryView })),
@@ -126,7 +128,7 @@ function ScrollRestore() {
   return null;
 }
 
-export default function App() {
+function AppShell() {
   const taskDetailsRef = useRef<(id: string) => void>(null);
   const openTaskDetails = useCallback((id: string) => taskDetailsRef.current?.(id), []);
   const {
@@ -273,9 +275,9 @@ export default function App() {
       useSandglassStore.setState({ agentAccessBusy: false, agentBridgeReady: false, agentAccess: {
         enabled: store.agentAccess?.enabled ?? store.settings.agentApiEnabled,
         info: null,
-        error: '主窗口未能监听 Agent 请求，请重新打开流沙',
+        error: t('主窗口未能监听 Agent 请求，请重新打开流沙'),
       } });
-      useSandglassStore.getState().showToast(`无法监听本地 Agent 请求：${err}`);
+      useSandglassStore.getState().showToast(t('无法监听本地 Agent 请求：{0}', [err]));
     });
     return () => {
       cancelled = true;
@@ -357,6 +359,7 @@ export default function App() {
     motif: settings.motif,
     themeMode: settings.themeMode,
     unit: settings.orbUnit,
+    locale: settings.locale,
   });
   const weekly = useMemo(
     () => computeWeeklyTelemetry(tasks, focusSessions, projects),
@@ -394,7 +397,7 @@ export default function App() {
   if (phase === 'loading') {
     return (
       <div className="flex h-full items-center justify-center text-sm" style={{ color: 'var(--ink-muted)' }}>
-        正在加载工作台…
+        {t('正在加载工作台…')}
       </div>
     );
   }
@@ -402,14 +405,14 @@ export default function App() {
   if (phase === 'error') {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <h1 className="text-base font-bold">数据加载异常</h1>
+        <h1 className="text-base font-bold">{t('数据加载异常')}</h1>
         <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>{error}</p>
         <button
           onClick={() => void hydrate()}
           className="rounded-[var(--radius-md)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)]"
           style={{ background: 'var(--accent)' }}
         >
-          重新加载
+          {t('重新加载')}
         </button>
       </div>
     );
@@ -432,8 +435,8 @@ export default function App() {
               style={{ background: 'var(--bg-chamber)', color: 'var(--ink-on-dark)', boxShadow: 'var(--shadow-float)' }}
             >
               {saveError ? <div role="alert" className="flex items-center gap-3">
-                <span title={saveError}>修改尚未保存到本机，请暂时不要退出</span>
-                <button type="button" className="shrink-0 underline" onClick={() => void flushPersist()}>重试保存</button>
+                <span title={saveError}>{t('修改尚未保存到本机，请暂时不要退出')}</span>
+                <button type="button" className="shrink-0 underline" onClick={() => void flushPersist()}>{t('重试保存')}</button>
               </div> : toast}
             </motion.div>
           )}
@@ -468,14 +471,14 @@ export default function App() {
 
   // 页头左边：标题 + 位置和状态。不写功能介绍；需要页面里状态的（项目、时间轴、复盘）由各页经 PageStatus 填
   const pageMeta: Record<NavView, [string, string]> = {
-    today: ['今天', formatFriendlyDate(today)],
-    projects: ['项目工作台', ''],
-    tasks: ['任务', ''],
-    calendar: ['甘特时间轴', ''],
-    telemetry: ['复盘', ''],
-    notes: ['笔记', `${notes.length} 篇`],
-    due: ['到期事项', ''],
-    settings: ['设置', ''],
+    today: [t('今天'), formatFriendlyDate(today)],
+    projects: [t('项目工作台'), ''],
+    tasks: [t('任务'), ''],
+    calendar: [t('甘特时间轴'), ''],
+    telemetry: [t('复盘'), ''],
+    notes: [t('笔记'), t('{0} 篇', [notes.length])],
+    due: [t('到期事项'), ''],
+    settings: [t('设置'), ''],
   };
 
   const navRail = navPreview ? navPreview.collapsed : navCollapsed;
@@ -509,14 +512,14 @@ export default function App() {
               {!isWindows && <div data-tauri-drag-region className="mb-3 h-8 shrink-0" />}
               <button
                 onClick={() => setCmdkOpen(true)}
-                title={`搜索或命令（${keys.search}）`}
-                aria-label="搜索或命令"
+                title={t('搜索或命令（{0}）', [keys.search])}
+                aria-label={t('搜索或命令')}
                 className="px-btn mb-4 flex h-8.5 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)]"
                 style={{ background: 'var(--bg-surface)', color: 'var(--ink-muted)' }}
               >
                 <Search size={15} />
               </button>
-              <nav className="flex flex-col gap-0.5" aria-label="主导航">
+              <nav className="flex flex-col gap-0.5" aria-label={t('主导航')}>
                 {navItems.map((item) => {
                   const active = view === item.key;
                   return (
@@ -561,15 +564,15 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => useGuideStore.getState().open()}
-                title="使用指南"
-                aria-label="使用指南"
+                title={t('使用指南')}
+                aria-label={t('使用指南')}
                 className="mt-auto mb-2 flex h-8 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors hover:bg-[var(--bg-hover)]"
                 style={{ color: 'var(--ink-muted)' }}
               >
                 <CircleHelp size={15} />
               </button>
               <div
-                title={`今日专注 ${focusLabel}`}
+                title={t('今日专注 {0}', [focusLabel])}
                 className="w-12 rounded-[var(--radius-md)] px-1.5 py-2"
                 style={{ background: 'var(--bg-surface)', border: '1px solid var(--hairline-strong)', boxShadow: 'var(--shadow-card)' }}
               >
@@ -588,8 +591,8 @@ export default function App() {
                   type="button"
                   data-orb-anchor
                   onClick={() => void collapseToOrb()}
-                  title="收起成小条"
-                  aria-label="收起成小条"
+                  title={t('收起成小条')}
+                  aria-label={t('收起成小条')}
                   className="-mr-1.5 flex min-w-0 items-center gap-2 rounded-[var(--radius-md)] px-1.5 py-1 transition-colors hover:bg-[var(--bg-hover)]"
                 >
                   <MotifIcon motif={settings.motif} size={16} className="text-[var(--accent)]" />
@@ -609,7 +612,7 @@ export default function App() {
                 }}
               >
                 <Search size={14} />
-                <span>搜索或命令</span>
+                <span>{t('搜索或命令')}</span>
                 <span
                   className="font-mono-num ml-auto rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px]"
                   style={{ background: 'var(--bg-window)' }}
@@ -619,7 +622,7 @@ export default function App() {
               </button>
 
               {/* Morph-Animated Nav List */}
-              <nav className="flex flex-col gap-0.5" aria-label="主导航">
+              <nav className="flex flex-col gap-0.5" aria-label={t('主导航')}>
                 {navItems.map((item) => {
                   const active = view === item.key;
                   return (
@@ -672,7 +675,7 @@ export default function App() {
                 style={{ color: 'var(--ink-muted)' }}
               >
                 <CircleHelp size={15} />
-                使用指南
+                {t('使用指南')}
               </button>
 
               {/* Sidebar Bottom: Daily Focus Progress (Segmented Pixel Blocks) */}
@@ -685,7 +688,7 @@ export default function App() {
                 }}
               >
                 <div className="mb-2 flex items-center justify-between text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  <span>今日专注</span>
+                  <span>{t('今日专注')}</span>
                   <strong className="font-mono-num font-semibold" style={{ color: 'var(--ink-primary)' }}>
                     {focusLabel}
                   </strong>
@@ -704,11 +707,11 @@ export default function App() {
         {!immersive && (
           <div className="absolute inset-y-0 z-20 w-0" style={{ left: navW, transition: navTransition && `left ${navTransition}` }}>
             <ResizeHandle
-              label="调整侧栏宽度"
+              label={t('调整侧栏宽度')}
               value={navW}
               min={NAV_SIDEBAR.min}
               max={NAV_SIDEBAR.max}
-              title={navRail ? `往右拖动展开侧栏（${keys.sidebar}）` : `拖动调整宽度，往左拖到底收起（${keys.sidebar}）；双击恢复默认`}
+              title={navRail ? t('往右拖动展开侧栏（{0}）', [keys.sidebar]) : t('拖动调整宽度，往左拖到底收起（{0}）；双击恢复默认', [keys.sidebar])}
               onDrag={(raw) => setNavPreview(resolveSidebarDrag(raw, NAV_SIDEBAR))}
               onDragEnd={(raw) => {
                 setNavPreview(null);
@@ -742,8 +745,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => toggleNav(!navCollapsed)}
-                title={navCollapsed ? `展开侧栏（${keys.sidebar}）` : `收起侧栏（${keys.sidebar}）`}
-                aria-label={navCollapsed ? '展开侧栏' : '收起侧栏'}
+                title={navCollapsed ? t('展开侧栏（{0}）', [keys.sidebar]) : t('收起侧栏（{0}）', [keys.sidebar])}
+                aria-label={navCollapsed ? t('展开侧栏') : t('收起侧栏')}
                 className="-ml-2 flex h-7 w-7 shrink-0 items-center justify-center self-center rounded-[var(--radius-md)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
                 style={{ color: 'var(--ink-muted)' }}
               >
@@ -754,12 +757,12 @@ export default function App() {
                 <button
                   type="button"
                   onClick={goBack}
-                  title={`回到${backEntry.label}`}
+                  title={t('回到{0}', [backEntry.label])}
                   className="flex h-7 shrink-0 items-center gap-1 self-center rounded-[var(--radius-md)] px-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
                   style={{ color: 'var(--ink-secondary)', border: '1px solid var(--hairline-strong)' }}
                 >
                   <ArrowLeft size={13} className="shrink-0" />
-                  回到
+                  {t('回到')}
                   <span className={view === 'projects' ? 'hidden max-w-28 truncate xl:inline' : 'hidden max-w-[10rem] truncate lg:inline'}>{backEntry.label}</span>
                 </button>
               )}
@@ -790,7 +793,7 @@ export default function App() {
                 }
                 className="px-btn flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)]"
                 style={{ background: 'var(--bg-surface)' }}
-                aria-label="切换明暗主题"
+                aria-label={t('切换明暗主题')}
               >
                 {resolveTheme(settings.themeMode) === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
               </button>
@@ -798,13 +801,13 @@ export default function App() {
               {/* 窄窗口只留图标，给左边的位置和状态让地方 */}
               <button
                 onClick={() => setHyperfocusOpen(true)}
-                title="全屏专注"
-                aria-label="全屏专注"
+                title={t('全屏专注')}
+                aria-label={t('全屏专注')}
                 className="px-btn flex h-8 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-xs font-medium lg:px-3"
                 style={{ background: 'var(--bg-surface)' }}
               >
                 <Maximize2 size={13} />
-                <span className={view === 'projects' ? 'hidden xl:inline' : 'hidden lg:inline'}>全屏专注</span>
+                <span className={view === 'projects' ? 'hidden xl:inline' : 'hidden lg:inline'}>{t('全屏专注')}</span>
               </button>
 
               {/* 本页唯一的主操作（PageAction），没有就连分隔线一起不显示 */}
@@ -896,4 +899,16 @@ export default function App() {
       {toastNode}
     </MotionConfig>
   );
+}
+
+/**
+ * 语言切换：把 settings.locale 同步到翻译引擎，并用 key 强制整棵树重挂，
+ * 让所有在首帧求值的文案一起更新（比逐组件订阅更省事，也不会漏掉 memo 的子组件）。
+ */
+export default function App() {
+  const locale = useSandglassStore((s) => s.settings.locale);
+  // 渲染期同步，不使用 effect：子树重挂后的第一帧就必须是目标语言
+  loadDicts();
+  initLocale(locale);
+  return <AppShell key={locale} />;
 }

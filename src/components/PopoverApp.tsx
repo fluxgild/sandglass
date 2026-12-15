@@ -21,6 +21,7 @@ import { dueDaysLeft, dueRelative, inRemindWindow } from '../domain/dueItems';
 import { DUE_ICON } from '../views/due/dueIcons';
 
 /** 菜单栏「到期」页签最多列几项 */
+import { t as _t } from '../i18n';
 const DUE_LIMIT = 6;
 
 /**
@@ -159,10 +160,10 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
           />
           <div className="min-w-0">
             <div className="truncate text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-              {focusProject ? focusProject.title : timer.running ? '专注中' : '准备开始'}
+              {focusProject ? focusProject.title : timer.running ? _t('专注中') : _t('准备开始')}
             </div>
             <div className="truncate text-[13px] font-semibold" style={{ color: 'var(--ink-primary)' }}>
-              {focusTask ? focusTask.title : '自由专注'}
+              {focusTask ? focusTask.title : _t('自由专注')}
             </div>
           </div>
         </div>
@@ -174,7 +175,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
             onClick={() => void toggleFocusRunning()}
             className="px-btn-primary flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] text-[var(--on-accent)]"
             style={{ background: 'var(--accent)' }}
-            aria-label={timer.running ? '暂停专注' : '开始专注'}
+            aria-label={timer.running ? _t('暂停专注') : _t('开始专注')}
           >
             {timer.running ? <Pause size={13} /> : <Play size={13} />}
           </button>
@@ -185,7 +186,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
               background: settings.soundMode !== 'off' ? 'var(--accent-soft)' : 'var(--bg-surface)',
               color: settings.soundMode !== 'off' ? 'var(--accent-ink)' : 'var(--ink-secondary)',
             }}
-            aria-label="切换白噪音"
+            aria-label={_t('切换白噪音')}
           >
             {settings.soundMode === 'off' ? <VolumeX size={13} /> : <Volume2 size={13} />}
           </button>
@@ -194,8 +195,8 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
 
       {/* 接下来 / 临时待办 */}
       <div className="mb-1.5 flex items-center justify-between px-0.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
-        <div role="tablist" aria-label="面板列表" className="flex rounded-[var(--radius-md)] p-0.5" style={{ background: 'var(--badge-bg)' }}>
-          {([['next', '接下来'], ['todo', '临时待办'], ['due', '到期']] as const).map(([key, label]) => (
+        <div role="tablist" aria-label={_t('面板列表')} className="flex rounded-[var(--radius-md)] p-0.5" style={{ background: 'var(--badge-bg)' }}>
+          {([['next', _t('接下来')], ['todo', _t('临时待办')], ['due', _t('到期')]] as const).map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -232,8 +233,8 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
         {tab === 'due' ? (
           dueList.length === 0 ? (
             <EmptyState icon={CalendarClock} center className="flex-1 justify-center py-6">
-              <p>没有在管的到期事项</p>
-              <p className="text-[11px]">会员、订阅、还款这类，在主窗口的「到期事项」里加</p>
+              <p>{_t('没有在管的到期事项')}</p>
+              <p className="text-[11px]">{_t('会员、订阅、还款这类，在主窗口的「到期事项」里加')}</p>
             </EmptyState>
           ) : (
             dueList.slice(0, DUE_LIMIT).map((item) => {
@@ -249,7 +250,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
                   <Icon size={13} className="shrink-0" style={{ color: 'var(--ink-muted)' }} />
                   <span className="min-w-0 flex-1 truncate text-[13px]">{item.title}</span>
                   <span className="shrink-0 text-[11.5px]" style={left < 0 ? { color: 'var(--danger)', fontWeight: 600 } : { color: 'var(--ink-muted)' }}>
-                    {dueRelative(left)}{item.autoRenew ? ' · 自动续费' : ''}
+                    {dueRelative(left)}{item.autoRenew ? _t(' · 自动续费') : ''}
                   </span>
                 </button>
               );
@@ -258,8 +259,8 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
         ) : tab === 'todo' ? (
           todos.pending.length === 0 && todos.doneToday.length === 0 ? (
             <EmptyState icon={ListTodo} center className="flex-1 justify-center py-6">
-              <p>没有临时待办</p>
-              <p className="text-[11px]">在下面「记待办」写一句就行；想好了再归入项目</p>
+              <p>{_t('没有临时待办')}</p>
+              <p className="text-[11px]">{_t('在下面「记待办」写一句就行；想好了再归入项目')}</p>
             </EmptyState>
           ) : (
             <>
@@ -268,8 +269,8 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
                   <button
                     type="button"
                     onClick={() => void toggleTaskDone(t.id)}
-                    aria-label={`完成「${t.title}」`}
-                    title="标记完成"
+                    aria-label={_t('完成「{0}」', [t.title])}
+                    title={_t('标记完成')}
                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border"
                     style={{ borderColor: 'var(--hairline-strong)' }}
                   >
@@ -284,8 +285,8 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
                   <button
                     type="button"
                     onClick={() => void toggleTaskDone(t.id)}
-                    aria-label={`取消完成「${t.title}」`}
-                    title="取消完成"
+                    aria-label={_t('取消完成「{0}」', [t.title])}
+                    title={_t('取消完成')}
                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--radius-sm)]"
                     style={{ background: 'var(--success-soft)', color: 'var(--success)' }}
                   >
@@ -298,7 +299,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
           )
         ) : activeTop.length === 0 ? (
           <div className="py-6 text-center text-xs" style={{ color: 'var(--ink-muted)' }}>
-            今日核心任务已全部完成
+            {_t('今日核心任务已全部完成')}
           </div>
         ) : (
           activeTop.map((t) => {
@@ -312,8 +313,8 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
                 <button
                   type="button"
                   onClick={() => void toggleTaskDone(t.id)}
-                  aria-label={`完成「${t.title}」`}
-                  title="标记完成"
+                  aria-label={_t('完成「{0}」', [t.title])}
+                  title={_t('标记完成')}
                   className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border hover:bg-[var(--bg-surface)]"
                   style={{
                     borderColor: t.waitingFor ? (needsFollowUp(t.followUpDate, today) ? 'var(--warning)' : 'var(--hairline-strong)') :
@@ -327,7 +328,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
                 <button
                   type="button"
                   onClick={() => void setFocusTarget(t.id)}
-                  title="设为专注目标"
+                  title={_t('设为专注目标')}
                   className="flex-1 truncate text-left text-[13px] font-medium"
                   style={{ color: focusTask?.id === t.id ? 'var(--accent-ink)' : 'var(--ink-primary)' }}
                 >
@@ -361,7 +362,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
               captureKind === 'todo' ? 'bg-[var(--bg-window)] text-[var(--ink-primary)]' : 'text-[var(--ink-muted)]'
             }`}
           >
-            记待办
+            {_t('记待办')}
           </button>
           <button
             type="button"
@@ -370,7 +371,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
               captureKind === 'win' ? 'bg-[var(--bg-window)] text-[var(--ink-primary)]' : 'text-[var(--ink-muted)]'
             }`}
           >
-            补记已完成
+            {_t('补记已完成')}
           </button>
         </div>
         <div className="flex items-center gap-1.5 pl-1.5">
@@ -378,7 +379,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
             ref={captureInput}
             value={capture}
             onChange={(e) => setCapture(e.target.value)}
-            placeholder={captureKind === 'win' ? '记录刚完成的计划外事项…' : '记一条临时待办，回车保存…'}
+            placeholder={captureKind === 'win' ? _t('记录刚完成的计划外事项…') : _t('记一条临时待办，回车保存…')}
             className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
             style={{ color: 'var(--ink-primary)' }}
           />
@@ -389,7 +390,7 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
             className="h-7 rounded-[var(--radius-sm)] px-2.5 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-40"
             style={{ color: 'var(--accent-ink)' }}
           >
-            {captureKind === 'win' ? '记录 ↵' : '添加 ↵'}
+            {captureKind === 'win' ? _t('记录 ↵') : _t('添加 ↵')}
           </button>
         </div>
       </form>
@@ -407,12 +408,12 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
               className="inline-flex items-center gap-1 font-sans font-medium hover:text-[var(--accent-ink)]"
             >
               <FolderOpen size={12} />
-              打开：{focusLocalPath.label}
+              {_t('打开：')}{focusLocalPath.label}
             </button>
           ) : todayStats.nextEvent ? (
             `NEXT ${todayStats.nextEvent.task.scheduledStart} (${formatHoursShort(Math.max(0, todayStats.nextEvent.minutesUntil))})`
           ) : (
-            '今日后续无排期'
+            _t('今日后续无排期')
           )}
         </span>
         <div className="flex shrink-0 items-center gap-1">
@@ -421,14 +422,14 @@ export function PopoverApp({ onClosePreview }: { onClosePreview?: () => void }) 
             className="rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--ink-secondary)' }}
           >
-            复盘
+            {_t('复盘')}
           </button>
           <button
             onClick={() => openMain('today')}
             className="flex items-center gap-0.5 rounded-[var(--radius-sm)] px-2 py-1 text-xs font-semibold"
             style={{ color: 'var(--ink-secondary)' }}
           >
-            主窗口
+            {_t('主窗口')}
             <ArrowUpRight size={12} />
           </button>
         </div>

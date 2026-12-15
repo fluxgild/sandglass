@@ -1,7 +1,8 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { useLocalPref } from '../../hooks/useLocalPref';
 
-export const labels = { title: '任务', project: '项目·阶段', priority: '优先级', due: '截止日', status: '状态' };
+import { t } from '../../i18n';
+export const labels = { title: t('任务'), project: t('项目·阶段'), priority: t('优先级'), due: t('截止日'), status: '状态' };
 export type Column = keyof typeof labels;
 const initial: Column[] = ['title', 'project', 'priority', 'due', 'status'];
 export const defaults = { title: 250, project: 165, priority: 76, due: 100, status: 78 };

@@ -15,6 +15,7 @@ import { useToday } from '../../hooks/useToday';
 import { useSessionScroll } from '../../hooks/useSessionState';
 import { useSandglassStore } from '../../store/useSandglassStore';
 
+import { t as _t } from '../../i18n';
 const BOARD_COLS: TaskBoardStatus[] = ['todo', 'doing', 'review', 'done'];
 const RECENT_DONE_DAYS = 7;
 const statusOptions = BOARD_COLS.map(value => ({ value, label: TASK_BOARD_LABEL[value], icon: <StatusMark status={value} /> }));
@@ -66,7 +67,7 @@ function TaskBoardCard({
     <button
       {...listeners}
       {...attributes}
-      aria-label={`拖动任务 ${task.title}`}
+      aria-label={_t('拖动任务 {0}', [task.title])}
       className="shrink-0 cursor-grab rounded p-0.5 opacity-35 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing @max-[432px]:hidden"
       style={{ color: 'var(--ink-muted)' }}
     >
@@ -89,7 +90,7 @@ function TaskBoardCard({
           <Flag size={11} className="shrink-0" style={{ color }} />
           <span className="truncate">{milestoneLabel}</span>
         </span>}
-        {!task.done && task.isFocus && <Star size={12} aria-label="今日主推" className="shrink-0 text-[var(--accent-ink)]" />}
+        {!task.done && task.isFocus && <Star size={12} aria-label={_t('今日主推')} className="shrink-0 text-[var(--accent-ink)]" />}
         {!task.done && task.priority === 'high' && <span className="shrink-0"><PriorityMark /></span>}
         <span className="ml-auto flex shrink-0">{handle}</span>
       </div>}
@@ -110,7 +111,7 @@ function TaskBoardCard({
 
       {wait && <div className="mb-2">
         {upstream?.kind === 'deliverable' && projects.some(p => p.id === upstream.projectId && p.deliverables.some(d => d.id === upstream.id))
-          ? <button type="button" id={'board-wait-' + task.id} aria-label={'查看等待的交付物：' + task.waitingFor} className="flex max-w-full hover:underline"
+          ? <button type="button" id={'board-wait-' + task.id} aria-label={_t('查看等待的交付物：') + task.waitingFor} className="flex max-w-full hover:underline"
             onClick={() => useSandglassStore.getState().openDeliverable(upstream.projectId, upstream.id,
               { label: task.title, projectTarget: { kind: 'tab', tab: 'board', phase: milestoneFilter, sourceId: 'board-wait-' + task.id } })}>{wait}</button>
           : wait}
@@ -128,14 +129,14 @@ function TaskBoardCard({
         <div className="flex items-center gap-2">
           {task.subtasks.length > 0 && (
             <span>
-              子步 {doneSubs}/{task.subtasks.length}
+              {_t('子步')} {doneSubs}/{task.subtasks.length}
             </span>
           )}
           <span>{task.actualMinutes > 0 ? `${task.actualMinutes}m` : `${task.estimatedMinutes}m`}</span>
           {task.dueDate && <span>{task.dueDate.slice(5)}</span>}
         </div>
         {canMove && (
-          <Select ariaLabel={`移动任务：${task.title}`} display="移至" variant="ghost" align="end"
+          <Select ariaLabel={_t('移动任务：{0}', [task.title])} display={_t('移至')} variant="ghost" align="end"
             className="ml-auto shrink-0 font-sans @min-[930px]:hidden" value={task.boardStatus} options={statusOptions}
             onChange={(next) => void useSandglassStore.getState().moveTaskBoardStatus(task.id, next)} />
         )}
@@ -143,13 +144,13 @@ function TaskBoardCard({
           <button
             type="button"
             onClick={onFocus}
-            title="开始专注此任务"
-            aria-label="专注"
+            title={_t('开始专注此任务')}
+            aria-label={_t('专注')}
             className="flex h-5 items-center gap-1 rounded-[var(--radius-sm)] px-1.5 font-sans font-semibold hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
             style={{ background: 'var(--badge-bg)', color: 'var(--ink-secondary)' }}
           >
             <Play size={9} />
-            <span className="@min-[432px]:@max-[540px]:hidden">专注</span>
+            <span className="@min-[432px]:@max-[540px]:hidden">{_t('专注')}</span>
           </button>
         )}
       </div>
@@ -198,7 +199,7 @@ function TaskBoardColumn({
       }}
     >
       <div className="flex h-6 shrink-0 items-center justify-between border-b border-[var(--hairline-strong)] px-1 pb-1">
-        <span className="sg-label flex items-center gap-1.5" style={{ color: TASK_TONE[status].fg }} title={status === 'review' ? '待验收的是任务。核对后可移到已完成，关联交付物在「阶段与交付」里单独验收' : undefined}>
+        <span className="sg-label flex items-center gap-1.5" style={{ color: TASK_TONE[status].fg }} title={status === 'review' ? _t('待验收的是任务。核对后可移到已完成，关联交付物在「阶段与交付」里单独验收') : undefined}>
           <StatusMark status={status} />
           {TASK_BOARD_LABEL[status]}
           <span className="font-mono-num">{tasks.length}</span>
@@ -210,7 +211,7 @@ function TaskBoardColumn({
               onClick={onAdd}
               className="flex h-5 w-5 items-center justify-center rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)]"
               style={{ color: 'var(--ink-muted)' }}
-              aria-label="在此列新建任务"
+              aria-label={_t('在此列新建任务')}
             >
               <Plus size={13} />
             </button>
@@ -218,7 +219,7 @@ function TaskBoardColumn({
         </div>
       </div>
 
-      <div ref={scroll} role="region" aria-label={TASK_BOARD_LABEL[status] + '任务'} tabIndex={0}
+      <div ref={scroll} role="region" aria-label={TASK_BOARD_LABEL[status] + _t('任务')} tabIndex={0}
         className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain rounded-[var(--radius-md)] p-0.5 focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
         {shown.map((t) => (
           <TaskBoardCard
@@ -242,7 +243,7 @@ function TaskBoardColumn({
             className="w-full rounded-[var(--radius-md)] py-2 text-center text-[11.5px] hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--ink-muted)' }}
           >
-            {showOlder ? '只看最近一周完成的' : `更早完成的 ${older.length} 项`}
+            {showOlder ? _t('只看最近一周完成的') : _t('更早完成的 {0} 项', [older.length])}
           </button>
         )}
 
@@ -251,8 +252,8 @@ function TaskBoardColumn({
             className="rounded-[var(--radius-md)] py-8 text-center text-[11.5px]"
             style={{ color: 'var(--ink-muted)', border: '1px dashed var(--hairline-strong)' }}
           >
-            <span className="@max-[432px]:hidden">拖入卡片切至「{TASK_BOARD_LABEL[status]}」</span>
-            <span className="@min-[432px]:hidden">暂无{TASK_BOARD_LABEL[status]}任务</span>
+            <span className="@max-[432px]:hidden">{_t('拖入卡片切至「')}{TASK_BOARD_LABEL[status]}」</span>
+            <span className="@min-[432px]:hidden">{_t('暂无')}{TASK_BOARD_LABEL[status]}{_t('任务')}</span>
           </div>
         )}
       </div>
@@ -317,7 +318,7 @@ export function TaskBoard({
   return (
     <div className="@container flex min-h-[270px] flex-1 flex-col gap-2">
       <div className="self-start @min-[432px]:hidden">
-        <Segmented label="任务状态" options={statusTabs} value={active} onChange={setSelected} />
+        <Segmented label={_t('任务状态')} options={statusTabs} value={active} onChange={setSelected} />
       </div>
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className={'grid min-h-0 flex-1 auto-rows-fr grid-cols-1 gap-3 @min-[432px]:grid-cols-2 @min-[930px]:grid-cols-4 ' + rows}>

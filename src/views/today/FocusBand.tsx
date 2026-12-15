@@ -9,6 +9,7 @@ import { phaseName } from '../../domain/phase';
 import type { HomeModel } from './useHomeModel';
 import { HomeHero, HomeTimer, PrimaryButton, FocusContext, FocusSecondaryButton } from './HomeParts';
 
+import { t as _t } from '../../i18n';
 export function FocusBand({ m }: { m: HomeModel }) {
   const { motion: tm, focusTask, focusProject, focusMilestone, clock, settings, todayStats, copy } = m;
   const openTaskDialog = useSandglassStore((s) => s.openTaskDialog);
@@ -46,7 +47,7 @@ export function FocusBand({ m }: { m: HomeModel }) {
           >
             <span className="h-2 w-2 shrink-0 rounded-[var(--radius-dot)]" style={{ background: focusProject?.color ?? 'var(--accent)' }} />
             <span className="truncate">
-              {focusProject ? focusProject.title : '当前专注'}
+              {focusProject ? focusProject.title : _t('当前专注')}
               {focusMilestone ? ` / ${phaseName(focusMilestone.title)}` : ''}
             </span>
           </button>
@@ -61,7 +62,7 @@ export function FocusBand({ m }: { m: HomeModel }) {
                   type="button"
                   onClick={() => void setTimerMode(mode)}
                   disabled={timerActive && !on}
-                  title={timerActive && !on ? '本轮结束后可切换模式' : undefined}
+                  title={timerActive && !on ? _t('本轮结束后可切换模式') : undefined}
                   className="relative z-10 rounded-[var(--radius-sm)] px-2.5 py-0.5 font-medium disabled:cursor-not-allowed disabled:opacity-45"
                   style={{ color: on ? 'var(--ink-primary)' : 'var(--ink-muted)' }}
                 >
@@ -73,7 +74,7 @@ export function FocusBand({ m }: { m: HomeModel }) {
                       style={{ background: 'var(--bg-surface)', boxShadow: 'var(--shadow-card)' }}
                     />
                   )}
-                  {mode === 'pomodoro' ? `番茄 ${settings.pomodoroMinutes}′` : '正计时'}
+                  {mode === 'pomodoro' ? _t('番茄 {0}′', [settings.pomodoroMinutes]) : _t('正计时')}
                 </button>
               );
             })}
@@ -81,7 +82,7 @@ export function FocusBand({ m }: { m: HomeModel }) {
           <button
             type="button"
             onClick={() => setHomeMode('calm')}
-            title={`${copy.calmLabel}（顶部继续上滚 / ↑）`}
+            title={_t('{0}（顶部继续上滚 / ↑）', [copy.calmLabel])}
             aria-label={copy.calmLabel}
             className="flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
             style={{ color: 'var(--ink-muted)' }}
@@ -96,7 +97,7 @@ export function FocusBand({ m }: { m: HomeModel }) {
             layoutId="home-title"
             transition={tm.layout}
             type="button"
-            title={focusTask ? undefined : '新建任务'}
+            title={focusTask ? undefined : _t('新建任务')}
             onClick={() => (focusTask ? openTaskDialog({ taskId: focusTask.id }) : openTaskDialog())}
             className="sg-display block min-w-0 max-w-full text-left text-[16px] leading-snug hover:text-[var(--accent-ink)]"
             style={{ color: 'var(--ink-primary)' }}
@@ -104,8 +105,8 @@ export function FocusBand({ m }: { m: HomeModel }) {
             {m.focusTitle}
           </motion.button>
           {canPickNext && (
-            <button type="button" onClick={openTaskSwitch} className="sg-link shrink-0 text-xs" title={timerActive ? '已专注的时间记给当前任务，新任务从头计时' : '切换要专注的任务'}>
-              换任务
+            <button type="button" onClick={openTaskSwitch} className="sg-link shrink-0 text-xs" title={timerActive ? _t('已专注的时间记给当前任务，新任务从头计时') : _t('切换要专注的任务')}>
+              {_t('换任务')}
             </button>
           )}
         </div>
@@ -121,19 +122,19 @@ export function FocusBand({ m }: { m: HomeModel }) {
                 onClick={() => void toggleSound()}
                 className={iconBtn}
                 style={{ color: settings.soundMode !== 'off' ? 'var(--accent-ink)' : 'var(--ink-muted)' }}
-                title={settings.soundMode === 'off' ? '打开白噪音' : '关闭白噪音'}
-                aria-label="白噪音"
+                title={settings.soundMode === 'off' ? _t('打开白噪音') : _t('关闭白噪音')}
+                aria-label={_t('白噪音')}
               >
                 {settings.soundMode === 'off' ? <VolumeX size={14} /> : <Volume2 size={14} />}
               </button>
               <button
                 type="button"
-                onClick={() => void logDistraction('临时消息打断')}
+                onClick={() => void logDistraction(_t('临时消息打断'))}
                 disabled={!timerActive}
                 className={iconBtn}
                 style={{ color: 'var(--ink-muted)' }}
-                title={`记一次分心（本轮 ${clock.timer.distractions}）`}
-                aria-label="记一次分心"
+                title={_t('记一次分心（本轮 {0}）', [clock.timer.distractions])}
+                aria-label={_t('记一次分心')}
               >
                 <AlertCircle size={14} />
               </button>
@@ -142,8 +143,8 @@ export function FocusBand({ m }: { m: HomeModel }) {
                 onClick={() => setHyperfocusOpen(true)}
                 className={iconBtn}
                 style={{ color: 'var(--ink-muted)' }}
-                title="全屏专注"
-                aria-label="全屏专注"
+                title={_t('全屏专注')}
+                aria-label={_t('全屏专注')}
               >
                 <Maximize2 size={14} />
               </button>
@@ -179,7 +180,7 @@ export function FocusBand({ m }: { m: HomeModel }) {
           </div>
           <div className="mt-2.5 flex flex-col gap-1 text-[11.5px]" style={{ color: 'var(--ink-secondary)' }}>
             {todayStats.strata.length === 0 ? (
-              <span style={{ color: 'var(--ink-muted)' }}>开始第一轮专注后，这里按项目分层</span>
+              <span style={{ color: 'var(--ink-muted)' }}>{_t('开始第一轮专注后，这里按项目分层')}</span>
             ) : (
               todayStats.strata.slice(0, 3).map((seg) => (
                 <div key={seg.projectId ?? '__general'} className="flex items-center justify-between gap-2">
@@ -196,13 +197,13 @@ export function FocusBand({ m }: { m: HomeModel }) {
           </div>
           <div className="mt-3 flex items-baseline justify-between pt-2.5" style={{ borderTop: '1px dashed var(--hairline-strong)' }}>
             <span className="inline-flex items-center gap-1 text-xs" style={{ color: 'var(--ink-secondary)' }}>
-              <Star size={12} fill="currentColor" style={{ color: 'var(--accent)' }} />今日主推
+              <Star size={12} fill="currentColor" style={{ color: 'var(--accent)' }} />{_t('今日主推')}
             </span>
             <motion.span layoutId="home-stat-pick" layout="position" transition={tm.layout}
               className={m.pick.total ? 'font-mono-num text-[18px]' : 'text-xs'}
               style={{ color: m.pick.total ? 'var(--ink-primary)' : 'var(--ink-muted)' }}
-              title={m.pick.total ? undefined : '在「今天要做」里给任务标星'}>
-              {m.pick.total ? <>{m.pick.done}<span className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>/{m.pick.total}</span></> : '未设'}
+              title={m.pick.total ? undefined : _t('在「今天要做」里给任务标星')}>
+              {m.pick.total ? <>{m.pick.done}<span className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>/{m.pick.total}</span></> : _t('未设')}
             </motion.span>
           </div>
         </motion.div>

@@ -16,6 +16,7 @@ import { focusTarget } from '../../store/focusActions';
 /* ================================================================
  * 首页共享数据：意境态和推进态读取同一份，切换时数字不跳
  * ================================================================ */
+import { t as _t } from '../../i18n';
 export function useHomeModel() {
   const tasks = useSandglassStore((s) => s.tasks);
   const projects = useSandglassStore((s) => s.projects);
@@ -34,9 +35,9 @@ export function useHomeModel() {
   const health = useMemo(() => computeProjectHealth(projects, tasks, sessions), [projects, sessions, tasks]);
 
   const focusTask: Task | null = focusTarget(tasks, projects, timer);
-  const label = focusTask?.title ?? '自由专注';
+  const label = focusTask?.title ?? _t('自由专注');
   const { nextChanged, finishedProjectLabel } = focusFeedbackContext(feedback, focusTask, tasks, projects);
-  const focusTitle = nextChanged ? '下一轮 · ' + label : label;
+  const focusTitle = nextChanged ? _t('下一轮 · ') + label : label;
   const projectId = (timer.taskAtStart ?? focusTask)?.projectId;
   const focusProject: Project | null = projects.find(p => p.id === projectId) ?? null;
   const focusMilestone: Milestone | null =
@@ -108,14 +109,14 @@ export function usePrimaryActions(m: HomeModel, immersive = false) {
   const { timer, active } = m.clock;
   const taskToComplete = m.feedback ? m.tasks.find(t => t.id === m.feedback?.taskId) : m.focusTask;
   return {
-    primaryLabel: timer.running ? '暂停' : active ? '继续' : m.feedback ? '开始下一轮' : '开始专注',
+    primaryLabel: timer.running ? _t('暂停') : active ? _t('继续') : m.feedback ? _t('开始下一轮') : _t('开始专注'),
     onPrimary: () => {
       // 意境态是首页的安静落地页；真正开始（或继续）一轮就进入全屏专注，两者不再重复
       const starting = !timer.running;
       void toggleFocusRunning();
       if (immersive && starting) setHyperfocusOpen(true);
     },
-    secondaryLabel: active ? '结束专注' : taskToComplete && !taskToComplete.done ? (m.feedback ? '标记任务完成' : '完成任务') : null,
+    secondaryLabel: active ? _t('结束专注') : taskToComplete && !taskToComplete.done ? (m.feedback ? _t('标记任务完成') : _t('完成任务')) : null,
     onSecondary: () => {
       if (active) void finishFocusSession();
       else if (taskToComplete) void completeFocusedTask(taskToComplete.id);

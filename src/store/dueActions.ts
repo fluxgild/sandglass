@@ -5,6 +5,7 @@ import { todayIso } from '../utils/date';
 import type { DueActions, GetStore, SetStore } from './types';
 
 /** 到期事项（F8）：只在主窗口改，菜单栏只看 */
+import { t } from '../i18n';
 export function createDueActions(set: SetStore, get: GetStore): DueActions {
   const change = (id: string, fn: (item: DueItem) => DueItem) => {
     set((s) => ({ dueItems: s.dueItems.map((i) => (i.id === id ? fn(i) : i)) }));
@@ -34,8 +35,8 @@ export function createDueActions(set: SetStore, get: GetStore): DueActions {
       change(id, (i) => settleDueItem(i, todayIso(), paid));
       const next = nextDueDate(item);
       get().showToast(next
-        ? `「${item.title}」下次 ${next.slice(5)} 到期${paid === null ? '' : `，记了 ${formatMoney(paid, item.currency)}`}`
-        : `「${item.title}」已处理`);
+        ? t('「{0}」下次 {1} 到期{2}', [item.title, next.slice(5), paid === null ? '' : `，记了 ${formatMoney(paid, item.currency)}`])
+        : t('「{0}」已处理', [item.title]));
     },
 
     endDueItem: (id) => {
@@ -43,7 +44,7 @@ export function createDueActions(set: SetStore, get: GetStore): DueActions {
       if (!item || item.endedAt) return;
       const today = todayIso();
       change(id, (i) => ({ ...advanceAutoRenew(i, today), endedAt: today }));
-      get().showToast(`「${item.title}」不再续，移到了已结束`);
+      get().showToast(t('「{0}」不再续，移到了已结束', [item.title]));
     },
     restoreDueItem: (id) => change(id, (item) => advanceAutoRenew({ ...item, endedAt: null }, todayIso(), item.endedAt ?? undefined)),
 
@@ -51,9 +52,9 @@ export function createDueActions(set: SetStore, get: GetStore): DueActions {
       const item = get().dueItems.find((i) => i.id === id);
       if (!item) return false;
       const ok = await get().requestConfirm({
-        title: `删除「${item.title}」？`,
-        message: item.payments.length ? `它的 ${item.payments.length} 笔付款记录也会一起删掉。不想再管可以点「不再续」，记录会留着。` : '删除后找不回来。',
-        confirmLabel: '删除',
+        title: t('删除「{0}」？', [item.title]),
+        message: item.payments.length ? t('它的 {0} 笔付款记录也会一起删掉。不想再管可以点「不再续」，记录会留着。', [item.payments.length]) : t('删除后找不回来。'),
+        confirmLabel: t('删除'),
         danger: true,
       });
       if (!ok) return false;

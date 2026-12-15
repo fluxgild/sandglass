@@ -41,17 +41,18 @@ import { buildTask } from '../domain/taskPatch';
 import { defaultProjectForNewTask } from '../domain/projectStatus';
 import { isImeKey } from '../utils/ime';
 
+import { t as _t } from '../i18n';
 const BOARD_STATUSES: TaskBoardStatus[] = ['todo', 'doing', 'review', 'done'];
 const PRIORITIES: Array<{ key: TaskPriority; label: string; dot: string }> = [
-  { key: 'high', label: '高优先级', dot: 'var(--danger)' },
-  { key: 'medium', label: '普通', dot: 'var(--accent)' },
-  { key: 'low', label: '低优先级', dot: 'var(--ink-muted)' },
+  { key: 'high', label: _t('高优先级'), dot: 'var(--danger)' },
+  { key: 'medium', label: _t('普通'), dot: 'var(--accent)' },
+  { key: 'low', label: _t('低优先级'), dot: 'var(--ink-muted)' },
 ];
 const RECURRENCES: Array<{ key: RecurrenceRule; label: string }> = [
-  { key: 'none', label: '不重复' },
-  { key: 'daily', label: '每天' },
-  { key: 'weekly', label: '每周' },
-  { key: 'monthly', label: '每月' },
+  { key: 'none', label: _t('不重复') },
+  { key: 'daily', label: _t('每天') },
+  { key: 'weekly', label: _t('每周') },
+  { key: 'monthly', label: _t('每月') },
 ];
 const ESTIMATE_PRESETS = [15, 30, 45, 60, 90];
 const clampEstimate = (minutes: number) => Math.min(480, Math.max(5, minutes));
@@ -201,7 +202,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
     let taskId = taskDialog.taskId ?? pendingSaveId.current;
     const latest = taskId ? useSandglassStore.getState().tasks.find(t => t.id === taskId) : null;
     if (taskId && !latest) {
-      showToast('这条任务已经被删除了');
+      showToast(_t('这条任务已经被删除了'));
       if (!beforeSwitch) closeTaskDialog();
       return false;
     }
@@ -212,11 +213,11 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
     }
     if (scheduledEnd && !scheduledStart) {
       setActivePopover('schedule');
-      showToast('请先填写开始时间');
+      showToast(_t('请先填写开始时间'));
       return false;
     }
     if (fields.scheduledStart && fields.scheduledEnd && fields.scheduledEnd <= fields.scheduledStart) {
-      showToast('结束时间需要晚于开始时间');
+      showToast(_t('结束时间需要晚于开始时间'));
       return false;
     }
     if (newSubText.trim()) {
@@ -241,12 +242,12 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
       await useSandglassStore.getState().flushPersist(true);
       pendingSaveId.current = null;
     } catch (err) {
-      showToast(`保存任务失败：${err instanceof Error ? err.message : String(err)}`);
+      showToast(_t('保存任务失败：{0}', [err instanceof Error ? err.message : String(err)]));
       return false;
     } finally {
       setSaving(false);
     }
-    if (!(latest && !latest.done && fields.boardStatus === 'done' && waiters.length)) showToast(latest ? '已更新任务' : '已创建任务');
+    if (!(latest && !latest.done && fields.boardStatus === 'done' && waiters.length)) showToast(latest ? _t('已更新任务') : _t('已创建任务'));
     if (!beforeSwitch) closeTaskDialog();
     return taskId;
   };
@@ -257,10 +258,10 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
     const target = store.tasks.find((t) => t.id === id);
     if (!target) return;
     if (taskDialog.open && (pendingSaveId.current || newSubText.trim() || Object.keys(taskDraftChanges(draftFields(), initialTaskRef.current)).length)) {
-      const current = editingTask ? `「${editingTask.title}」` : '新任务';
+      const current = editingTask ? `「${editingTask.title}」` : _t('新任务');
       const save = await store.requestConfirm({
-        title: `${current}有未保存的修改`,
-        confirmLabel: `保存并打开「${target.title}」`, cancelLabel: `继续编辑${current}`,
+        title: _t('{0}有未保存的修改', [current]),
+        confirmLabel: _t('保存并打开「{0}」', [target.title]), cancelLabel: _t('继续编辑{0}', [current]),
       });
       if (!save) {
         titleInputRef.current?.focus();
@@ -303,7 +304,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
       containFocus
       onClose={cancelTask}
       size="lg"
-      ariaLabel={taskDialog.taskId ? '编辑任务' : '新建任务'}
+      ariaLabel={taskDialog.taskId ? _t('编辑任务') : _t('新建任务')}
     >
       <div
         ref={bodyRef}
@@ -323,24 +324,24 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
         <div className="flex items-center justify-between px-6 pb-2 pt-5">
           <div className="flex items-center gap-2">
             <span className="font-mono-num text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-              {taskDialog.taskId ? '编辑任务' : '新建任务'}
+              {taskDialog.taskId ? _t('编辑任务') : _t('新建任务')}
             </span>
             {taskDialog.fromCard && <button type="button" tabIndex={0} className="sg-link text-xs" onClick={() => void saveThen()}>
-              ← 回到{useSandglassStore.getState().backStack.slice(-1)[0]?.label}
+              {_t('← 回到')}{useSandglassStore.getState().backStack.slice(-1)[0]?.label}
             </button>}
             {editingTask && editingTask.deferCount >= 3 && (
               <span
                 className="font-mono-num rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] font-semibold"
                 style={{ background: 'var(--warning-soft)', color: 'var(--warning)' }}
               >
-                顺延 {editingTask.deferCount} 次
+                {_t('顺延 {0} 次', [editingTask.deferCount])}
               </span>
             )}
           </div>
           <button
             type="button"
             onClick={cancelTask}
-            aria-label="关闭弹窗"
+            aria-label={_t('关闭弹窗')}
             className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--ink-muted)' }}
           >
@@ -349,7 +350,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
         </div>
 
         {editingTask && waiters.length > 0 && <div className="flex flex-wrap gap-x-2 px-6 pb-1 text-[12px] text-[var(--ink-muted)]">
-          有 {waiters.length} 项在等它
+          {_t('有 {0} 项在等它', [waiters.length])}
           {waiters.map(t => <button type="button" key={t.id} className="sg-link"
             onClick={() => void saveThen(() => useSandglassStore.getState().openTaskDialog({
               taskId: t.id, origin: taskOrigin(editingTask.id),
@@ -361,7 +362,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
             ref={titleInputRef}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="具体执行任务名称（如：跑完 4-step 消融实验 / 完成 RBAC 单测）"
+            placeholder={_t('具体执行任务名称（如：跑完 4-step 消融实验 / 完成 RBAC 单测）')}
             className="sg-display w-full bg-transparent text-[21px] tracking-tight outline-none focus-visible:outline-none"
             style={{ color: 'var(--ink-primary)' }}
           />
@@ -372,11 +373,11 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
               if (taskDialog.fromCard && !store.backStack[store.backStack.length - 1]?.taskId && taskDialog.projectTarget?.kind === 'deliverable' && taskDialog.projectTarget.id === selectedDeliverable.id) return store.goBack();
               store.openDeliverable(selectedProject.id, selectedDeliverable.id, taskOrigin(editingTask.id));
             })}>
-            <PackageCheck size={13}/> 服务于 {selectedDeliverable.title}
+            <PackageCheck size={13}/> {_t('服务于')} {selectedDeliverable.title}
           </button>}
 
-          <MarkdownField key={taskDialog.taskId ?? 'new'} label="任务描述" value={notes} onChange={setNotes}
-            rows={4} placeholder="补充参数设置、接口约束或验收备注…" className="mt-2.5 text-[13.5px]" />
+          <MarkdownField key={taskDialog.taskId ?? 'new'} label={_t('任务描述')} value={notes} onChange={setNotes}
+            rows={4} placeholder={_t('补充参数设置、接口约束或验收备注…')} className="mt-2.5 text-[13.5px]" />
 
           {/* Hierarchy Binding Pill Bar: Project -> Milestone -> Deliverable -> Today Focus */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -397,7 +398,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                   <Folder size={13} />
                 )}
                 <span className="max-w-[160px] truncate">
-                  {selectedProject ? selectedProject.title : '所属项目'}
+                  {selectedProject ? selectedProject.title : _t('所属项目')}
                 </span>
               </button>
 
@@ -421,7 +422,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                     className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2.5 py-2 text-left text-xs hover:bg-[var(--bg-hover)]"
                     style={{ color: 'var(--ink-secondary)' }}
                   >
-                    不归属项目
+                    {_t('不归属项目')}
                   </button>
                   {projects.filter((p) => p.status !== 'done' || p.id === projectId).map((p) => (
                     <button
@@ -461,7 +462,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                   <span className="max-w-[150px] truncate">
                     {selectedMilestone
                       ? `${phaseCode(selectedProject.milestones.indexOf(selectedMilestone))} · ${phaseName(selectedMilestone.title)}`
-                      : '所属阶段'}
+                      : _t('所属阶段')}
                   </span>
                 </button>
 
@@ -483,7 +484,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                       className="flex w-full items-center rounded-[var(--radius-sm)] px-2.5 py-2 text-left text-xs hover:bg-[var(--bg-hover)]"
                       style={{ color: 'var(--ink-secondary)' }}
                     >
-                      不限定阶段
+                      {_t('不限定阶段')}
                     </button>
                     {selectedProject.milestones.map((ms, idx) => (
                       <button
@@ -520,7 +521,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                 >
                   <PackageCheck size={12} />
                   <span className="max-w-[140px] truncate">
-                    {selectedDeliverable ? selectedDeliverable.title : '支撑交付物'}
+                    {selectedDeliverable ? selectedDeliverable.title : _t('支撑交付物')}
                   </span>
                 </button>
 
@@ -542,7 +543,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                       className="flex w-full items-center rounded-[var(--radius-sm)] px-2.5 py-2 text-left text-xs hover:bg-[var(--bg-hover)]"
                       style={{ color: 'var(--ink-secondary)' }}
                     >
-                      不关联交付物
+                      {_t('不关联交付物')}
                     </button>
                     {selectedProject.deliverables.map((del) => (
                       <button
@@ -567,7 +568,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
               type="button"
               onClick={() => setIsFocus((v) => !v)}
               aria-pressed={isFocus}
-              title="今日主推排在首页「今天要做」前面，也是默认专注任务的优先候选"
+              title={_t('今日主推排在首页「今天要做」前面，也是默认专注任务的优先候选')}
               className="flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-xs font-medium transition-colors"
               style={{
                 background: isFocus ? 'var(--accent-soft)' : 'var(--badge-bg)',
@@ -575,7 +576,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
               }}
             >
               <Star size={12} fill={isFocus ? 'currentColor' : 'none'} />
-              <span>{isFocus ? '今日主推' : '常规队列'}</span>
+              <span>{isFocus ? _t('今日主推') : _t('常规队列')}</span>
             </button>
 
           </div>
@@ -583,23 +584,23 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
           <div className="mt-4 flex flex-col gap-3 border-t border-[var(--hairline)] pt-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-medium text-[var(--ink-secondary)]">
-                <Clock size={13} />安排时间
+                <Clock size={13} />{_t('安排时间')}
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button type="button" aria-expanded={activePopover === 'schedule'}
                   onClick={() => setActivePopover(activePopover === 'schedule' ? null : 'schedule')}
                   className="sg-link font-mono-num mr-1 text-xs">
-                  {scheduledStart ? scheduledStart + (scheduledEnd ? '–' + scheduledEnd : '') : '添加时段'}
+                  {scheduledStart ? scheduledStart + (scheduledEnd ? '–' + scheduledEnd : '') : _t('添加时段')}
                 </button>
                 {['今天', '明天'].map((label, index) => {
                   const date = index ? tomorrow : today;
-                  return <button key={date} type="button" aria-label={'安排到' + label} aria-pressed={scheduledDate === date}
+                  return <button key={date} type="button" aria-label={_t('安排到') + label} aria-pressed={scheduledDate === date}
                     onClick={() => setScheduledDate(date)}
                     className={dateShortcut}>
                     {label}
                   </button>;
                 })}
-                <DateField label="排期日期" value={scheduledDate} onChange={value => {
+                <DateField label={_t('排期日期')} value={scheduledDate} onChange={value => {
                   setScheduledDate(value);
                   if (!value) { setScheduledStart(''); setScheduledEnd(''); }
                 }} />
@@ -609,10 +610,10 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
               <div className="grid grid-cols-2 gap-3 rounded-[var(--radius-md)] bg-[var(--badge-bg)] p-3">
                 <div>
                   <label className="mb-1 block font-medium" style={{ color: 'var(--ink-muted)' }}>
-                    开始时间
+                    {_t('开始时间')}
                   </label>
                   <TimeField
-                    label="开始时间"
+                    label={_t('开始时间')}
                     allowEmpty
                     value={scheduledStart}
                     onChange={(v) => {
@@ -626,10 +627,10 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                 </div>
                 <div>
                   <label className="mb-1 block font-medium" style={{ color: 'var(--ink-muted)' }}>
-                    结束时间
+                    {_t('结束时间')}
                   </label>
                   <TimeField
-                    label="结束时间"
+                    label={_t('结束时间')}
                     allowEmpty
                     value={scheduledEnd}
                     onChange={setScheduledEnd}
@@ -644,14 +645,14 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                 <Calendar size={13} />截止日期
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
-                {[{ label: '今天', val: today }, { label: '明天', val: tomorrow }, { label: '一周后', val: nextWeek }].map(opt => (
-                  <button key={opt.label} type="button" aria-label={opt.label + '截止'} aria-pressed={dueDate === opt.val}
+                {[{ label: '今天', val: today }, { label: '明天', val: tomorrow }, { label: _t('一周后'), val: nextWeek }].map(opt => (
+                  <button key={opt.label} type="button" aria-label={opt.label + _t('截止')} aria-pressed={dueDate === opt.val}
                     onClick={() => setDueDate(opt.val)}
                     className={dateShortcut}>
                     {opt.label}
                   </button>
                 ))}
-                <DateField label="截止日期" value={dueDate} onChange={setDueDate} />
+                <DateField label={_t('截止日期')} value={dueDate} onChange={setDueDate} />
               </div>
             </div>
 
@@ -659,7 +660,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-medium" style={{ color: 'var(--ink-muted)' }}>
                 <Flag size={13} />
-                优先级
+                {_t('优先级')}
               </span>
               <div className="flex gap-1.5">
                 {PRIORITIES.map((p) => (
@@ -690,18 +691,18 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
             >
               <span className="flex items-center gap-1.5 font-medium">
                 <ChevronDown size={13} className={`transition-transform ${showMore ? '' : '-rotate-90'}`} />
-                更多属性
+                {_t('更多属性')}
               </span>
               {!showMore && (
                 <span className="font-mono-num truncate text-[11px]">
-                  {TASK_BOARD_LABEL[boardStatus]} · 预估 {estimatedMinutes}m · {RECURRENCES.find((x) => x.key === recurrence)?.label}
+                  {TASK_BOARD_LABEL[boardStatus]} {_t('· 预估')} {estimatedMinutes}m · {RECURRENCES.find((x) => x.key === recurrence)?.label}
                 </span>
               )}
             </button>
             {showMore && (
               <>
                 <div className="grid gap-2">
-                  <label htmlFor="task-waiting" className="sg-label">在等什么</label>
+                  <label htmlFor="task-waiting" className="sg-label">{_t('在等什么')}</label>
                   <WaitingField value={waitingFor} waitingOn={waitingOn} tasks={tasks} taskId={taskDialog.taskId}
                     projects={projects} currentProjectId={projectId} onChange={(text, on) => { setWaitingFor(text); setWaitingOn(on); }}
                     onOpen={on => void saveThen(savedId => {
@@ -713,15 +714,15 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                       else store.openDeliverable(link.projectId, link.id, origin);
                     })}
                     onClear={() => { setWaitingFor(''); setWaitingOn(null); setFollowUpDate(''); }} />
-                  {waitingFor.trim() && <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">哪天再问
-                    <DateField label="哪天再问" value={followUpDate} onChange={setFollowUpDate} />
+                  {waitingFor.trim() && <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">{_t('哪天再问')}
+                    <DateField label={_t('哪天再问')} value={followUpDate} onChange={setFollowUpDate} />
                   </div>}
                 </div>
             {/* Board Column Status */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-medium" style={{ color: 'var(--ink-muted)' }}>
                 <Columns3 size={13} />
-                看板状态
+                {_t('看板状态')}
               </span>
               <div className="flex gap-1.5">
                 {BOARD_STATUSES.map((st) => (
@@ -744,7 +745,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-medium" style={{ color: 'var(--ink-muted)' }}>
                 <Clock size={13} />
-                预估耗时
+                {_t('预估耗时')}
               </span>
               <div className="font-mono-num flex gap-1.5">
                 {ESTIMATE_PRESETS.map((m) => (
@@ -776,9 +777,9 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                     }}
                     onBlur={() => setEstimateDraft(null)}
                     inputMode="numeric"
-                    placeholder="自填"
-                    aria-label="自填预估分钟，5 到 480"
-                    title="5 到 480 分钟"
+                    placeholder={_t('自填')}
+                    aria-label={_t('自填预估分钟，5 到 480')}
+                    title={_t('5 到 480 分钟')}
                     className="w-7 bg-transparent text-right outline-none placeholder:text-[var(--ink-muted)]"
                   />
                   m
@@ -789,7 +790,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-medium" style={{ color: 'var(--ink-muted)' }}>
                 <Repeat size={13} />
-                重复频率
+                {_t('重复频率')}
               </span>
               <div className="flex gap-1.5">
                 {RECURRENCES.map((r) => (
@@ -816,7 +817,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
           <div className="mt-5 pt-4" style={{ borderTop: '1px solid var(--hairline)' }}>
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-                子步骤
+                {_t('子步骤')}
               </span>
               <span className="font-mono-num" style={{ color: 'var(--ink-muted)' }}>
                 {subtasks.filter((s) => s.done).length}/{subtasks.length}
@@ -858,7 +859,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                     onClick={() => setSubtasks((prev) => prev.filter((item) => item.id !== st.id))}
                     className="rounded p-1 opacity-0 transition-opacity hover:bg-[var(--danger-soft)] group-hover:opacity-100"
                     style={{ color: 'var(--danger)' }}
-                    aria-label="移除子步骤"
+                    aria-label={_t('移除子步骤')}
                   >
                     <X size={12} />
                   </button>
@@ -876,7 +877,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                       handleAddSubtask();
                     }
                   }}
-                  placeholder="添加可执行子步骤，回车添加…"
+                  placeholder={_t('添加可执行子步骤，回车添加…')}
                   className="flex-1 rounded-[var(--radius-sm)] px-3 py-1.5 text-xs outline-none"
                   style={{ background: 'var(--badge-bg)', color: 'var(--ink-primary)' }}
                 />
@@ -887,7 +888,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                   style={{ background: 'var(--bg-surface)', color: 'var(--ink-secondary)' }}
                 >
                   <Plus size={12} />
-                  添加
+                  {_t('添加')}
                 </button>
               </div>
             </div>
@@ -897,7 +898,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
             <div className="mt-5 pt-4" style={{ borderTop: '1px solid var(--hairline)' }}>
               <RelatedNotes
                 notes={linkedNotes}
-                emptyText="写实验记录或会议纪要时关联到这个任务，就会出现在这里"
+                emptyText={_t('写实验记录或会议纪要时关联到这个任务，就会出现在这里')}
                 onOpen={(id) => void saveThen(savedId => openNote(id, taskOrigin(savedId)))}
                 onCreate={() =>
                   void saveThen(async savedId => {
@@ -906,7 +907,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                     const created = await addNote('quick', {
                       projectId: saved.projectId,
                       refs: [{ kind: 'task', id: savedId }],
-                      title: `笔记 · ${saved.title}`,
+                      title: _t('笔记 · {0}', [saved.title]),
                     });
                     openNote(created.id, taskOrigin(savedId));
                   })
@@ -928,7 +929,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                 type="button"
                 onClick={async () => {
                   if (await deleteTask(editingTask.id)) {
-                    showToast('已删除任务');
+                    showToast(_t('已删除任务'));
                     closeTaskDialog();
                   }
                 }}
@@ -936,14 +937,14 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
                 style={{ color: 'var(--danger)' }}
               >
                 <Trash2 size={13} />
-                删除任务
+                {_t('删除任务')}
               </button>
             )}
           </div>
 
           <div className="flex items-center gap-2">
             <span className="font-mono-num hidden text-[11px] sm:inline" style={{ color: 'var(--ink-muted)' }}>
-              {keys.submit} 保存
+              {keys.submit} {_t('保存')}
             </span>
             <button
               type="button"
@@ -951,7 +952,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
               className="rounded-[var(--radius-sm)] px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
               style={{ color: 'var(--ink-secondary)' }}
             >
-              取消
+              {_t('取消')}
             </button>
             <button
               type="button"
@@ -959,7 +960,7 @@ export function TaskDialog({ detailsRef }: { detailsRef?: Ref<(id: string) => vo
               className="px-btn-primary rounded-[var(--radius-btn)] px-4 py-1.5 text-xs font-semibold"
               style={{ background: 'var(--accent)' }}
             >
-              {taskDialog.taskId ? '保存修改' : '创建任务'}
+              {taskDialog.taskId ? _t('保存修改') : _t('创建任务')}
             </button>
           </div>
         </div>

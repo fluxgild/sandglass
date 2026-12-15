@@ -15,6 +15,7 @@ import { formatFriendlyDate, todayIso } from '../../utils/date';
 import { hhmm } from './useScheduleDrag';
 
 /** 日历右侧：那天排了什么、完成了什么；底部跳到那天的复盘。这里不显示评级和心情 */
+import { t as _t } from '../../i18n';
 export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection }: { date: string; phaseSelection?: number; expanded: string | null; setExpanded: (key: string | null) => void; onClose: () => void }) {
   const tasks = useSandglassStore((s) => s.tasks);
   const projects = useSandglassStore((s) => s.projects);
@@ -58,7 +59,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
       initial={{ x: 10 }}
       animate={{ x: 0 }}
       transition={{ duration: 0.15 }}
-      aria-label={`${formatFriendlyDate(date)}的安排`}
+      aria-label={_t('{0}的安排', [formatFriendlyDate(date)])}
       className="sticky top-1 z-20 col-start-1 row-start-1 flex max-h-[calc(100vh-7.5rem)] w-[min(340px,90%)] flex-col justify-self-end overflow-hidden rounded-[var(--radius-lg)] shadow-[var(--shadow-float)] @min-[960px]:col-start-2 @min-[960px]:w-[clamp(280px,22vw,340px)] @min-[960px]:shadow-[var(--shadow-card)]"
       style={{ background: 'var(--bg-surface)', border: '1px solid var(--hairline-strong)' }}
     >
@@ -66,14 +67,14 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
         <div className="min-w-0 flex-1">
           <div className="sg-display text-[15px] font-semibold">{formatFriendlyDate(date)}</div>
           <div className="mt-0.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
-            {date === today ? '今天 · ' : ''}排了 {list.length} 项 · 完成 {done}
+            {date === today ? _t('今天 · ') : ''}{_t('排了')} {list.length} {_t('项 · 完成')} {done}
           </div>
         </div>
         <button
           type="button"
           ref={closeButton}
           onClick={onClose}
-          aria-label="关闭这天的安排"
+          aria-label={_t('关闭这天的安排')}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)]"
           style={{ color: 'var(--ink-muted)' }}
         >
@@ -82,7 +83,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
       </div>
 
       <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-1.5">
-        {!marks.length && list.length === 0 && <EmptyState icon={ListTodo} className="py-3">这天没有排任务</EmptyState>}
+        {!marks.length && list.length === 0 && <EmptyState icon={ListTodo} className="py-3">{_t('这天没有排任务')}</EmptyState>}
         {[...projects, null].map((project) => {
           const items = list.filter(({ task }) => project ? task.projectId === project.id : !projects.some((p) => p.id === task.projectId));
           const events = marks.filter((m) => m.projectId === project?.id);
@@ -93,7 +94,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
                 className="flex max-w-full items-center gap-1.5 text-xs font-semibold hover:underline">
                 <i className="size-2 shrink-0 rounded-full" style={{ background: project.color }} />
                 <span className="truncate">{project.title}</span>
-              </button> : <h3 className="text-xs font-semibold">未关联项目</h3>}
+              </button> : <h3 className="text-xs font-semibold">{_t('未关联项目')}</h3>}
               {[null, ...(project?.milestones ?? [])].map((phase) => {
                 const belongs = (id: string | null) => phase ? phase.id === id : !project?.milestones.some((m) => m.id === id);
                 const nodes = events.filter((mark) => belongs(mark.phaseId));
@@ -111,10 +112,10 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
                     <span className="min-w-0 break-words">{event?.label ?? phaseName(phase.title)}</span>
                   </button>}
                   {phase && progress && <div ref={details} className="ml-4 space-y-1 py-1 text-[11px] text-[var(--ink-muted)]">
-                    <p>{phase.startDate} – {phase.date} · 任务 {progress.done}/{progress.total}</p>
-                    {phase.goal && <MarkdownText prefix="目标 · " text={phase.goal} />}
-                    {phase.summary && <MarkdownText prefix="结论 · " text={phase.summary} />}
-                    <button type="button" className="sg-link" onClick={() => useSandglassStore.getState().openProject(project!.id, phase.id, 'milestones')}>去阶段页 →</button>
+                    <p>{phase.startDate} – {phase.date} {_t('· 任务')} {progress.done}/{progress.total}</p>
+                    {phase.goal && <MarkdownText prefix={_t('目标 · ')} text={phase.goal} />}
+                    {phase.summary && <MarkdownText prefix={_t('结论 · ')} text={phase.summary} />}
+                    <button type="button" className="sg-link" onClick={() => useSandglassStore.getState().openProject(project!.id, phase.id, 'milestones')}>{_t('去阶段页 →')}</button>
                   </div>}
                   <div className={phase ? 'ml-1.5 border-l border-[var(--hairline)] pl-2' : ''}>
                     {project && nodes.filter((m) => m.kind !== 'phase').map((mark) => <CalendarMarkLink key={mark.kind + mark.id} mark={mark} project={project} />)}
@@ -123,7 +124,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
                         <button
                           type="button"
                           onClick={() => void toggleTaskDone(t.id)}
-                          aria-label={t.done ? `取消完成：${t.title}` : `完成：${t.title}`}
+                          aria-label={t.done ? _t('取消完成：{0}', [t.title]) : _t('完成：{0}', [t.title])}
                           className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border"
                           style={{
                             borderColor: t.done ? 'var(--success)' : 'var(--hairline-strong)',
@@ -134,7 +135,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
                           {t.done && <Check size={9} strokeWidth={3} />}
                         </button>
                         <span className="font-mono-num w-9 shrink-0 text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>
-                          {slot ? hhmm(slot.start) : '未定时'}
+                          {slot ? hhmm(slot.start) : _t('未定时')}
                         </span>
                         <button
                           type="button"
@@ -145,7 +146,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
                         >
                           {t.title}
                         </button>
-                        {scheduledAfterDue(t, date) && <CircleAlert size={11} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={`晚于截止 ${t.dueDate?.slice(5)}`} />}
+                        {scheduledAfterDue(t, date) && <CircleAlert size={11} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={_t('晚于截止 {0}', [t.dueDate?.slice(5)])} />}
                       </div>
                     ))}
                   </div>
@@ -161,7 +162,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
           style={{ color: 'var(--ink-muted)' }}
         >
           <Plus size={12} />
-          在这天新建任务
+          {_t('在这天新建任务')}
         </button>
       </div>
 
@@ -175,7 +176,7 @@ export function DayPanel({ date, expanded, setExpanded, onClose, phaseSelection 
         className="flex items-center gap-1 px-4 py-2.5 text-left text-xs font-medium hover:bg-[var(--bg-hover)]"
         style={{ borderTop: '1px solid var(--hairline)', color: 'var(--accent-ink)' }}
       >
-        看这天的复盘
+        {_t('看这天的复盘')}
         <ArrowRight size={12} />
       </button>
     </motion.aside>

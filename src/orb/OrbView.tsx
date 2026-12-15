@@ -6,6 +6,7 @@ import type { MotifKey } from '../domain/types';
 import { ORB_DRAG_THRESHOLD, type DurationParts, type OrbFace } from './orbFace';
 
 /** 数字和单位同一行，不折行；单位用小号灰字 */
+import { t } from '../i18n';
 function Duration({ parts, color }: { parts: DurationParts; color?: string }) {
   return (
     <span className="font-mono-num shrink-0 whitespace-nowrap font-semibold" style={{ color: color ?? 'var(--ink-primary)' }}>
@@ -46,7 +47,7 @@ export function OrbView({
     <div
       role="button"
       tabIndex={0}
-      aria-label={`${face.label}。点击展开工作台`}
+      aria-label={t('{0}。点击展开工作台', [face.label])}
       title={face.label}
       className={isWindows ? 'sg-orb sg-orb-windows' : 'sg-orb'}
       onPointerDown={(e) => {

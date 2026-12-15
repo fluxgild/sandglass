@@ -1,17 +1,21 @@
 import { invoke } from '@tauri-apps/api/core';
 import { isTauriRuntime } from '../data/repository';
 import type { AppSettings, MotifKey, ThemeMode } from '../domain/types';
+import type { Locale } from '../i18n/types';
 
 /**
  * 悬浮小条（2.7.7 U7）。小条窗口只读：计时状态自己订阅 Rust 的计时器事件，
  * 今天的专注时长和主题由主窗口广播过来，小条不读写数据。
  * 收起 / 展开的窗口动画和小条的位置都在 Rust（src-tauri/src/orb.rs）。
  */
+import { t } from '../i18n';
 export interface OrbStats {
   focusMinutes: number;
   motif: MotifKey;
   themeMode: ThemeMode;
   unit: AppSettings['orbUnit'];
+  /** 小条窗口跟着主窗口的语言显示 */
+  locale: Locale;
 }
 
 /** 「流沙」标记在主窗口里的位置（CSS 像素，原点在窗口左上角） */
@@ -91,8 +95,8 @@ export const orbBridge = {
     const { Menu } = await import('@tauri-apps/api/menu');
     const menu = await Menu.new({
       items: [
-        { id: 'orb-restore', text: '展开工作台', action: () => void orbBridge.restore() },
-        { id: 'orb-close', text: '关掉小条', action: () => void orbBridge.hide() },
+        { id: 'orb-restore', text: t('展开工作台'), action: () => void orbBridge.restore() },
+        { id: 'orb-close', text: t('关掉小条'), action: () => void orbBridge.hide() },
       ],
     });
     await menu.popup();

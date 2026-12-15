@@ -7,6 +7,7 @@ import { waitKey } from './waiting';
 import { uid } from './taskPatch';
 import { isoDateOfTs } from '../utils/date';
 
+import { t as _t } from '../i18n';
 export type Change = { field: string; before: string; after: string };
 const objects = ['project', 'phase', 'delivery', 'task', 'note', 'review', 'focus'] as const;
 const actions = ['submit', 'resubmit', 'reject', 'deliver', 'finish', 'reopen', 'create', 'edit', 'remove', 'steps'] as const;
@@ -40,13 +41,13 @@ export function agentLabel(name: unknown): string {
     if (key === 'workbuddy') return 'WorkBuddy';
     if (key === 'pi') return 'Pi';
   }
-  return '本地 Agent';
+  return _t('本地 Agent');
 }
 
 // 不保留调用参数、文件位置或正文。短文本中常见的密钥也不写入历程。
 function safe(value: string) {
   return /(?:bearer\s+|(?:token|password|secret|api[_-]?key|密码|密钥)\s*[:=：]|(?:sk-|ghp_|github_pat_)\S{8,}|-----BEGIN .*PRIVATE KEY)/i.test(value)
-    ? '已隐藏敏感内容' : value;
+    ? _t('已隐藏敏感内容') : value;
 }
 export function activity(item: Omit<Activity, 'id' | 'at'>, at = Date.now()): Activity {
   return { ...item, id: uid('evt'), at, title: safe(item.title), note: item.note && safe(item.note),
@@ -74,17 +75,17 @@ export function normalizeActivity(rows: unknown): Activity[] {
 }
 
 const priority = { low: '低', medium: '中', high: '高' };
-const display = (v: unknown) => v === true ? '是' : v === false ? '否' : String(v ?? '') || '未设置';
-const length = (v?: string | null) => (v?.length ?? 0) + ' 字';
+const display = (v: unknown) => v === true ? '是' : v === false ? '否' : String(v ?? '') || _t('未设置');
+const length = (v?: string | null) => (v?.length ?? 0) + _t(' 字');
 export function diff(field: string, a: unknown, b: unknown): Change[] {
   if ((a ?? '') === (b ?? '')) return [];
   const before = display(a), after = display(b);
   if (before !== after) return [{ field, before, after }];
-  return [{ field, before: a ? before : '（空）', after: b ? after : '（空）' }];
+  return [{ field, before: a ? before : _t('（空）'), after: b ? after : _t('（空）') }];
 }
 export function textDiff(field: string, a?: string | null, b?: string | null): Change[] {
   if ((a ?? '') === (b ?? '')) return [];
-  return [{ field, before: length(a), after: length(b) + (a?.length === b?.length ? '（已修改）' : '') }];
+  return [{ field, before: length(a), after: length(b) + (a?.length === b?.length ? _t('（已修改）') : '') }];
 }
 function deliveryAction(d: Deliverable, index: number): Activity['action'] {
   switch (d.statusHistory[index]?.status) {
@@ -96,7 +97,7 @@ function deliveryAction(d: Deliverable, index: number): Activity['action'] {
 }
 function listDiff(field: string, a: unknown[], b: unknown[]) {
   if (JSON.stringify(a) === JSON.stringify(b)) return [];
-  return [{ field, before: a.length + ' 项', after: b.length + ' 项' + (a.length === b.length ? '（已调整）' : '') }];
+  return [{ field, before: a.length + _t(' 项'), after: b.length + _t(' 项') + (a.length === b.length ? _t('（已调整）') : '') }];
 }
 export function deliveryChanges(previous: Project, p: Project, d: Deliverable, old: Deliverable | undefined,
   patch: DeliverableInput, beforeNotes: NoteItem[], notes: NoteItem[], agent?: string) {
@@ -111,12 +112,12 @@ export function deliveryChanges(previous: Project, p: Project, d: Deliverable, o
   const changes = [
     ...diff('状态', old && statusNames[old.status], statusNames[d.status]),
     ...(agent ? [
-      ...diff('名称', old?.title, d.title), ...diff('目标日期', old?.targetDate, d.targetDate),
-      ...diff('所属阶段', phaseTitle(p, old?.milestoneId), phaseTitle(p, d.milestoneId)),
-      ...textDiff('交付结果', old?.outcomeNote, d.outcomeNote),
-      ...listDiff('验收条件', old?.criteria ?? [], d.criteria),
-      ...listDiff('关联材料', old ? deliverableMaterials(previous, old) : [], deliverableMaterials(p, d)),
-      ...(patch.evidenceNoteIds ? listDiff('验收笔记', evidence(beforeNotes), evidence(notes)) : []),
+      ...diff(_t('名称'), old?.title, d.title), ...diff(_t('目标日期'), old?.targetDate, d.targetDate),
+      ...diff(_t('所属阶段'), phaseTitle(p, old?.milestoneId), phaseTitle(p, d.milestoneId)),
+      ...textDiff(_t('交付结果'), old?.outcomeNote, d.outcomeNote),
+      ...listDiff(_t('验收条件'), old?.criteria ?? [], d.criteria),
+      ...listDiff(_t('关联材料'), old ? deliverableMaterials(previous, old) : [], deliverableMaterials(p, d)),
+      ...(patch.evidenceNoteIds ? listDiff(_t('验收笔记'), evidence(beforeNotes), evidence(notes)) : []),
     ] : []),
   ];
   if (!confirmed && !changes.length) return [];
@@ -135,12 +136,12 @@ export function projectChanges(p: Project, old: Project | undefined, tasks: Task
   const events: Activity[] = [];
   if (agent) {
     const changes = [
-      ...diff('名称', old?.title, p.title), ...diff('状态', old && projectStatus[old.status], projectStatus[p.status]),
-      ...diff('开始日期', old?.startDate, p.startDate), ...diff('截止日期', old?.deadline, p.deadline),
-      ...diff('重点项目', old?.pinned, p.pinned), ...diff('分类', old?.tag, p.tag), ...diff('颜色', old?.color, p.color),
-      ...diff('跟进日期', old?.blockedFollowUpDate, p.blockedFollowUpDate),
-      ...textDiff('项目说明', old?.description, p.description), ...textDiff('相关方', old?.stakeholder, p.stakeholder),
-      ...textDiff('受阻原因', old?.blockedReason, p.blockedReason), ...textDiff('上次停在', old?.resumeNote, p.resumeNote),
+      ...diff(_t('名称'), old?.title, p.title), ...diff('状态', old && projectStatus[old.status], projectStatus[p.status]),
+      ...diff(_t('开始日期'), old?.startDate, p.startDate), ...diff('截止日期', old?.deadline, p.deadline),
+      ...diff(_t('重点项目'), old?.pinned, p.pinned), ...diff(_t('分类'), old?.tag, p.tag), ...diff(_t('颜色'), old?.color, p.color),
+      ...diff(_t('跟进日期'), old?.blockedFollowUpDate, p.blockedFollowUpDate),
+      ...textDiff(_t('项目说明'), old?.description, p.description), ...textDiff(_t('相关方'), old?.stakeholder, p.stakeholder),
+      ...textDiff(_t('受阻原因'), old?.blockedReason, p.blockedReason), ...textDiff(_t('上次停在'), old?.resumeNote, p.resumeNote),
     ];
     if (changes.length) events.push(activity({ agent, object: 'project', objectId: p.id, projectId: p.id, phaseId: null,
       title: p.title, action: old ? 'edit' : 'create', changes }));
@@ -152,12 +153,12 @@ export function projectChanges(p: Project, old: Project | undefined, tasks: Task
       const was = previous.get(m.id);
       if (was === m || (!agent && !!was?.done === m.done)) continue;
       const changes = [
-        ...diff('收尾', was?.done, m.done), ...diff('名称', was?.title, m.title),
-        ...diff('开始日期', was?.startDate, m.startDate), ...diff('截止日期', was?.date, m.date),
-        ...textDiff('目标', was?.goal, m.goal), ...textDiff('结论', was?.summary, m.summary),
+        ...diff(_t('收尾'), was?.done, m.done), ...diff(_t('名称'), was?.title, m.title),
+        ...diff(_t('开始日期'), was?.startDate, m.startDate), ...diff('截止日期', was?.date, m.date),
+        ...textDiff(_t('目标'), was?.goal, m.goal), ...textDiff(_t('结论'), was?.summary, m.summary),
       ];
       const ratio = !was?.done && m.done ? taskRatio(tasks.filter(t => t.projectId === p.id && t.milestoneId === m.id)) : '—';
-      if (changes.length) events.push(activity({ agent, projectId: p.id, note: ratio === '—' ? undefined : '收尾时任务完成 ' + ratio, phaseId: m.id, object: 'phase', objectId: m.id, title: m.title,
+      if (changes.length) events.push(activity({ agent, projectId: p.id, note: ratio === '—' ? undefined : _t('收尾时任务完成 ') + ratio, phaseId: m.id, object: 'phase', objectId: m.id, title: m.title,
         action: !was?.done && m.done ? 'finish' : was?.done && !m.done ? 'reopen' : was ? 'edit' : 'create', changes }));
     }
   }
@@ -180,29 +181,29 @@ export function taskChanges(t: Task, old: Task | undefined, projects: Project[],
   const target = (w: Task['waitingOn']) => w && waitKey(w.kind, w.projectId, w.id);
   const distinguish = waiting(old) === waiting(t) && target(old?.waitingOn) !== target(t.waitingOn);
   const waitLabel = (x?: Task) => distinguish && x?.waitingOn
-    ? waiting(x) + ' · ' + (x.waitingOn.kind === 'task' ? '任务' : '交付物') + ' ' + x.waitingOn.id
+    ? waiting(x) + ' · ' + (x.waitingOn.kind === 'task' ? _t('任务') : _t('交付物')) + ' ' + x.waitingOn.id
     : waiting(x);
   const changes = [
     ...diff('截止日期', old?.dueDate, t.dueDate), ...diff('排期', old?.scheduledDate, t.scheduledDate),
     ...diff('状态', old && board[old.boardStatus], board[t.boardStatus]),
-    ...diff('名称', old?.title, t.title), ...diff('优先级', old && priority[old.priority], priority[t.priority]),
-    ...relation('所属项目', old?.projectId, t.projectId, previous?.title, project?.title),
-    ...relation('所属阶段', old?.milestoneId, t.milestoneId, phaseTitle(previous, old?.milestoneId), phaseTitle(project, t.milestoneId)),
-    ...relation('支撑交付物', old?.deliverableId, t.deliverableId, delivery(previous, old?.deliverableId), delivery(project, t.deliverableId)),
-    ...diff('预估分钟', old?.estimatedMinutes, t.estimatedMinutes), ...diff('跟进日期', old?.followUpDate, t.followUpDate),
-    ...diff('开始时间', old?.scheduledStart, t.scheduledStart), ...diff('结束时间', old?.scheduledEnd, t.scheduledEnd),
-    ...diff('今日主推', old?.isFocus, t.isFocus), ...diff('重复', old?.recurrence, t.recurrence),
-    ...diff('等待事项', waitLabel(old), waitLabel(t)), ...textDiff('任务说明', old?.notes, t.notes),
+    ...diff(_t('名称'), old?.title, t.title), ...diff(_t('优先级'), old && priority[old.priority], priority[t.priority]),
+    ...relation(_t('所属项目'), old?.projectId, t.projectId, previous?.title, project?.title),
+    ...relation(_t('所属阶段'), old?.milestoneId, t.milestoneId, phaseTitle(previous, old?.milestoneId), phaseTitle(project, t.milestoneId)),
+    ...relation(_t('支撑交付物'), old?.deliverableId, t.deliverableId, delivery(previous, old?.deliverableId), delivery(project, t.deliverableId)),
+    ...diff(_t('预估分钟'), old?.estimatedMinutes, t.estimatedMinutes), ...diff(_t('跟进日期'), old?.followUpDate, t.followUpDate),
+    ...diff(_t('开始时间'), old?.scheduledStart, t.scheduledStart), ...diff(_t('结束时间'), old?.scheduledEnd, t.scheduledEnd),
+    ...diff(_t('今日主推'), old?.isFocus, t.isFocus), ...diff(_t('重复'), old?.recurrence, t.recurrence),
+    ...diff(_t('等待事项'), waitLabel(old), waitLabel(t)), ...textDiff(_t('任务说明'), old?.notes, t.notes),
   ];
   let added = 0;
   for (const step of t.subtasks) {
     const was = before.get(step.id);
     before.delete(step.id);
     if (!was) added++;
-    changes.push(...diff('子步骤', was?.title, step.title));
-    if (was && was.done !== step.done) changes.push(...diff('子步骤 · ' + step.title, was.done ? '已完成' : '待办', step.done ? '已完成' : '待办'));
+    changes.push(...diff(_t('子步骤'), was?.title, step.title));
+    if (was && was.done !== step.done) changes.push(...diff(_t('子步骤 · ') + step.title, was.done ? _t('已完成') : _t('待办'), step.done ? _t('已完成') : _t('待办')));
   }
-  for (const step of before.values()) changes.push(...diff('子步骤', step.title, '已移除'));
+  for (const step of before.values()) changes.push(...diff(_t('子步骤'), step.title, _t('已移除')));
   return changes.length ? [activity({ agent, projectId: t.projectId, phaseId: t.milestoneId, object: 'task', objectId: t.id,
     title: t.title, action: !old ? 'create' : added === changes.length ? 'steps' : 'edit', changes })] : [];
 }
@@ -256,7 +257,7 @@ export function projectTimeline(project: Project, saved: Activity[], pending: Ac
       const h = d.statusHistory[i];
       if (!i && h.status === 'not_started') continue;
       rows.push({ ...base, id: 'status:' + key, at: 0, date: dateOf(i), action: deliveryAction(d, i),
-        changes: diff('状态', i ? statusNames[d.statusHistory[i - 1].status] : '未知', statusNames[h.status]) });
+        changes: diff('状态', i ? statusNames[d.statusHistory[i - 1].status] : _t('未知'), statusNames[h.status]) });
     }
     if (!d.statusHistory.length && !d.records?.length && (d.status === 'delivered' || d.status === 'rework' || d.status === 'review')) {
       rows.push({ ...base, id: 'legacy:' + d.id, at: 0, date: '',

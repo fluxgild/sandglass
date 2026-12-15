@@ -5,6 +5,7 @@ import { phaseName } from './phase';
 import { projectWork, type WorkCounts } from './workProgress';
 import type { Deliverable, Milestone, Project, Task } from './types';
 
+import { t as _t } from '../i18n';
 export type MapLayout = 'down' | 'side' | 'outline' | 'across';
 export type MapFilter = 'all' | 'review' | 'waiting' | 'blocked' | 'impact';
 export type MapSignal = 'blocked' | 'review' | 'rework';
@@ -54,11 +55,11 @@ export function buildPanorama(project: Project, projects: Project[], tasks: Task
     kind: 'phase', key: 'phase:' + phase.id, title: phaseName(phase.title), index, phase,
     current: index === current, children: [], stats: work.phases.get(phase.id),
   }));
-  const loose: PhaseBranch = { kind: 'phase', key: 'loose', title: '未分阶段', index: -1, current: false, children: [] };
+  const loose: PhaseBranch = { kind: 'phase', key: 'loose', title: _t('未分阶段'), index: -1, current: false, children: [] };
   const byPhase = new Map(phases.map(branch => [branch.phase!.id, branch]));
   const materials = new Map(projectMaterials(project).map(m => [m.id, m]));
   const groups = new Map<string, DeliveryBranch>();
-  function group(parent: PhaseBranch, key: string, delivery?: Deliverable, title = delivery?.title ?? '未关联交付物') {
+  function group(parent: PhaseBranch, key: string, delivery?: Deliverable, title = delivery?.title ?? _t('未关联交付物')) {
     const branch: DeliveryBranch = {
       kind: 'group', key, title, delivery, tasks: [],
       children: [], waiters: impacts.get(key) ?? [], blocked: 0,
@@ -82,7 +83,7 @@ export function buildPanorama(project: Project, projects: Project[], tasks: Task
     let branch = task.deliverableId ? groups.get(deliveryKey(task.deliverableId)) : undefined;
     if (!branch || (byPhase.get(branch.delivery?.milestoneId ?? '') ?? loose) !== parent) {
       const key = branch ? 'cross:' + JSON.stringify([parent.key, branch.key]) : 'free:' + parent.key;
-      branch = groups.get(key) ?? group(parent, key, undefined, branch && '关联 · ' + branch.title);
+      branch = groups.get(key) ?? group(parent, key, undefined, branch && _t('关联 · ') + branch.title);
     }
     branch.tasks.push(task);
     const key = taskKey(task.id);

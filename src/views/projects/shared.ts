@@ -4,6 +4,7 @@ import type { LocalResource } from '../../domain/types';
 import { desktopBridge } from '../../platform/desktop';
 import { useSandglassStore } from '../../store/useSandglassStore';
 
+import { t } from '../../i18n';
 export const COLOR_PRESETS = PROJECT_COLOR_SLOTS;
 
 export { DELIVERABLE_TONE } from '../../components/statusOptions';
@@ -21,7 +22,7 @@ export async function relocateLocalResource(projectId: string, res: Pick<LocalRe
   const kind = res.kind === 'folder' ? 'folder' : 'file';
   const taken = sameTargetMaterial(project, res.id, kind, picked);
   if (taken) {
-    store.showToast(`项目里已有「${taken.name}」指向这里`);
+    store.showToast(t('项目里已有「{0}」指向这里', [taken.name]));
     return false;
   }
   return store.updateProject(projectId, { localPaths: project.localPaths.map((l) => (l.id === res.id ? { ...l, path: picked, kind } : l)) });
@@ -36,11 +37,11 @@ export async function openLocalResource(projectId: string, res: Pick<LocalResour
     return;
   }
   const relocate = await store.requestConfirm({
-    title: `找不到「${res.label}」`,
-    message: `原来的位置：${res.path}。可能被移走、改名或删除了。重新选择位置后，用到它的交付卡会一起更新。`,
-    confirmLabel: '重新选择位置',
+    title: t('找不到「{0}」', [res.label]),
+    message: t('原来的位置：{0}。可能被移走、改名或删除了。重新选择位置后，用到它的交付卡会一起更新。', [res.path]),
+    confirmLabel: t('重新选择位置'),
   });
-  if (relocate && (await relocateLocalResource(projectId, res))) store.showToast(`已更新「${res.label}」的位置`);
+  if (relocate && (await relocateLocalResource(projectId, res))) store.showToast(t('已更新「{0}」的位置', [res.label]));
 }
 
 export async function openMaterial(projectId: string, material: Material) {
@@ -48,5 +49,5 @@ export async function openMaterial(projectId: string, material: Material) {
   const { showToast } = useSandglassStore.getState();
   if (!externalUrl(material.value)) { showToast(LINK_HINT); return; }
   try { await desktopBridge.openExternal(material.value); }
-  catch (err) { showToast('无法打开材料：' + String(err)); }
+  catch (err) { showToast(t('无法打开材料：') + String(err)); }
 }

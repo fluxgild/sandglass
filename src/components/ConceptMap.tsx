@@ -4,16 +4,17 @@ import { CalendarCheck, Flag, FolderKanban, Hash, PackageCheck, SquareCheck } fr
  * 一屏讲清几样东西的关系（首启引导与使用指南共用）。
  * 项目 › 阶段 › 任务 是唯一的层级；交付物挂在阶段上；「今天要做」只是任务的一个视图。
  */
+import { t } from '../i18n';
 const ROWS = [
-  { icon: FolderKanban, name: '项目', desc: '一个长期目标，例如一篇论文、一次客户交付或一门课。', indent: 0 },
-  { icon: Flag, name: '阶段', desc: '项目里有起止日期的一段，甘特图上的一条横条。', indent: 1 },
-  { icon: SquareCheck, name: '任务', desc: '一个可独立执行的动作，可直接归在项目下，也可选阶段、拆子步骤。', indent: 2 },
-  { icon: PackageCheck, name: '交付物', desc: '由一个项目负责验收的成果，如文档或报告。可关联阶段，由具体任务支撑。', indent: 1 },
+  { icon: FolderKanban, name: t('项目'), desc: t('一个长期目标，例如一篇论文、一次客户交付或一门课。'), indent: 0 },
+  { icon: Flag, name: t('阶段'), desc: t('项目里有起止日期的一段，甘特图上的一条横条。'), indent: 1 },
+  { icon: SquareCheck, name: t('任务'), desc: t('一个可独立执行的动作，可直接归在项目下，也可选阶段、拆子步骤。'), indent: 2 },
+  { icon: PackageCheck, name: t('交付物'), desc: t('由一个项目负责验收的成果，如文档或报告。可关联阶段，由具体任务支撑。'), indent: 1 },
 ] as const;
 
 const ASIDE = [
-  { icon: CalendarCheck, name: '今天要做', desc: '不是另一种东西：给任务设了「截止」或「排期」，到那天就自动出现在首页。' },
-  { icon: Hash, name: '标签 / 服务对象', desc: '#论文 这类标签只用来筛选；服务对象写「为谁做」，如客户或投稿会议。' },
+  { icon: CalendarCheck, name: t('今天要做'), desc: t('不是另一种东西：给任务设了「截止」或「排期」，到那天就自动出现在首页。') },
+  { icon: Hash, name: t('标签 / 服务对象'), desc: t('#论文 这类标签只用来筛选；服务对象写「为谁做」，如客户或投稿会议。') },
 ] as const;
 
 export function ConceptMap({ compact = false }: { compact?: boolean }) {

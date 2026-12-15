@@ -15,11 +15,12 @@ import { isImeKey } from '../utils/ime';
  * 打错时框变红、下面一行说明原因，改对之前不交给外面；Esc 恢复原来的日期。
  */
 
+import { t } from '../i18n';
 const CALENDAR = {
   locale: zhCN,
   weekStartsOn: 1 as const,
   className: 'sg-calendar',
-  formatters: { formatCaption: (d: Date) => `${d.getFullYear()} 年 ${d.getMonth() + 1} 月` },
+  formatters: { formatCaption: (d: Date) => t('{0} 年 {1} 月', [d.getFullYear(), d.getMonth() + 1]) },
 };
 const box = 'flex h-8 min-w-0 items-center gap-1 rounded-[var(--radius-md)] border pl-2.5 pr-1 text-xs transition-[border-color,box-shadow]';
 const inputClass = 'font-mono-num min-w-0 bg-transparent text-xs text-[var(--ink-primary)] outline-none placeholder:text-[var(--ink-muted)]';
@@ -52,7 +53,7 @@ function useDateDraft(value: string, required: boolean, onCommit: (v: string) =>
   const commit = () => {
     const parsed = parseDateInput(draft, todayIso());
     if ('error' in parsed) return fail(parsed.error);
-    if (!parsed.value && required) return fail('请填日期');
+    if (!parsed.value && required) return fail(t('请填日期'));
     ref.current?.setCustomValidity('');
     setError(null);
     setDraft(parsed.value);
@@ -82,7 +83,7 @@ function useDateDraft(value: string, required: boolean, onCommit: (v: string) =>
     input: {
       ref,
       value: draft,
-      placeholder: '年-月-日',
+      placeholder: t('年-月-日'),
       'data-date-field': '',
       'aria-invalid': error ? true : undefined,
       onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDraft(e.target.value),
@@ -99,7 +100,7 @@ const footerLink = 'sg-link';
 
 function CalendarButton({ label, open, onClick }: { label: string; open: boolean; onClick: () => void }) {
   return (
-    <button type="button" tabIndex={-1} aria-label={`打开日历：${label}`} aria-expanded={open} title="选日期" onClick={onClick} className={iconBtn}>
+    <button type="button" tabIndex={-1} aria-label={t('打开日历：{0}', [label])} aria-expanded={open} title={t('选日期')} onClick={onClick} className={iconBtn}>
       <CalendarDays size={13} aria-hidden="true" />
     </button>
   );
@@ -135,7 +136,7 @@ export function DateField({ value, onChange, label, required = false, id, autoFo
         <input {...field.input} id={id} autoFocus={autoFocus} aria-label={label} aria-describedby={field.error ? errorId : undefined} className={`${inputClass} w-full flex-1`} />
         {field.weekday && <span className={weekdayClass}>{field.weekday}</span>}
         {!required && field.input.value && (
-          <button type="button" tabIndex={-1} aria-label={`清空${label}`} title="清空" onClick={() => pick('')} className={iconBtn}>
+          <button type="button" tabIndex={-1} aria-label={t('清空{0}', [label])} title={t('清空')} onClick={() => pick('')} className={iconBtn}>
             <X size={12} aria-hidden="true" />
           </button>
         )}
@@ -149,7 +150,7 @@ export function DateField({ value, onChange, label, required = false, id, autoFo
         <DayPicker {...CALENDAR} mode="single" selected={value ? parseIsoDate(value) : undefined} onSelect={(d) => d && pick(formatIsoDate(d))} month={month} onMonthChange={setMonth} />
         <CalendarFooter>
           <button type="button" className={footerLink} onClick={() => pick(todayIso())}>今天</button>
-          {!required && <button type="button" className={footerLink} onClick={() => pick('')}>清空</button>}
+          {!required && <button type="button" className={footerLink} onClick={() => pick('')}>{t('清空')}</button>}
         </CalendarFooter>
       </AnchoredPopover>
     </div>
@@ -185,11 +186,11 @@ export function DateRangeField({ from, to, onChange, labels, endOptional = false
         <input {...start.input} aria-label={labels[0]} aria-describedby={error ? errorId : describedBy} className={`${inputClass} w-[82px] shrink-0`} />
         <span className={`${weekdayClass} w-6`}>{start.weekday}</span>
         <span aria-hidden="true" className="shrink-0 px-1 text-[var(--ink-muted)]">→</span>
-        <input {...end.input} placeholder={endOptional ? '可留空' : '年-月-日'} aria-label={labels[1]} aria-invalid={end.input['aria-invalid'] ?? (invalid || undefined)} aria-describedby={error ? errorId : describedBy}
+        <input {...end.input} placeholder={endOptional ? t('可留空') : t('年-月-日')} aria-label={labels[1]} aria-invalid={end.input['aria-invalid'] ?? (invalid || undefined)} aria-describedby={error ? errorId : describedBy}
           className={`${inputClass} w-[82px] shrink-0`} />
         <span className={`${weekdayClass} w-6`}>{end.weekday}</span>
-        <span className="font-mono-num ml-auto shrink-0 pl-1 text-[11px] text-[var(--ink-muted)]">{days ? `${days} 天` : ''}</span>
-        <CalendarButton label={`${labels[0]}和${labels[1]}`} open={open} onClick={() => {
+        <span className="font-mono-num ml-auto shrink-0 pl-1 text-[11px] text-[var(--ink-muted)]">{days ? t('{0} 天', [days]) : ''}</span>
+        <CalendarButton label={t('{0}和{1}', [labels[0], labels[1]])} open={open} onClick={() => {
           setPicking(from && to ? { from: parseIsoDate(from), to: parseIsoDate(to) } : undefined);
           setMonth(parseIsoDate(from || todayIso()));
           setOpen(!open);
@@ -208,8 +209,8 @@ export function DateRangeField({ from, to, onChange, labels, endOptional = false
             onChange(formatIsoDate(range.from), formatIsoDate(range.to));
           }} />
         <CalendarFooter>
-          <span>{picking?.from && !picking.to ? `已选开始 ${formatIsoDate(picking.from).slice(5)}，再点${labels[1]}` : `先点${labels[0]}，再点${labels[1]}`}</span>
-          {endOptional && to && <button type="button" className={`${footerLink} shrink-0`} onClick={() => { close(); end.reset(''); onChange(from, ''); }}>清空截止</button>}
+          <span>{picking?.from && !picking.to ? t('已选开始 {0}，再点{1}', [formatIsoDate(picking.from).slice(5), labels[1]]) : t('先点{0}，再点{1}', [labels[0], labels[1]])}</span>
+          {endOptional && to && <button type="button" className={`${footerLink} shrink-0`} onClick={() => { close(); end.reset(''); onChange(from, ''); }}>{t('清空截止')}</button>}
         </CalendarFooter>
       </AnchoredPopover>
     </div>

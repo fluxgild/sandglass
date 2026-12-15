@@ -12,11 +12,12 @@ import { materialMessage, type MaterialTarget } from '../platform/materials';
 import { MaterialPreview } from '../views/projects/MaterialPreview';
 import { useMaterialBrowser } from '../views/projects/useMaterialBrowser';
 
+import { t } from '../i18n';
 export function DeliveryClose({ close, disabled }: { close: () => void; disabled?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   // 等外层记住入口再移入焦点，避免回车直接交付。
   useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
-  return <button type="button" ref={ref} disabled={disabled} onClick={close} aria-label="关闭弹窗" className="sg-menu-item">
+  return <button type="button" ref={ref} disabled={disabled} onClick={close} aria-label={t('关闭弹窗')} className="sg-menu-item">
     <X size={16} />
   </button>;
 }
@@ -54,7 +55,7 @@ export function DeliveryPreview({ target, kind, label, children }: {
       </span>}
     </button>
     {(failure || error) && <span className={children ? 'absolute inset-x-2 bottom-1 z-10 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] p-1 text-[11px] text-[var(--danger)]' : 'basis-full text-[11px] text-[var(--danger)]'} role="alert">
-      {target.copy && failure?.error === 'missing' ? '本机无副本，请从设置恢复' : error ? '无法打开链接' : materialMessage(failure?.error)}
+      {target.copy && failure?.error === 'missing' ? t('本机无副本，请从设置恢复') : error ? t('无法打开链接') : materialMessage(failure?.error)}
     </span>}
     {selection && <MaterialPreview selection={selection} onClose={closePreview} />}
   </>;
@@ -69,7 +70,7 @@ export function FileLabel({ m, stamp }: { m: DeliveryMaterial; stamp?: FileStamp
     <bdi dir="rtl" className="block truncate text-left text-[11.5px] text-[var(--ink-secondary)]" title={m.value}><bdi dir="ltr">{dir}</bdi></bdi>
     <span className="block text-[11px] text-[var(--ink-muted)]">
       {typeof stamp === 'string' ? stamp : stamp ? deliveryTime(stamp.modified) + ' · ' + deliverySize(stamp.size)
-        : stamp === null || !local || m.kind === 'folder' ? '仅记引用' : '读取中…'}
+        : stamp === null || !local || m.kind === 'folder' ? t('仅记引用') : t('读取中…')}
     </span>
   </span>;
 }
@@ -80,7 +81,7 @@ export function DeliveryChoice({ projectId, m, stamp, grid, selected, kept, pick
 }) {
   const file = typeof stamp === 'object' && stamp;
   const open = m.kind === 'link' || m.kind === 'folder' || stamp === null;
-  const label = (open ? '打开' : '预览') + ' · ' + m.value;
+  const label = (open ? t('打开') : t('预览')) + ' · ' + m.value;
   return <div className={'relative flex min-w-0 gap-3 rounded-[var(--radius-md)] border p-2.5 transition-colors ' +
     (grid ? 'flex-col' : 'flex-wrap items-center') +
     (selected ? ' border-[var(--accent)] bg-[var(--accent-soft)]' : ' border-[var(--hairline)] hover:border-[var(--hairline-strong)]')}>
@@ -89,15 +90,15 @@ export function DeliveryChoice({ projectId, m, stamp, grid, selected, kept, pick
         <Thumbnail projectId={projectId} m={m} stamp={typeof stamp === 'string' ? undefined : stamp} />
       </DeliveryPreview>
     </div>
-    <button type="button" role="checkbox" aria-label={'定稿 · ' + m.name + ' · ' + m.value} aria-checked={selected} onClick={pick}
+    <button type="button" role="checkbox" aria-label={t('定稿 · ') + m.name + ' · ' + m.value} aria-checked={selected} onClick={pick}
       className="flex min-w-0 flex-1 items-center gap-2 text-left"><Mark checked={selected} /><FileLabel m={m} stamp={stamp} /></button>
     <div className={'flex items-center gap-2 text-[11.5px] ' + (!grid ? '@max-[460px]:basis-full justify-end' : 'justify-between')}>
       {selected ? <>
-        <span className="font-semibold text-[var(--accent-ink)]">定稿</span>
-        {file && <button type="button" role="checkbox" aria-checked={kept} aria-label={'留存副本 · ' + m.value} onClick={keep} className="flex items-center gap-1">
-          <Mark checked={kept} />留存副本
+        <span className="font-semibold text-[var(--accent-ink)]">{t('定稿')}</span>
+        {file && <button type="button" role="checkbox" aria-checked={kept} aria-label={t('留存副本 · ') + m.value} onClick={keep} className="flex items-center gap-1">
+          <Mark checked={kept} />{t('留存副本')}
         </button>}
-      </> : <DeliveryPreview target={targetFor(projectId, m)} kind={open && m.kind !== 'link' ? 'folder' : m.kind} label={open ? '打开' : '预览'} />}
+      </> : <DeliveryPreview target={targetFor(projectId, m)} kind={open && m.kind !== 'link' ? 'folder' : m.kind} label={open ? t('打开') : t('预览')} />}
     </div>
   </div>;
 }

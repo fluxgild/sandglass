@@ -8,11 +8,12 @@ import { shiftIso, todayIso } from '../utils/date';
 import type { TaskActions, GetStore, SetStore } from './types';
 import type { Persistence } from './persistence';
 
+import { t as _t } from '../i18n';
 export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persistence['commitOp']): TaskActions {
   function requireOpenProject(id: string) {
     const project = get().projects.find(p => p.id === id);
-    if (!project) throw new Error('项目已删除，请重新选择');
-    if (project.status === 'done') throw new Error('项目已归档，请重新启用或选择其他项目');
+    if (!project) throw new Error(_t('项目已删除，请重新选择'));
+    if (project.status === 'done') throw new Error(_t('项目已归档，请重新启用或选择其他项目'));
   }
   return {
     convertNoteTodo: (note, offset) => {
@@ -77,27 +78,27 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
     applyPersonalTodoAction: async (action) => {
       if (action.kind === 'add') {
         const title = action.title.trim();
-        if (!title) throw new Error('请填写待办标题');
-        if (!(await commitOp({ kind: 'todo.add', taskId: uid('task'), title }))) throw new Error('没记上，请重试');
+        if (!title) throw new Error(_t('请填写待办标题'));
+        if (!(await commitOp({ kind: 'todo.add', taskId: uid('task'), title }))) throw new Error(_t('没记上，请重试'));
         return;
       }
 
       const { tasks, projects } = get();
       const task = tasks.find((item) => item.id === action.taskId);
-      if (!task?.personalTodoLane || task.projectId) throw new Error('这条记录已不在临时待办中');
+      if (!task?.personalTodoLane || task.projectId) throw new Error(_t('这条记录已不在临时待办中'));
 
       let body: WindowOpBody;
       if (action.kind === 'assign') {
         const project = projects.find((item) => item.id === action.projectId && item.status !== 'done');
-        if (!project) throw new Error('请选择可用的项目');
+        if (!project) throw new Error(_t('请选择可用的项目'));
         if (action.milestoneId && !project.milestones.some((stage) => stage.id === action.milestoneId)) {
-          throw new Error('所选阶段已变更，请重新选择');
+          throw new Error(_t('所选阶段已变更，请重新选择'));
         }
         body = { kind: 'todo.assign', taskId: task.id, projectId: project.id, milestoneId: action.milestoneId, today: todayIso() };
       } else {
         body = { kind: 'task.done', taskId: task.id, done: true, nextTaskId: uid('task') };
       }
-      if (!(await commitOp(body))) throw new Error('没记上，请重试');
+      if (!(await commitOp(body))) throw new Error(_t('没记上，请重试'));
     },
 
     logQuickWin: async (title, projectId = null, minutes = null) => {
@@ -114,7 +115,7 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
       });
       if (!committed) return;
       set((s) => ({ sandBurstTick: s.sandBurstTick + 1, celebrateTick: s.celebrateTick + 1 }));
-      get().showToast(minutes && minutes > 0 ? `已记下计划外产出，补记 ${minutes} 分钟专注` : '已记下计划外产出，计入今日完成');
+      get().showToast(minutes && minutes > 0 ? _t('已记下计划外产出，补记 {0} 分钟专注', [minutes]) : _t('已记下计划外产出，计入今日完成'));
     },
 
     toggleTaskDone: async (id) => {
@@ -126,7 +127,7 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
       set((s) => ({ sandBurstTick: s.sandBurstTick + 1, celebrateTick: s.celebrateTick + 1,
         lastRelease: committed.released.length && target.projectId
           ? { projectId: target.projectId, ids: committed.released.map(t => t.id) } : s.lastRelease }));
-      get().showToast(releasedMessage(target.title, '已完成', committed.released) ?? (target.personalTodoLane ? '临时待办已完成' : '已完成，已记录到项目与今日统计'));
+      get().showToast(releasedMessage(target.title, _t('已完成'), committed.released) ?? (target.personalTodoLane ? _t('临时待办已完成') : _t('已完成，已记录到项目与今日统计')));
     },
 
     moveTaskBoardStatus: async (id, boardStatus) => {
@@ -152,8 +153,8 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
       const nextCount = deferCountAfter(target, nextDue);
       get().showToast(
         nextCount > target.deferCount && nextCount >= 3
-          ? `已顺延（累计 ${nextCount} 次，建议拆分子步骤）`
-          : `截止日已改到 ${nextDue.slice(5)}`,
+          ? _t('已顺延（累计 {0} 次，建议拆分子步骤）', [nextCount])
+          : _t('截止日已改到 {0}', [nextDue.slice(5)]),
       );
     },
 
@@ -161,14 +162,14 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
       if (patch.projectId && get().tasks.find(t => t.id === id)?.projectId !== patch.projectId)
         requireOpenProject(patch.projectId);
       if (patch.waitingOn?.kind === 'task' && blockedWaitTargets(get().tasks, id).has(patch.waitingOn.id)) {
-        throw new Error('这项任务也在等当前任务，不能循环等待');
+        throw new Error(_t('这项任务也在等当前任务，不能循环等待'));
       }
       const { tasks, newlyDone, released } = applyTaskPatch(get().tasks, id, { ...patch, ...currentWaitFields(patch.waitingOn, get().tasks, get().projects) });
       const source = released.length ? tasks.find(t => t.id === id) : null;
       set((s) => ({ tasks, sandBurstTick: newlyDone ? s.sandBurstTick + 1 : s.sandBurstTick,
         lastRelease: source?.projectId ? { projectId: source.projectId, ids: released.map(t => t.id) } : s.lastRelease,
         celebrateTick: newlyDone ? s.celebrateTick + 1 : s.celebrateTick }));
-      if (released.length) get().showToast(releasedMessage(tasks.find(t => t.id === id)!.title, '已完成', released)!);
+      if (released.length) get().showToast(releasedMessage(tasks.find(t => t.id === id)!.title, _t('已完成'), released)!);
       await get().persist();
     },
 
@@ -176,9 +177,9 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
       const target = get().tasks.find((t) => t.id === id);
       if (!target) return false;
       const ok = await get().requestConfirm({
-        title: `删除任务「${target.title}」？`,
-        message: '子步骤会一并删除；已记录的专注时长保留在统计中。',
-        confirmLabel: '删除',
+        title: _t('删除任务「{0}」？', [target.title]),
+        message: _t('子步骤会一并删除；已记录的专注时长保留在统计中。'),
+        confirmLabel: _t('删除'),
         danger: true,
       });
       if (!ok) return false;
@@ -238,9 +239,9 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
       const target = get().tasks.find((t) => t.id === taskId);
       if (!target) return;
       const starters = [
-        { id: uid('sub'), title: '10 分钟启动：打开相关目录并列出要点', done: false },
-        { id: uid('sub'), title: '完成主体实现或最小可验证产出', done: false },
-        { id: uid('sub'), title: '核验结果并同步阶段状态', done: false },
+        { id: uid('sub'), title: _t('10 分钟启动：打开相关目录并列出要点'), done: false },
+        { id: uid('sub'), title: _t('完成主体实现或最小可验证产出'), done: false },
+        { id: uid('sub'), title: _t('核验结果并同步阶段状态'), done: false },
       ];
       set((s) => ({
         tasks: s.tasks.map((t) =>
@@ -250,7 +251,7 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
         ),
       }));
       await get().persist();
-      get().showToast('已拆分为 3 个子步骤');
+      get().showToast(_t('已拆分为 3 个子步骤'));
     },
 
     setTriageOpen: (open) => set({ triageOpen: open }),
@@ -265,8 +266,8 @@ export function createTaskActions(set: SetStore, get: GetStore, commitOp: Persis
       if (ids.length === 0) return;
       set((s) => ({ tasks: rescheduleTaskList(s.tasks, ids, dueDate) }));
       await get().persist();
-      const what = ids.length > 1 ? `${ids.length} 项` : '';
-      get().showToast(dueDate ? `已把${what}截止日改到 ${dueDate.slice(5)}` : `已去掉${what}截止日`);
+      const what = ids.length > 1 ? _t('{0} 项', [ids.length]) : '';
+      get().showToast(dueDate ? _t('已把{0}截止日改到 {1}', [what, dueDate.slice(5)]) : _t('已去掉{0}截止日', [what]));
     },
   };
 }

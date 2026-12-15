@@ -6,6 +6,7 @@ import type { NoteItem, NoteRef, Project, Task } from '../domain/types';
 import type { NavigationOrigin } from '../store/types';
 import { useSandglassStore } from '../store/useSandglassStore';
 
+import { t } from '../i18n';
 export function useNoteActions(note: NoteItem, project: Project | undefined, tasks: Task[], origin: NavigationOrigin, rowId: (offset: number, converted: boolean) => string) {
   const [last, setLast] = useState<NoteConversion | null>(null);
   const focusRow = useRef<number | null>(null);
@@ -35,7 +36,7 @@ export function useNoteActions(note: NoteItem, project: Project | undefined, tas
   function undo() {
     const store = useSandglassStore.getState();
     if (last && store.undoNoteConversion(last)) focusRow.current = last.offset;
-    else store.showToast('任务或原文已有变化，已保留当前内容');
+    else store.showToast(t('任务或原文已有变化，已保留当前内容'));
     setLast(null);
   }
 
@@ -43,9 +44,9 @@ export function useNoteActions(note: NoteItem, project: Project | undefined, tas
   const notice = last && tasks.includes(last.task) && todoLine(note.content, last.offset)?.line === last.converted && (
     <div role="status" className="mt-2 flex items-center gap-1.5 border-t border-[var(--hairline)] pt-2 text-[11.5px] text-[var(--ink-muted)]">
       <CircleCheck size={14} className="shrink-0 text-[var(--success)]" />
-      <span className="truncate">已转到 {project?.title ?? '临时待办'}{phase && ' › ' + phase.label}</span>
+      <span className="truncate">{t('已转到')} {project?.title ?? t('临时待办')}{phase && ' › ' + phase.label}</span>
       <button type="button" className="sg-link flex shrink-0 items-center gap-1 px-1 py-1" onClick={undo}>
-        <Undo2 size={13} />撤销
+        <Undo2 size={13} />{t('撤销')}
       </button>
     </div>
   );

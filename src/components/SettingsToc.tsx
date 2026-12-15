@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { motion, useReducedMotionConfig } from 'framer-motion';
 
+import { t } from '../i18n';
 type TocItem = { el: HTMLElement; label: string };
 
 /**
@@ -100,7 +101,7 @@ export function SettingsToc({ contentRef }: { contentRef: RefObject<HTMLElement 
   // 两种排法都渲染，由外层容器宽度决定显示哪一种（容器查询，和窗口宽度、侧栏宽度都对得上）
   return (
     <>
-      <nav aria-label="设置目录" className="-mx-1 mb-1 flex gap-1 overflow-x-auto pb-1 @min-[940px]:hidden">
+      <nav aria-label={t('设置目录')} className="-mx-1 mb-1 flex gap-1 overflow-x-auto pb-1 @min-[940px]:hidden">
         {items.map((it, i) => (
           <button
             key={it.label}
@@ -114,7 +115,7 @@ export function SettingsToc({ contentRef }: { contentRef: RefObject<HTMLElement 
           </button>
         ))}
       </nav>
-      <nav aria-label="设置目录" className="sticky top-1 hidden flex-col gap-0.5 pt-1 @min-[940px]:flex">
+      <nav aria-label={t('设置目录')} className="sticky top-1 hidden flex-col gap-0.5 pt-1 @min-[940px]:flex">
         {items.map((it, i) => (
           <button
             key={it.label}

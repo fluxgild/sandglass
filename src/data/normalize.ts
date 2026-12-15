@@ -4,6 +4,7 @@ import type { AppSettings, FocusSession, Milestone, NoteItem, NoteRef, Project, 
 import { isDeliverableLookaheadDays } from '../domain/types';
 import { formatIsoDate, parseIsoDate, shiftIso, todayIso } from '../utils/date';
 import { DEFAULT_SETTINGS } from './seed';
+import { isLocale } from '../i18n/types';
 import { MOTIF_LIST } from '../domain/motifs';
 import { normalizeProjectColor } from '../domain/projectColors';
 import { DEFAULT_PROJECT_TAGS, PROJECT_CATALOG_VERSION, normalizeTags, normalizeTemplates } from '../domain/projectTemplates';
@@ -13,6 +14,7 @@ import { currentWaitFields } from '../domain/waiting';
 import { archiveNoteTodos } from '../domain/noteLinks';
 import { migrateDeliverables, type StoredDeliverable } from '../domain/deliverables';
 
+import { t as _t } from '../i18n';
 function followUpDate(value: unknown): string | null {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && formatIsoDate(parseIsoDate(value)) === value ? value : null;
 }
@@ -21,7 +23,7 @@ function normalizeMilestone(m: Partial<Milestone>): Milestone {
   const endDate = m.date || todayIso();
   return {
     id: m.id || `ms-${Math.random().toString(36).slice(2, 8)}`,
-    title: m.title || '未命名阶段',
+    title: m.title || _t('未命名阶段'),
     startDate: m.startDate || shiftIso(endDate, -7),
     date: endDate,
     done: Boolean(m.done),
@@ -36,7 +38,7 @@ function normalizeProject(p: RawProject): Project {
   const earliestStart = milestones[0]?.startDate ?? shiftIso(todayIso(), -7);
   return {
     id: p.id || `proj-${Math.random().toString(36).slice(2, 8)}`,
-    title: p.title || '未命名项目',
+    title: p.title || _t('未命名项目'),
     description: p.description ?? '',
     stakeholder: p.stakeholder ?? '',
     tag: typeof p.tag === 'string' ? p.tag.trim().replace(/^#+/, '') : '',
@@ -68,7 +70,7 @@ function normalizeTask(t: Partial<Task>): Task {
   const waitingFor = typeof t.waitingFor === 'string' ? t.waitingFor.trim() || null : null;
   return {
     id: t.id || `task-${Math.random().toString(36).slice(2, 8)}`,
-    title: t.title || '未命名任务',
+    title: t.title || _t('未命名任务'),
     notes: t.notes ?? '',
     projectId: t.projectId ?? null,
     milestoneId: t.milestoneId ?? null,
@@ -106,7 +108,7 @@ function normalizeSession(s: Partial<FocusSession>): FocusSession {
     id: s.id || `fs-${Math.random().toString(36).slice(2, 8)}`,
     taskId: s.taskId ?? null,
     projectId: s.projectId ?? null,
-    taskTitle: s.taskTitle ?? '自由专注',
+    taskTitle: s.taskTitle ?? _t('自由专注'),
     // v2 早期存在的 'sprint' 模式已移除，统一并入番茄
     mode: s.mode === 'stopwatch' ? 'stopwatch' : 'pomodoro',
     durationMinutes: s.durationMinutes ?? 0,
@@ -203,6 +205,7 @@ export function normalizeSnapshot(snapshot: RawSnapshot): SandglassSnapshot {
       ]),
       projectTemplates: normalizeTemplates(rawSettings.projectTemplates, migrateCatalog),
       nav: normalizeNav(rawSettings.nav),
+      locale: isLocale(rawSettings.locale) ? rawSettings.locale : DEFAULT_SETTINGS.locale,
     },
   };
 }

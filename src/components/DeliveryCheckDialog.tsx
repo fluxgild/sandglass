@@ -14,6 +14,7 @@ import { captureDelivery, cleanCopies, fileStamp, targetFor } from '../platform/
 import { materialMessage } from '../platform/materials';
 import { useSandglassStore } from '../store/useSandglassStore';
 
+import { t } from '../i18n';
 export function DeliveryCheckDialog() {
   const check = useSandglassStore(s => s.deliveryCheck);
   const closeCheck = useSandglassStore(s => s.closeDeliveryCheck);
@@ -28,11 +29,11 @@ export function DeliveryCheckDialog() {
   }
   if (card && project && check?.transition) {
     const reject = check.transition === 'rework';
-    const title = reject ? '退回修改' : '再次提交';
+    const title = reject ? t('退回修改') : t('再次提交');
     return <TransitionNote key={card.id + check.transition} project={project} card={card} reject={reject} title={title} close={close} />;
   }
   return <Dialog open={!!card} onClose={dismiss} size={card?.materialRefs.length || check?.history ? 'lg' : 'sm'}
-    containFocus ariaLabel={check?.history ? '交付清单' : '确认交付'}>
+    containFocus ariaLabel={check?.history ? t('交付清单') : t('确认交付')}>
     {project && card && (check?.history
       ? <DeliveryHistory key={card.id} project={project} card={card} notes={notes} close={close}
           onTimeline={recordId => {
@@ -50,13 +51,13 @@ function TransitionNote({ project, card, reject, title, close }: {
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const label = reject ? '退回原因' : '修改说明';
+  const label = reject ? t('退回原因') : t('修改说明');
   const initial = useRef(card);
   async function save() {
     setSaving(true);
     try {
       const store = useSandglassStore.getState();
-      if (initial.current.statusHistory !== card.statusHistory) throw new Error('交付状态已变更，请关闭后重新核对');
+      if (initial.current.statusHistory !== card.statusHistory) throw new Error(t('交付状态已变更，请关闭后重新核对'));
       await store.updateDeliverable(project.id, card.id, { status: reject ? 'rework' : 'review', transitionNote: note.trim() });
       close();
     } catch (e) {
@@ -67,15 +68,15 @@ function TransitionNote({ project, card, reject, title, close }: {
   return <Dialog open onClose={() => { if (!saving) close(); }} size="sm" containFocus ariaLabel={title}>
     <form className="space-y-4 overflow-y-auto p-5" onSubmit={e => { e.preventDefault(); if (!saving) void save(); }}>
       <div><div className="sg-label">{project.title}</div><h2 className="mt-1 break-words font-semibold">{title} · {card.title}</h2></div>
-      <div className="text-xs">{label}（选填）
+      <div className="text-xs">{label}{t('（选填）')}
         <MarkdownField label={label} rows={3} maxLength={2000} disabled={saving} autoFocus
           value={note} onChange={setNote} className="mt-2 text-sm"
-          placeholder={reject ? '哪里需要调整？' : '这次改了什么？'} />
+          placeholder={reject ? t('哪里需要调整？') : t('这次改了什么？')} />
       </div>
       {error && <p role="alert" className="text-xs text-[var(--danger)]">{error}</p>}
       <div className="flex justify-end gap-3 text-xs">
-        <button type="button" className="sg-link" onClick={close} disabled={saving}>取消</button>
-        <button type="submit" className="px-btn-primary rounded-[var(--radius-btn)] bg-[var(--accent)] px-3 py-2" disabled={saving}>{saving ? '保存中…' : title}</button>
+        <button type="button" className="sg-link" onClick={close} disabled={saving}>{t('取消')}</button>
+        <button type="submit" className="px-btn-primary rounded-[var(--radius-btn)] bg-[var(--accent)] px-3 py-2" disabled={saving}>{saving ? t('保存中…') : title}</button>
       </div>
     </form>
   </Dialog>;
@@ -170,7 +171,7 @@ function CheckBody({ project, card, notes, operation, close, initial }: {
       created = captured.created;
       if (controller.signal.aborted) throw 'cancelled';
       if (get().projects.find(p => p.id === project.id) !== project || get().notes !== notes)
-        throw new Error('项目或笔记有变化，请重新核对');
+        throw new Error(t('项目或笔记有变化，请重新核对'));
       await get().updateDeliverable(project.id, card.id, {
         status: 'delivered', confirmIncomplete: true,
         criteria: verified.size ? card.criteria.map(c => ({ id: c.id, title: c.title, checked: !!c.checkedOn || verified.has(c.id) })) : undefined,
@@ -182,7 +183,7 @@ function CheckBody({ project, card, notes, operation, close, initial }: {
     } catch (err) {
       if (created.length) {
         const keep = retainedFiles(get().projects.flatMap(p => p.deliverables));
-        await cleanCopies(created.filter(hash => !keep.has(hash))).catch(() => get().showToast('未能回收临时副本，可在设置中清理'));
+        await cleanCopies(created.filter(hash => !keep.has(hash))).catch(() => get().showToast(t('未能回收临时副本，可在设置中清理')));
       }
       setFailure(err instanceof Error ? err.message : materialMessage(err));
       if (err !== 'cancelled') setAttempt(n => n + 1);
@@ -199,15 +200,15 @@ function CheckBody({ project, card, notes, operation, close, initial }: {
           <span className="h-2 w-2 shrink-0 rounded-[var(--radius-dot)]" style={{ background: project.color }} />
           <span className="truncate">{project.title}{stage && ' / ' + stage.title}</span>
         </div>
-        <h2 className="mt-1 break-words text-sm font-semibold">{again ? '再次交付' : '确认交付'}「{card.title}」</h2>
+        <h2 className="mt-1 break-words text-sm font-semibold">{again ? t('再次交付') : t('确认交付')}「{card.title}」</h2>
       </div>
       <DeliveryClose disabled={busy} close={close} />
     </div>
     <fieldset disabled={busy || stale} className="@container min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto px-5 pb-4 text-xs">
       {!!unchecked.length && <div>
         {open.length ? <p className="flex items-center gap-1.5 text-[var(--warning)]"><AlertTriangle size={13} />
-          还有 {open.length} 条验收条件没勾，直接交付会保留未勾选状态
-        </p> : <p className="text-[var(--success)]">已核对全部条件，确认交付时保存</p>}
+          {t('还有 {0} 条验收条件没勾，直接交付会保留未勾选状态', [open.length])}
+        </p> : <p className="text-[var(--success)]">{t('已核对全部条件，确认交付时保存')}</p>}
         {unchecked.map(c => <button type="button" role="checkbox" aria-checked={verified.has(c.id)} key={c.id}
           onClick={() => setVerified(prev => toggled(prev, c.id))}
           className="mt-1 flex w-full items-center gap-2 py-1 text-left text-[var(--ink-secondary)]">
@@ -216,14 +217,14 @@ function CheckBody({ project, card, notes, operation, close, initial }: {
       </div>}
       {!!materials.length && <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold">选择本次定稿{card.criteria.length ? ' · 验收条件 ' + (card.criteria.length - open.length) + '/' + card.criteria.length : ''}</span>
-          {compare && <Segmented label="材料视图" value={layout} onChange={setLayout}
-            options={[{ key: 'list', label: '清单' }, { key: 'grid', label: '并排对照' }]} />}
+          <span className="font-semibold">{t('选择本次定稿')}{card.criteria.length ? t(' · 验收条件 ') + (card.criteria.length - open.length) + '/' + card.criteria.length : ''}</span>
+          {compare && <Segmented label={t('材料视图')} value={layout} onChange={setLayout}
+            options={[{ key: 'list', label: '清单' }, { key: 'grid', label: t('并排对照') }]} />}
         </div>
-        {duplicate && <p className="mb-2 text-[11.5px] text-[var(--ink-secondary)]">文件同名，请核对所在目录或预览画面</p>}
+        {duplicate && <p className="mb-2 text-[11.5px] text-[var(--ink-secondary)]">{t('文件同名，请核对所在目录或预览画面')}</p>}
         <div className={'grid gap-2 ' + (grid ? 'grid-cols-2 @max-[440px]:grid-cols-1' : 'grid-cols-1')}>
           {materials.map(m => <DeliveryChoice key={m.id} projectId={project.id} m={m} grid={grid}
-            stamp={desktop ? stamps.get(m.id) : '仅记引用'} selected={picked.has(m.id)} kept={kept.has(m.id)}
+            stamp={desktop ? stamps.get(m.id) : t('仅记引用')} selected={picked.has(m.id)} kept={kept.has(m.id)}
             pick={() => {
               setPicked(prev => toggled(prev, m.id));
               if (kept.has(m.id)) setKept(prev => toggled(prev, m.id));
@@ -232,32 +233,32 @@ function CheckBody({ project, card, notes, operation, close, initial }: {
         </div>
       </div>}
       {!!related.length && <div className="space-y-1">
-        <p className="font-semibold">验收笔记</p>
+        <p className="font-semibold">{t('验收笔记')}</p>
         {related.map(n => <button type="button" key={n.id} role="checkbox" aria-checked={noteIds.has(n.id)}
           onClick={() => setNoteIds(prev => toggled(prev, n.id))} className="flex w-full items-center gap-2 py-1 text-left">
-          <Mark checked={noteIds.has(n.id)} /><NotebookPen size={13} /><span className="truncate">{n.title || '未命名笔记'}</span>
+          <Mark checked={noteIds.has(n.id)} /><NotebookPen size={13} /><span className="truncate">{n.title || t('未命名笔记')}</span>
         </button>)}
       </div>}
-      <div className="font-semibold">验收说明
-        <MarkdownField label="验收说明" value={note} onChange={setNote} disabled={busy || stale}
-          placeholder="选填，例如确认的版本、交付去向或遗留事项" className="mt-1.5 text-xs" />
+      <div className="font-semibold">{t('验收说明')}
+        <MarkdownField label={t('验收说明')} value={note} onChange={setNote} disabled={busy || stale}
+          placeholder={t('选填，例如确认的版本、交付去向或遗留事项')} className="mt-1.5 text-xs" />
       </div>
       {!!materials.length && <p className="text-[11.5px] leading-relaxed text-[var(--ink-muted)]">{kept.size
-        ? '副本留在本机，普通备份和导出只含清单。可在设置单独备份，删除时另行确认清理。'
-        : '默认只记引用。原件更改或移走后，未留副本的文件无法还原。'}</p>}
+        ? t('副本留在本机，普通备份和导出只含清单。可在设置单独备份，删除时另行确认清理。')
+        : t('默认只记引用。原件更改或移走后，未留副本的文件无法还原。')}</p>}
     </fieldset>
-    {stale && <div role="alert" className="px-5 pb-2 text-xs text-[var(--danger)]">交付状态、验收条件或材料已变更，请关闭后重新核对</div>}
+    {stale && <div role="alert" className="px-5 pb-2 text-xs text-[var(--danger)]">{t('交付状态、验收条件或材料已变更，请关闭后重新核对')}</div>}
     {!stale && failure && <div role="alert" className="px-5 pb-2 text-xs text-[var(--danger)]">{failure}
-      {!!files.length && desktop && <button type="button" className="sg-link ml-2" disabled={waiting} onClick={() => void confirm(true)}>全部只记引用并交付</button>}
+      {!!files.length && desktop && <button type="button" className="sg-link ml-2" disabled={waiting} onClick={() => void confirm(true)}>{t('全部只记引用并交付')}</button>}
     </div>}
     <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--hairline)] px-5 py-3 text-xs">
-      <span role="status" className="mr-auto text-[var(--ink-muted)] @max-[380px]:basis-full">{busy ? '正在核对定稿…' : materials.length ?
-        '定稿 ' + selected.length + ' 份 · ' + (kept.size ? '副本 ' + deliverySize(size) : '不留副本') : ''}</span>
+      <span role="status" className="mr-auto text-[var(--ink-muted)] @max-[380px]:basis-full">{busy ? t('正在核对定稿…') : materials.length ?
+        t('定稿 ') + selected.length + t(' 份 · ') + (kept.size ? t('副本 ') + deliverySize(size) : t('不留副本')) : ''}</span>
       <button type="button" onClick={() => busy ? operation.current?.abort() : close()} className="rounded-[var(--radius-btn)] px-3 py-1.5 hover:bg-[var(--bg-hover)]">
-        {busy ? '停止核对' : open.length ? '返回核对' : '取消'}
+        {busy ? t('停止核对') : open.length ? t('返回核对') : t('取消')}
       </button>
       <button type="submit" disabled={busy || waiting || stale} className="px-btn-primary rounded-[var(--radius-btn)] bg-[var(--accent)] px-3 py-1.5 disabled:opacity-50">
-        {failure ? '重试交付' : '确认交付'}
+        {failure ? t('重试交付') : t('确认交付')}
       </button>
     </div>
   </form>;

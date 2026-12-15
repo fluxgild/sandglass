@@ -7,6 +7,7 @@ import { formatHoursShort } from '../utils/date';
  * 当天的结果每次保存时记成一条日结（dayGrades），过去的日子只读日结。
  */
 
+import { t as _t } from '../i18n';
 const PRIORITY_WEIGHT: Record<TaskPriority, number> = { high: 2, medium: 1, low: 0.5 };
 /** 交付物往前走一步：名次变大。返工和推进中同级，从待验收退回返工不算 */
 const STATUS_RANK: Record<DeliverableStatus, number> = { not_started: 0, in_progress: 1, rework: 1, review: 2, delivered: 3 };
@@ -14,7 +15,7 @@ const WEIGHTS = { effort: 0.4, completion: 0.35, progress: 0.25 };
 /** 「完成」的分母至少按 3 件中优先级算：排 1 件做 1 件拿不满 */
 const MIN_PLANNED_WEIGHT = 3;
 
-export const GRADE_THRESHOLDS = 'S ≥ 85 · A ≥ 65 · B ≥ 40 · 其余 C';
+export const GRADE_THRESHOLDS = _t('S ≥ 85 · A ≥ 65 · B ≥ 40 · 其余 C');
 
 const letterOf = (score: number): GradeLetter => (score >= 85 ? 'S' : score >= 65 ? 'A' : score >= 40 ? 'B' : 'C');
 const weightOf = (tasks: Task[]) => tasks.reduce((sum, t) => sum + PRIORITY_WEIGHT[t.priority], 0);
@@ -24,19 +25,19 @@ function progressOf(date: string, done: Task[], projects: Project[]): Pick<DayGr
   for (const p of projects) {
     for (const d of p.deliverables) {
       const moved = d.statusHistory.find((h, i) => i > 0 && h.date === date && STATUS_RANK[h.status] > STATUS_RANK[d.statusHistory[i - 1].status]);
-      if (moved) return { progress: 1, progressNote: moved.status === 'delivered' ? `交付「${d.title}」已交付` : `交付「${d.title}」进入${DELIVERABLE_STATUS_LABEL[moved.status]}` };
+      if (moved) return { progress: 1, progressNote: moved.status === 'delivered' ? _t('交付「{0}」已交付', [d.title]) : _t('交付「{0}」进入{1}', [d.title, DELIVERABLE_STATUS_LABEL[moved.status]]) };
     }
   }
   for (const p of projects) {
     for (const d of p.deliverables) {
       const checked = d.criteria.find((c) => c.checkedOn === date);
-      if (checked) return { progress: 1, progressNote: `勾掉验收条件「${checked.title}」` };
+      if (checked) return { progress: 1, progressNote: _t('勾掉验收条件「{0}」', [checked.title]) };
     }
   }
   const focus = done.find((t) => t.isFocus);
-  if (focus) return { progress: 1, progressNote: `完成主推任务「${focus.title}」` };
+  if (focus) return { progress: 1, progressNote: _t('完成主推任务「{0}」', [focus.title]) };
   const phased = done.find((t) => t.milestoneId);
-  if (phased) return { progress: 0.5, progressNote: `完成阶段任务「${phased.title}」` };
+  if (phased) return { progress: 0.5, progressNote: _t('完成阶段任务「{0}」', [phased.title]) };
   return { progress: 0, progressNote: '' };
 }
 
@@ -86,11 +87,11 @@ export function gradeTerms(g: DayGrade): GradeTerm[] {
   return [
     {
       key: 'effort',
-      label: '投入',
+      label: _t('投入'),
       weight: share(WEIGHTS.effort),
       value: Math.min(1, g.focusMinutes / g.goalMinutes),
-      text: `${formatHoursShort(g.focusMinutes)} / 每日目标 ${formatHoursShort(g.goalMinutes)}`,
-      detail: g.manualMinutes > 0 ? `含补记 ${g.manualMinutes} 分钟` : '',
+      text: _t('{0} / 每日目标 {1}', [formatHoursShort(g.focusMinutes), formatHoursShort(g.goalMinutes)]),
+      detail: g.manualMinutes > 0 ? _t('含补记 {0} 分钟', [g.manualMinutes]) : '',
     },
     counted
       ? {
@@ -98,16 +99,16 @@ export function gradeTerms(g: DayGrade): GradeTerm[] {
           label: '完成',
           weight: share(WEIGHTS.completion),
           value: g.doneWeight / g.plannedWeight,
-          text: `今天要做 ${g.planned} 项，完成 ${g.done} 项`,
-          detail: weighted ? `按优先级折算 ${fmt(g.doneWeight)} / ${fmt(g.plannedWeight)}：高算 2 项、低算半项，不足 3 项按 3 项` : '',
+          text: _t('今天要做 {0} 项，完成 {1} 项', [g.planned, g.done]),
+          detail: weighted ? _t('按优先级折算 {0} / {1}：高算 2 项、低算半项，不足 3 项按 3 项', [fmt(g.doneWeight), fmt(g.plannedWeight)]) : '',
         }
-      : { key: 'completion', label: '完成', weight: null, value: 0, text: '今天没排任务，这项不算，比重分给另外两项', detail: '' },
+      : { key: 'completion', label: '完成', weight: null, value: 0, text: _t('今天没排任务，这项不算，比重分给另外两项'), detail: '' },
     {
       key: 'progress',
-      label: '推进',
+      label: _t('推进'),
       weight: share(WEIGHTS.progress),
       value: g.progress,
-      text: g.progressNote || '还没有推进交付物、勾验收条件或完成主推任务',
+      text: g.progressNote || _t('还没有推进交付物、勾验收条件或完成主推任务'),
       detail: '',
     },
   ];

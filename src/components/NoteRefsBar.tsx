@@ -10,6 +10,7 @@ import { Select, type SelectOption } from './Select';
  * 笔记的「关联」行：把笔记挂到所属项目的阶段 / 任务 / 交付物上（可多选）。
  * 反向在任务弹窗、阶段页与阶段汇报里都能看到这篇笔记。
  */
+import { t } from '../i18n';
 export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }: {
   note: NoteItem; onOpenDeliverable: (id: string) => void; returnId?: string; returnButton: React.Ref<HTMLButtonElement>;
 }) {
@@ -57,19 +58,19 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
   const pickable = projects.filter((p) => p.status !== 'done' || p.id === note.projectId);
   const grouped = pickable.some((p) => p.status === 'done');
   const projectOptions: SelectOption[] = [
-    { value: '', label: '不关联项目' },
+    { value: '', label: t('不关联项目') },
     ...pickable.map((p) => ({
       value: p.id,
       label: p.title,
       dot: p.color,
-      group: grouped ? (p.status === 'done' ? '已归档' : '项目') : undefined,
+      group: grouped ? (p.status === 'done' ? t('已归档') : t('项目')) : undefined,
     })),
   ];
   const projectPicker = (
     <>
-      <span className="sg-label mr-0.5">项目</span>
+      <span className="sg-label mr-0.5">{t('项目')}</span>
       <Select
-        ariaLabel="笔记所属项目"
+        ariaLabel={t('笔记所属项目')}
         variant="pill"
         value={note.projectId ?? ''}
         options={projectOptions}
@@ -79,7 +80,7 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
           // 关联只在同一项目内有意义：换项目时清掉旧项目的关联
           const hadRefs = note.refs.length > 0 || note.content.includes('](#sg/');
           void updateNote(note.id, { projectId: id || null });
-          if (hadRefs) showToast('已换项目，原来的关联已清除');
+          if (hadRefs) showToast(t('已换项目，原来的关联已清除'));
         }}
       />
     </>
@@ -89,7 +90,7 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
     return (
       <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
         {projectPicker}
-        <span className="ml-1">选择所属项目后，可以把这篇笔记关联到它的阶段、任务或交付物。</span>
+        <span className="ml-1">{t('选择所属项目后，可以把这篇笔记关联到它的阶段、任务或交付物。')}</span>
       </div>
     );
   }
@@ -105,10 +106,10 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
     <div className="mb-3 flex max-h-36 flex-wrap items-center gap-1.5" style={{ overflowY: expanded && !open ? 'auto' : undefined }}>
       {projectPicker}
       <span aria-hidden="true" className="mx-1.5 h-3.5 w-px" style={{ background: 'var(--hairline-strong)' }} />
-      <span className="sg-label mr-1">关联</span>
+      <span className="sg-label mr-1">{t('关联')}</span>
       {resolved.length === 0 && (
         <span className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-          还没关联——挂到阶段 / 任务 / 交付物上，复盘和阶段汇报会自动带上它
+          {t('还没关联——挂到阶段 / 任务 / 交付物上，复盘和阶段汇报会自动带上它')}
         </span>
       )}
       {visible.map(({ ref, label }) => (
@@ -118,7 +119,7 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
           ) : ref.kind === 'deliverable' ? (
             <button type="button" tabIndex={0} className="inline-flex min-w-0 items-center gap-1 text-xs text-[var(--accent-ink)]"
               ref={returnId === ref.id ? returnButton : undefined} onClick={() => onOpenDeliverable(ref.id)}>
-              <span className="shrink-0">服务于</span> <DeliverableChip label={label} />{ref.evidence && <span className="shrink-0">· 验收依据</span>}
+              <span className="shrink-0">{t('服务于')}</span> <DeliverableChip label={label} />{ref.evidence && <span className="shrink-0">{t('· 验收依据')}</span>}
             </button>
           ) : (
             <TaskChip label={label} />
@@ -126,7 +127,7 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
           <button
             type="button"
             onClick={() => toggle(ref)}
-            aria-label={`取消关联：${label}`}
+            aria-label={t('取消关联：{0}', [label])}
             className="ml-0.5 rounded p-0.5 opacity-40 transition-opacity hover:bg-[var(--bg-hover)] group-hover:opacity-100"
             style={{ color: 'var(--ink-muted)' }}
           >
@@ -137,9 +138,9 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
 
       {resolved.length > 2 && (
         <button type="button" className="sg-link h-6 px-1 text-xs" aria-expanded={expanded}
-          aria-label={expanded ? '收起关联' : '显示其余 ' + (resolved.length - 2) + ' 项关联'}
+          aria-label={expanded ? t('收起关联') : t('显示其余 ') + (resolved.length - 2) + t(' 项关联')}
           onClick={() => setExpanded(!expanded)}>
-          {expanded ? '收起' : '+' + (resolved.length - 2)}
+          {expanded ? t('收起') : '+' + (resolved.length - 2)}
         </button>
       )}
       {project && <div ref={panelRef} className="relative">
@@ -152,12 +153,12 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
           style={{ color: 'var(--accent-ink)' }}
         >
           <Plus size={12} />
-          关联
+          {t('关联')}
         </button>
         {open && (
           <div
             role="dialog"
-            aria-label="选择要关联的阶段、交付物或任务"
+            aria-label={t('选择要关联的阶段、交付物或任务')}
             className={`absolute top-8 z-30 ${alignRight ? 'right-0' : 'left-0'} flex max-h-[360px] w-[320px] flex-col rounded-[var(--radius-lg)] p-2`}
             style={{ background: 'var(--bg-popover)', border: '1px solid var(--hairline-strong)', boxShadow: 'var(--shadow-float)' }}
           >
@@ -165,7 +166,7 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`在「${project.title}」里搜索`}
+              placeholder={t('在「{0}」里搜索', [project.title])}
               className="mb-1.5 rounded-[var(--radius-sm)] px-2 py-1.5 text-xs outline-none"
             />
             <div className="min-h-0 flex-1 overflow-y-auto">
@@ -202,7 +203,7 @@ export function NoteRefsBar({ note, onOpenDeliverable, returnId, returnButton }:
               )}
               {groups.every((g) => g.items.length === 0) && (
                 <p className="px-1.5 py-3 text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  没有匹配的阶段、交付物或任务
+                  {t('没有匹配的阶段、交付物或任务')}
                 </p>
               )}
             </div>

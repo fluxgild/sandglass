@@ -21,6 +21,7 @@ import { useSandglassStore } from '../../store/useSandglassStore';
 import type { NavigationOrigin } from '../../store/types';
 import { displayUrl, openMaterial } from './shared';
 
+import { t as _t } from '../../i18n';
 const iconButton = 'shrink-0 rounded-[var(--radius-sm)] p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-hover)]';
 const item = 'flex min-w-0 items-center gap-2 py-1 text-[12.5px]';
 const mmdd = (iso: string) => iso.slice(5);
@@ -40,7 +41,7 @@ function Part({ label, action, children }: { label: string; action?: ReactNode; 
 }
 
 function EvidenceTag() {
-  return <span className="shrink-0 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-1.5 text-[10.5px] leading-[18px] text-[var(--accent-ink)]">依据</span>;
+  return <span className="shrink-0 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-1.5 text-[10.5px] leading-[18px] text-[var(--accent-ink)]">{_t('依据')}</span>;
 }
 
 export function DeliverableCard({ project, item: d, tasks, work, waiting, target, edit, panoramaOrigin }: {
@@ -96,13 +97,13 @@ export function DeliverableCard({ project, item: d, tasks, work, waiting, target
     store().openDeliveryCheck(project.id, d.id, history, history ? undefined : picked);
   };
   const editLink = (part: 'materials' | 'criteria', empty: boolean) => (
-    <button type="button" className="sg-link text-[11px]" onClick={e => edit(part, e.currentTarget)}>{empty ? '添加' : '编辑'}</button>
+    <button type="button" className="sg-link text-[11px]" onClick={e => edit(part, e.currentTarget)}>{empty ? _t('添加') : _t('编辑')}</button>
   );
   const summary = [
-    counted.length ? `任务 ${counted.filter(t => t.done).length}/${counted.length}` : '',
-    !showFiles && d.criteria.length ? `条件 ${checked}/${d.criteria.length}` : '',
-    waiters.length ? `${waiters.length} 项在等` : '',
-    !showFiles && materials.length ? `材料 ${materials.length}` : '',
+    counted.length ? _t('任务 {0}/{1}', [counted.filter(t => t.done).length, counted.length]) : '',
+    !showFiles && d.criteria.length ? _t('条件 {0}/{1}', [checked, d.criteria.length]) : '',
+    waiters.length ? _t('{0} 项在等', [waiters.length]) : '',
+    !showFiles && materials.length ? _t('材料 {0}', [materials.length]) : '',
     d.targetDate ? mmdd(d.targetDate) : '',
   ].filter(Boolean).join(' · ');
 
@@ -118,28 +119,28 @@ export function DeliverableCard({ project, item: d, tasks, work, waiting, target
         {summary && <span className={'font-mono-num text-[11px] text-[var(--ink-muted)] @max-[540px]:order-last @max-[540px]:basis-full' +
           (panoramaOrigin ? '' : ' @max-[540px]:pl-5')}>{summary}</span>}
         {blocked?.waitingOn && <button type="button" className="inline-flex max-w-40 items-center gap-1 text-[11px] text-[var(--danger)] hover:underline @max-[540px]:order-last"
-          title={blocked.title + ' · 等返工 · ' + blocked.waitingFor} data-source={'blocked-' + blocked.id}
+          title={blocked.title + _t(' · 等返工 · ') + blocked.waitingFor} data-source={'blocked-' + blocked.id}
           onClick={() => store().openDeliverable(blocked.waitingOn!.projectId, blocked.waitingOn!.id, origin('blocked-' + blocked.id))}>
-          <StatusMark status="blocked" size={12} /><span className="truncate">受阻 · {blocked.waitingFor}</span>
+          <StatusMark status="blocked" size={12} /><span className="truncate">{_t('受阻 ·')} {blocked.waitingFor}</span>
         </button>}
         {(!!d.records?.length || d.status === 'delivered') && <button type="button"
-          aria-label={'交付清单：' + d.title} className="sg-link text-xs"
-          onClick={e => check(e.currentTarget, true)}>查看定稿{d.records && d.records.length > 1 ? ' · ' + d.records.length : ''}</button>}
-        <button type="button" aria-label={'交付历程：' + d.title} className="sg-link text-xs"
+          aria-label={_t('交付清单：') + d.title} className="sg-link text-xs"
+          onClick={e => check(e.currentTarget, true)}>{_t('查看定稿')}{d.records && d.records.length > 1 ? ' · ' + d.records.length : ''}</button>}
+        <button type="button" aria-label={_t('交付历程：') + d.title} className="sg-link text-xs"
           onClick={e => { e.currentTarget.focus({ preventScroll: true }); store().showTimeline({ projectId: project.id, cardId: d.id }); }}>历程</button>
-        <Select ref={status} ariaLabel={'交付物验收状态：' + d.title} variant="chip" value={d.status} options={DELIVERABLE_OPTIONS}
+        <Select ref={status} ariaLabel={_t('交付物验收状态：') + d.title} variant="chip" value={d.status} options={DELIVERABLE_OPTIONS}
           onChange={value => void store().chooseDeliverableStatus(project.id, d.id, value, picked)} />
         {canReview && !showFiles && <button type="button"
-          aria-label={'验收交付物：' + d.title} className="sg-link text-xs"
-          onClick={e => check(e.currentTarget)}>验收</button>}
+          aria-label={_t('验收交付物：') + d.title} className="sg-link text-xs"
+          onClick={e => check(e.currentTarget)}>{_t('验收')}</button>}
       </div>
 
       {(expanded || showFiles) && <div className="py-1.5">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="sg-label">{canReview && showFiles ? '选择定稿' : d.status === 'delivered' ? '当前材料' : '交付材料'}</span>
+          <span className="sg-label">{canReview && showFiles ? _t('选择定稿') : d.status === 'delivered' ? _t('当前材料') : _t('交付材料')}</span>
           {compare && <button type="button" className="sg-link ml-auto inline-flex items-center gap-1 text-xs"
             aria-pressed={grid} onClick={() => setGrid(!grid)}>
-            {grid ? <><List size={14}/>返回清单</> : <><Columns2 size={14}/>并排对照</>}
+            {grid ? <><List size={14}/>{_t('返回清单')}</> : <><Columns2 size={14}/>{_t('并排对照')}</>}
           </button>}
           {expanded && editLink('materials', !materials.length)}
         </div>
@@ -165,20 +166,20 @@ export function DeliverableCard({ project, item: d, tasks, work, waiting, target
             ))}
         </div>
         {compact && <button type="button" onClick={() => setExpanded(true)} className="sg-link mt-2 text-xs">
-          查看其余 {materials.length - visibleMaterials.length} 份材料
+          {_t('查看其余')} {materials.length - visibleMaterials.length} {_t('份材料')}
         </button>}
         {canReview && showFiles && <div className="mt-2 flex items-center justify-between gap-2 text-xs">
           <button type="button" className="sg-link" onClick={() => setExpanded(!expanded)}>
-            {d.criteria.length ? '验收条件 ' + checked + '/' + d.criteria.length : '交付详情'}
+            {d.criteria.length ? _t('验收条件 ') + checked + '/' + d.criteria.length : _t('交付详情')}
           </button>
-          {!!picked?.length && <span className="ml-auto text-[var(--ink-muted)]">已选 {picked.length} 份</span>}
+          {!!picked?.length && <span className="ml-auto text-[var(--ink-muted)]">{_t('已选 {0} 份', [picked.length])}</span>}
           <button type="button" className="px-btn-primary rounded-[var(--radius-btn)] bg-[var(--accent)] px-3 py-2 font-semibold"
-            aria-label={'验收交付物：' + d.title} onClick={e => check(e.currentTarget)}>验收交付</button>
+            aria-label={_t('验收交付物：') + d.title} onClick={e => check(e.currentTarget)}>{_t('验收交付')}</button>
         </div>}
       </div>}
       {expanded && (
-        <div id={region} role="region" aria-label={d.title + '验收'} className="space-y-3 pb-2 pl-5 pt-1.5">
-          <Part label={d.criteria.length ? `验收条件 ${checked}/${d.criteria.length}` : '验收条件'} action={editLink('criteria', !d.criteria.length)}>
+        <div id={region} role="region" aria-label={d.title + _t('验收')} className="space-y-3 pb-2 pl-5 pt-1.5">
+          <Part label={d.criteria.length ? _t('验收条件 {0}/{1}', [checked, d.criteria.length]) : _t('验收条件')} action={editLink('criteria', !d.criteria.length)}>
             {d.criteria.map(c => (
               <button type="button" role="checkbox" aria-checked={!!c.checkedOn} key={c.id} className={item + ' w-full text-left'}
                 onClick={() => write({ criteria: d.criteria.map(x => ({ id: x.id, title: x.title, checked: x.id === c.id ? !x.checkedOn : !!x.checkedOn })) })}>
@@ -190,14 +191,14 @@ export function DeliverableCard({ project, item: d, tasks, work, waiting, target
           </Part>
 
           {relatedTasks.length + relatedNotes.length > 0 && (
-            <Part label="相关任务和笔记">
+            <Part label={_t('相关任务和笔记')}>
               {relatedTasks.map(t => (
                 <div key={t.id} className={item}>
                   {panoramaOrigin && !waiters.includes(t) && <TaskCheck task={t} />}
                   <button type="button" className={itemButton} data-source={t.id} onClick={() => store().openTaskDialog({ taskId: t.id, origin: origin(t.id) })}>
                     {(!panoramaOrigin || waiters.includes(t)) && <StatusMark status={t.boardStatus} />}
                     <span className={'min-w-0 truncate' + (t.done ? ' text-[var(--ink-muted)] line-through' : '')}>{t.title}</span>
-                    {waiters.includes(t) && <span className="sg-chip text-[10.5px]">在等它</span>}
+                    {waiters.includes(t) && <span className="sg-chip text-[10.5px]">{_t('在等它')}</span>}
                     {t.projectId !== project.id && <span className="text-[11px] text-[var(--ink-muted)]">{projects.find(p => p.id === t.projectId)?.title}</span>}
                   </button>
                 </div>
@@ -206,7 +207,7 @@ export function DeliverableCard({ project, item: d, tasks, work, waiting, target
                 <div key={n.id} className={item}>
                   <button type="button" className={itemButton} data-source={n.id} onClick={() => store().openNote(n.id, origin(n.id))}>
                     <NotebookPen size={14} className="shrink-0 text-[var(--ink-muted)]" />
-                    <span className="min-w-0 truncate">{n.title || '未命名笔记'}</span>
+                    <span className="min-w-0 truncate">{n.title || _t('未命名笔记')}</span>
                   </button>
                   {isNoteEvidence(n, d.id) && <EvidenceTag />}
                 </div>
@@ -214,21 +215,21 @@ export function DeliverableCard({ project, item: d, tasks, work, waiting, target
             </Part>
           )}
 
-          <Part label="交付结果">
-            <MarkdownField label="交付结果" value={d.outcomeNote} className="mt-1 text-xs"
-              onChange={outcomeNote => write({ outcomeNote })} placeholder="量化结果、验收反馈或交付去向" />
+          <Part label={_t('交付结果')}>
+            <MarkdownField label={_t('交付结果')} value={d.outcomeNote} className="mt-1 text-xs"
+              onChange={outcomeNote => write({ outcomeNote })} placeholder={_t('量化结果、验收反馈或交付去向')} />
           </Part>
 
           <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
             {d.status === 'delivered' && (
               <>
-                <span>{deliveredOn ? mmdd(deliveredOn) + ' ' : ''}确认交付{evidence ? ` · 验收依据 ${evidence} 项` : ''}</span>
-                {project.status !== 'done' && <button type="button" className="sg-link text-[11px]" onClick={e => check(e.currentTarget)}>再次交付</button>}
+                <span>{deliveredOn ? mmdd(deliveredOn) + ' ' : ''}{_t('确认交付')}{evidence ? _t(' · 验收依据 {0} 项', [evidence]) : ''}</span>
+                {project.status !== 'done' && <button type="button" className="sg-link text-[11px]" onClick={e => check(e.currentTarget)}>{_t('再次交付')}</button>}
               </>
             )}
             <div className="ml-auto flex items-center gap-0.5">
-              <button type="button" aria-label={'编辑交付物：' + d.title} title="改名称、阶段、日期、材料和条件" onClick={e => edit('title', e.currentTarget)} className={iconButton}><Pencil size={13} /></button>
-              <button type="button" aria-label={'删除交付物：' + d.title} title="删除交付物" onClick={() => void store().deleteDeliverable(project.id, d.id)} className={iconButton + ' hover:text-[var(--danger)]'}><Trash2 size={13} /></button>
+              <button type="button" aria-label={_t('编辑交付物：') + d.title} title={_t('改名称、阶段、日期、材料和条件')} onClick={e => edit('title', e.currentTarget)} className={iconButton}><Pencil size={13} /></button>
+              <button type="button" aria-label={_t('删除交付物：') + d.title} title={_t('删除交付物')} onClick={() => void store().deleteDeliverable(project.id, d.id)} className={iconButton + ' hover:text-[var(--danger)]'}><Trash2 size={13} /></button>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { Channel, invoke } from '@tauri-apps/api/core';
 import { desktopBridge } from './desktop';
 
 // GitHub 的正式发布用于提示和手动下载。安装只接受原生更新器校验过的签名包。
+import { t } from '../i18n';
 export const APP_VERSION = __APP_VERSION__;
 export const RELEASES_URL = 'https://github.com/Zhong0118/sandglass/releases/latest';
 const LATEST_API = 'https://api.github.com/repos/Zhong0118/sandglass/releases/latest';
@@ -58,21 +59,21 @@ export type UpdateCheckResult =
 export async function fetchLatestRelease(current = APP_VERSION): Promise<UpdateCheckResult> {
   const unavailable = (): UpdateCheckResult => {
     localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
-    return { status: 'unavailable', message: '当前正式发布未提供适用的 Windows x64 更新包' };
+    return { status: 'unavailable', message: t('当前正式发布未提供适用的 Windows x64 更新包') };
   };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(LATEST_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: controller.signal });
     if (res.status === 404) return isWindows ? unavailable() : { status: 'latest', latest: current }; // 还没有正式发布
-    if (!res.ok) return { status: 'error', message: `GitHub 返回 ${res.status}` };
+    if (!res.ok) return { status: 'error', message: t('GitHub 返回 {0}', [res.status]) };
     const data = (await res.json()) as {
       tag_name?: string; published_at?: string | null; body?: string | null;
       draft?: boolean; prerelease?: boolean; assets?: { name: string }[];
     };
     const tag = data.tag_name ?? '';
     if (data.draft || data.prerelease || !/^v?\d+\.\d+\.\d+$/.test(tag)) {
-      return { status: 'error', message: '未找到有效的正式版本，请稍后重试' };
+      return { status: 'error', message: t('未找到有效的正式版本，请稍后重试') };
     }
     const version = tag.replace(/^v/i, '');
     const assets = new Set(data.assets?.map(asset => asset.name));
@@ -94,7 +95,7 @@ export async function fetchLatestRelease(current = APP_VERSION): Promise<UpdateC
       },
     };
   } catch {
-    return { status: 'error', message: '连不上 GitHub，稍后再试' };
+    return { status: 'error', message: t('连不上 GitHub，稍后再试') };
   } finally {
     clearTimeout(timeout);
   }

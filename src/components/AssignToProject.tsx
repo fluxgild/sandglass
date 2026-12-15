@@ -10,6 +10,7 @@ import { useSandglassStore } from '../store/useSandglassStore';
  * 把临时待办归入项目：先选项目，再选阶段（默认当前阶段，也可以不指定）。
  * 菜单挂到 body，菜单栏面板和首页列表里都不会被裁掉。
  */
+import { t as _t } from '../i18n';
 export function AssignToProject({
   taskId,
   title,
@@ -82,7 +83,7 @@ export function AssignToProject({
     try {
       await apply({ kind: 'assign', taskId, projectId: p.id, milestoneId });
       const idx = p.milestones.findIndex((m) => m.id === milestoneId);
-      showToast(`已归入「${p.title}」${idx >= 0 ? ` › ${phaseCode(idx)}` : ''}`);
+      showToast(_t('已归入「{0}」{1}', [p.title, idx >= 0 ? ` › ${phaseCode(idx)}` : '']));
     } catch (error) {
       showToast(error instanceof Error ? error.message : String(error));
     }
@@ -104,15 +105,15 @@ export function AssignToProject({
         onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`归入项目：${title}`}
-        title="归入项目和阶段"
+        aria-label={_t('归入项目：{0}', [title])}
+        title={_t('归入项目和阶段')}
         className={`flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] text-[11px] font-medium transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-ink)] ${
           compact ? 'h-6 w-6 justify-center' : 'h-6 px-1.5'
         }`}
         style={{ color: open ? 'var(--accent-ink)' : 'var(--ink-muted)', background: open ? 'var(--accent-soft)' : undefined }}
       >
         <FolderInput size={13} aria-hidden="true" />
-        {!compact && '归入'}
+        {!compact && _t('归入')}
       </button>
       {createPortal(
         <AnimatePresence>
@@ -120,7 +121,7 @@ export function AssignToProject({
             <motion.div
               ref={menuRef}
               role="menu"
-              aria-label={project ? `选择「${project.title}」的阶段` : '选择项目'}
+              aria-label={project ? _t('选择「{0}」的阶段', [project.title]) : _t('选择项目')}
               initial={{ opacity: 0, y: pos.up ? 4 : -4, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.1 } }}
@@ -163,8 +164,8 @@ export function AssignToProject({
                           {phaseCode(i)}
                         </span>
                         <span className="min-w-0 flex-1 truncate">{phaseName(m.title)}</span>
-                        {i === currentIdx && <span className="shrink-0 text-[10.5px] text-[var(--accent-ink)]">当前</span>}
-                        {m.done && <span className="shrink-0 text-[10.5px] text-[var(--ink-muted)]">已完成</span>}
+                        {i === currentIdx && <span className="shrink-0 text-[10.5px] text-[var(--accent-ink)]">{_t('当前')}</span>}
+                        {m.done && <span className="shrink-0 text-[10.5px] text-[var(--ink-muted)]">{_t('已完成')}</span>}
                       </button>
                     ))}
                     <button
@@ -174,13 +175,13 @@ export function AssignToProject({
                       className="sg-menu-item mt-1 w-full text-left text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]"
                       style={{ borderTop: '1px solid var(--hairline)', borderRadius: 0 }}
                     >
-                      不指定阶段
+                      {_t('不指定阶段')}
                     </button>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="sg-menu-group px-2.5 pt-2">归入哪个项目</div>
+                  <div className="sg-menu-group px-2.5 pt-2">{_t('归入哪个项目')}</div>
                   <div className="min-h-0 overflow-y-auto overscroll-contain p-1 pt-0">
                     {available.map((p, i) => (
                       <button

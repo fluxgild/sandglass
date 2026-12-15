@@ -15,6 +15,7 @@ import { daysFromToday, isoDateOfTs, shiftIso, todayIso } from '../utils/date';
 import { computeWeeklyReport, weekStartOf, weeklyReportMarkdown } from '../utils/weeklyReport';
 import { buildProjectPhaseReportMarkdown } from '../utils/artifactExport';
 
+import { t as _t } from '../i18n';
 export class AgentInputError extends Error {}
 
 /** 应用内读时可以多给的东西（应用没开时没有） */
@@ -27,13 +28,13 @@ export interface AgentReadExtras {
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export function str(v: unknown, name: string, { required = false, max = 500, trim = true } = {}): string | undefined {
   if (v === undefined || v === null || v === '') {
-    if (required) throw new AgentInputError(`缺少参数 ${name}`);
+    if (required) throw new AgentInputError(_t('缺少参数 {0}', [name]));
     return undefined;
   }
-  if (typeof v !== 'string') throw new AgentInputError(`${name} 必须是字符串`);
+  if (typeof v !== 'string') throw new AgentInputError(_t('{0} 必须是字符串', [name]));
   const t = trim ? v.trim() : v;
-  if (required && !t.trim()) throw new AgentInputError(`缺少参数 ${name}`);
-  if (t.length > max) throw new AgentInputError(`${name} 太长（最多 ${max} 字）`);
+  if (required && !t.trim()) throw new AgentInputError(_t('缺少参数 {0}', [name]));
+  if (t.length > max) throw new AgentInputError(_t('{0} 太长（最多 {1} 字）', [name, max]));
   return t;
 }
 export function date(v: unknown, name: string): string | undefined {
@@ -42,14 +43,14 @@ export function date(v: unknown, name: string): string | undefined {
   // 格式对、而且是真实存在的日期（拒绝 2026-02-30 这类会被 Date 顺延的值）
   const d = ISO.test(t) ? new Date(`${t}T00:00:00Z`) : null;
   if (!d || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t)
-    throw new AgentInputError(`${name} 要用 YYYY-MM-DD 格式，并且是存在的日期`);
+    throw new AgentInputError(_t('{0} 要用 YYYY-MM-DD 格式，并且是存在的日期', [name]));
   return t;
 }
 /** 可选的整数参数：给了就必须是 min–max 之间的数 */
 export function int(v: unknown, name: string, min: number, max: number): number | undefined {
   if (v === undefined || v === null || v === '') return undefined;
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
-  if (!Number.isFinite(n) || n < min || n > max) throw new AgentInputError(`${name} 要是 ${min}–${max} 之间的数`);
+  if (!Number.isFinite(n) || n < min || n > max) throw new AgentInputError(_t('{0} 要是 {1}–{2} 之间的数', [name, min, max]));
   return Math.round(n);
 }
 /** 按 id 或完整名称找项目；名称撞车时要求改用 id */
@@ -58,8 +59,8 @@ export function findProject(s: SandglassSnapshot, ref: string): Project {
   if (byId) return byId;
   const byTitle = s.projects.filter((x) => x.title === ref);
   if (byTitle.length > 1)
-    throw new AgentInputError(`有 ${byTitle.length} 个项目都叫「${ref}」，请改用 id：${byTitle.map((p) => p.id).join('、')}`);
-  if (!byTitle[0]) throw new AgentInputError(`找不到项目：${ref}（先用 list_projects 查 id）`);
+    throw new AgentInputError(_t('有 {0} 个项目都叫「{1}」，请改用 id：{2}', [byTitle.length, ref, byTitle.map((p) => p.id).join('、')]));
+  if (!byTitle[0]) throw new AgentInputError(_t('找不到项目：{0}（先用 list_projects 查 id）', [ref]));
   return byTitle[0];
 }
 /** 在项目里按 id 或阶段名称找阶段 */
@@ -67,13 +68,13 @@ export function findPhase(p: Project, ref: string) {
   const byId = p.milestones.find((m) => m.id === ref);
   if (byId) return byId;
   const matches = p.milestones.filter((m) => phaseName(m.title) === ref || m.title === ref);
-  if (matches.length > 1) throw new AgentInputError(`「${ref}」对应多个阶段，请用阶段 id：${matches.map((m) => m.id).join('、')}`);
-  if (!matches[0]) throw new AgentInputError(`项目「${p.title}」里没有阶段：${ref}（用 get_project 查阶段 id）`);
+  if (matches.length > 1) throw new AgentInputError(_t('「{0}」对应多个阶段，请用阶段 id：{1}', [ref, matches.map((m) => m.id).join('、')]));
+  if (!matches[0]) throw new AgentInputError(_t('项目「{0}」里没有阶段：{1}（用 get_project 查阶段 id）', [p.title, ref]));
   return matches[0];
 }
 export function findTask(s: SandglassSnapshot, id: string): Task {
   const t = s.tasks.find((x) => x.id === id);
-  if (!t) throw new AgentInputError(`找不到任务：${id}（先用 get_today 或 get_project 查 id）`);
+  if (!t) throw new AgentInputError(_t('找不到任务：{0}（先用 get_today 或 get_project 查 id）', [id]));
   return t;
 }
 
@@ -214,7 +215,7 @@ export function getProject(s: SandglassSnapshot, projectId: string, now = new Da
     })),
     openTasks: open.items.map((t) => taskBrief(t, projects, today)),
     doneLast7Days: done.items.map((t) => ({ id: t.id, title: t.title, completedOn: isoDateOfTs(t.completedAt!) })),
-    notes: notes.items.map((n) => ({ id: n.id, title: n.title || '无标题', updatedOn: isoDateOfTs(n.updatedAt) })),
+    notes: notes.items.map((n) => ({ id: n.id, title: n.title || _t('无标题'), updatedOn: isoDateOfTs(n.updatedAt) })),
     links: links.items.map((l) => ({ label: l.label, url: l.url })),
     localPaths: localPaths.items.map((l) => ({ label: l.label, path: l.path })),
     paging: {
@@ -242,7 +243,7 @@ export function getTask(s: SandglassSnapshot, taskId: string, now = new Date()) 
     completedOn: t.completedAt ? isoDateOfTs(t.completedAt) : undefined,
     relatedNotes: s.notes
       .filter((n) => n.refs.some((r) => r.kind === 'task' && r.id === t.id))
-      .map((n) => ({ id: n.id, title: n.title || '无标题' })),
+      .map((n) => ({ id: n.id, title: n.title || _t('无标题') })),
   };
 }
 
@@ -338,7 +339,7 @@ export function focusStats(s: SandglassSnapshot, opts: { days?: number } = {}, n
     const day = isoDateOfTs(f.endedAt);
     if (day < start || day > today) continue;
     byDay.set(day, (byDay.get(day) ?? 0) + f.durationMinutes);
-    const key = titles.get(f.projectId ?? '') ?? '（无项目）';
+    const key = titles.get(f.projectId ?? '') ?? _t('（无项目）');
     byProject.set(key, (byProject.get(key) ?? 0) + f.durationMinutes);
   }
   const daily = Array.from({ length: days }, (_, i) => {
@@ -376,7 +377,7 @@ export function searchNotes(s: SandglassSnapshot, opts: { query?: string; projec
       const at = q ? Math.max(0, body.toLowerCase().indexOf(q) - 40) : 0;
       return {
         id: n.id,
-        title: n.title || '无标题',
+        title: n.title || _t('无标题'),
         project: titles.get(n.projectId ?? '') ?? null,
         template: n.template,
         updatedOn: isoDateOfTs(n.updatedAt),
@@ -387,10 +388,10 @@ export function searchNotes(s: SandglassSnapshot, opts: { query?: string; projec
 
 export function getNote(s: SandglassSnapshot, noteId: string) {
   const n = s.notes.find((x) => x.id === noteId);
-  if (!n) throw new AgentInputError(`找不到笔记：${noteId}（先用 search_notes 查 id）`);
+  if (!n) throw new AgentInputError(_t('找不到笔记：{0}（先用 search_notes 查 id）', [noteId]));
   return {
     id: n.id,
-    title: n.title || '无标题',
+    title: n.title || _t('无标题'),
     project: s.projects.find((p) => p.id === n.projectId)?.title ?? null,
     projectId: n.projectId,
     template: n.template,
@@ -412,10 +413,10 @@ export function getReport(s: SandglassSnapshot, a: Record<string, unknown>, now 
     const p = findProject(s, str(a.project_id, 'project_id', { required: true, max: 200 })!);
     const phaseRef = str(a.phase_id, 'phase_id', { max: 200 });
     const ms = phaseRef ? findPhase(p, phaseRef) : null;
-    if (a.include_links !== undefined && typeof a.include_links !== 'boolean') throw new AgentInputError('include_links 必须是布尔值');
+    if (a.include_links !== undefined && typeof a.include_links !== 'boolean') throw new AgentInputError(_t('include_links 必须是布尔值'));
     return { kind: 'project', project: p.title, phase: ms ? phaseName(ms.title) : null, markdown: buildProjectPhaseReportMarkdown(p, s.tasks, s.focusSessions, ms?.id ?? null, s.notes, a.include_links === true) };
   }
-  throw new AgentInputError('kind 只能是 week（周报）或 project（项目 / 阶段汇报）');
+  throw new AgentInputError(_t('kind 只能是 week（周报）或 project（项目 / 阶段汇报）'));
 }
 
 /** 读操作的统一入口（应用内和 MCP 桥共用） */
@@ -440,6 +441,6 @@ export function runAgentRead(s: SandglassSnapshot, method: string, a: Record<str
     case 'get_report':
       return getReport(s, a, now);
     default:
-      throw new AgentInputError(`未知的读操作：${method}`);
+      throw new AgentInputError(_t('未知的读操作：{0}', [method]));
   }
 }

@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from 'lucide-react';
 import { ResizeHandle } from '../../components/ResizeHandle';
 import { labels, minimum, type Column, type useTaskColumns } from './useTaskColumns';
 
+import { t } from '../../i18n';
 type Layout = ReturnType<typeof useTaskColumns>;
 type TableRef = RefObject<HTMLDivElement | null>;
 const horizontal: Modifier = ({ transform }) => ({ ...transform, y: 0 });
@@ -44,15 +45,15 @@ function HeaderCell({ col, layout, table, order, changeOrder }: HeaderProps & { 
       boxShadow: sort.isDragging ? 'var(--shadow-card)' : undefined,
       borderLeft: sort.isOver && !sort.isDragging ? '2px solid var(--accent)' : undefined }}>
     {col === 'title' ? labels.title : <button type="button" {...sort.attributes} {...sort.listeners}
-      className="flex touch-none items-center gap-0.5 whitespace-nowrap cursor-grab hover:text-[var(--ink-primary)] active:cursor-grabbing" aria-label={`调整${labels[col]}列顺序`}>
+      className="flex touch-none items-center gap-0.5 whitespace-nowrap cursor-grab hover:text-[var(--ink-primary)] active:cursor-grabbing" aria-label={t('调整{0}列顺序', [labels[col]])}>
       <GripVertical size={11} />{!field && labels[col]}
     </button>}
-    {field && <button type="button" aria-label={`按${labels[field]}排序`} title={sorted && order === reversed ? '恢复默认排序' : '按' + labels[field] + '排序'}
+    {field && <button type="button" aria-label={t('按{0}排序', [labels[field]])} title={sorted && order === reversed ? t('恢复默认排序') : '按' + labels[field] + t('排序')}
       onClick={() => changeOrder(order === field ? reversed : order === reversed ? 'default' : field)}
       className={'flex items-center gap-0.5 whitespace-nowrap hover:text-[var(--ink-primary)] ' + (sorted ? 'text-[var(--accent-ink)]' : '')}>
       {labels[field]}<Icon size={10} />
     </button>}
-    <ResizeHandle label={`${labels[col]}列宽`} value={width} min={minimum[col]} max={layout.limit(col)}
+    <ResizeHandle label={t('{0}列宽', [labels[col]])} value={width} min={minimum[col]} max={layout.limit(col)}
       onDrag={(w) => layout.resize(col, w, false)} onDragEnd={(w) => layout.resize(col, w, true)}
       onReset={() => layout.resize(col, null, true)} onStep={(dx) => layout.resize(col, width + dx, true)} />
   </div>;

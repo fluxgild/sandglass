@@ -1,6 +1,7 @@
 import { activity, diff, projectChanges, taskChanges, textDiff, type Activity } from '../domain/activity';
 import type { SandglassStore, SetStore } from './types';
 
+import { t as _t } from '../i18n';
 function changes(s: SandglassStore, patch: Partial<SandglassStore>, agent?: string) {
   const rows: Activity[] = [];
   const projects = patch.projects ?? s.projects;
@@ -24,7 +25,7 @@ function changes(s: SandglassStore, patch: Partial<SandglassStore>, agent?: stri
       }
       for (const t of previous.values()) {
         if (!tracked || tracked.has(t.id)) rows.push(activity({ agent, object: 'task', objectId: t.id, projectId: t.projectId,
-          phaseId: t.milestoneId, title: t.title, action: 'remove', changes: diff('任务', '存在', '已删除') }));
+          phaseId: t.milestoneId, title: t.title, action: 'remove', changes: diff(_t('任务'), _t('存在'), _t('已删除')) }));
       }
     }
   }
@@ -33,9 +34,9 @@ function changes(s: SandglassStore, patch: Partial<SandglassStore>, agent?: stri
     for (const n of patch.notes) {
       const was = previous.get(n.id);
       if (was === n) continue;
-      const fields = [...diff('标题', was?.title, n.title), ...textDiff('正文', was?.content, n.content)];
+      const fields = [...diff(_t('标题'), was?.title, n.title), ...textDiff(_t('正文'), was?.content, n.content)];
       if (fields.length) rows.push(activity({ agent, object: 'note', objectId: n.id, projectId: n.projectId,
-        phaseId: n.refs.find(r => r.kind === 'milestone')?.id ?? null, title: n.title || '未命名笔记', action: was ? 'edit' : 'create', changes: fields }));
+        phaseId: n.refs.find(r => r.kind === 'milestone')?.id ?? null, title: n.title || _t('未命名笔记'), action: was ? 'edit' : 'create', changes: fields }));
     }
   }
   if (agent && patch.dailyReviews) {
@@ -43,10 +44,10 @@ function changes(s: SandglassStore, patch: Partial<SandglassStore>, agent?: stri
     for (const r of patch.dailyReviews) {
       const was = previous.get(r.date);
       if (was === r) continue;
-      const fields = [...textDiff('收获', was?.winNote, r.winNote), ...textDiff('阻碍', was?.blockerNote, r.blockerNote),
-        ...textDiff('下一步', was?.nextStepNote, r.nextStepNote), ...diff('心情', was?.mood, r.mood), ...diff('情绪标签', was?.emotions?.join('、'), r.emotions?.join('、'))];
+      const fields = [...textDiff(_t('收获'), was?.winNote, r.winNote), ...textDiff(_t('阻碍'), was?.blockerNote, r.blockerNote),
+        ...textDiff(_t('下一步'), was?.nextStepNote, r.nextStepNote), ...diff(_t('心情'), was?.mood, r.mood), ...diff(_t('情绪标签'), was?.emotions?.join('、'), r.emotions?.join('、'))];
       if (fields.length) rows.push(activity({ agent, object: 'review', objectId: r.date, projectId: null, phaseId: null,
-        title: r.date + ' 复盘', action: was ? 'edit' : 'create', changes: fields }));
+        title: r.date + _t(' 复盘'), action: was ? 'edit' : 'create', changes: fields }));
     }
   }
   return rows;
@@ -55,7 +56,7 @@ function changes(s: SandglassStore, patch: Partial<SandglassStore>, agent?: stri
 // 来源绑定到这次操作使用的 setter。等待确认期间，用户的其他编辑仍走自己的 setter。
 export function activitySetter(set: SetStore, agent?: string): SetStore {
   return (update, replace?: boolean) => {
-    if (replace) throw new Error('不能通过历程替换全部数据');
+    if (replace) throw new Error(_t('不能通过历程替换全部数据'));
     set(s => {
       const patch = typeof update === 'function' ? update(s) : update;
       if (patch.pendingActivity) return patch; // 交付操作自行关联当次说明与清单，包括保存失败的回退

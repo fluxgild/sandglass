@@ -7,6 +7,7 @@ import { useSandglassStore } from '../../store/useSandglassStore';
 import { weekdayShort } from '../../utils/date';
 
 /** 落点：哪天、几点开始（分钟）；null = 「未定时」。月视图只看日期 */
+import { t as _t } from '../../i18n';
 export interface Slot {
   date: string;
   start: number | null;
@@ -56,7 +57,7 @@ export const dayLabel = (date: string) => `${date.slice(5)} ${weekdayShort(date)
 const describe = (slot: Slot) => `${dayLabel(slot.date)}${slot.start === null ? '' : ` ${hhmm(slot.start)}`}`;
 
 export const DND_A11Y = {
-  screenReaderInstructions: { draggable: '回车打开任务；按空格键拿起，用方向键改日期或时间，再按空格键放下，按 Esc 放回原处' },
+  screenReaderInstructions: { draggable: _t('回车打开任务；按空格键拿起，用方向键改日期或时间，再按空格键放下，按 Esc 放回原处') },
   // 读屏念什么由下面的 live 文字负责
   announcements: {
     onDragStart: () => undefined,
@@ -124,7 +125,7 @@ export function useScheduleDrag(options: Options) {
     if (m.via === 'keyboard') setKeyboardDrop({ id: t.id, date: slot.date });
     void updateTask(t.id, patch);
     const s = taskSlot({ ...t, ...patch });
-    const msg = `「${t.title}」改到 ${dayLabel(patch.scheduledDate ?? slot.date)}${s ? ` ${hhmm(s.start)}–${hhmm(s.end)}` : ''}`;
+    const msg = _t('「{0}」改到 {1}{2}', [t.title, dayLabel(patch.scheduledDate ?? slot.date), s ? ` ${hhmm(s.start)}–${hhmm(s.end)}` : '']);
     showToast(msg);
     setLive(msg);
   }, [showToast, updateTask]);
@@ -155,7 +156,7 @@ export function useScheduleDrag(options: Options) {
       if (!m || !slot) return;
       if (e.key === 'Escape') {
         finish();
-        setLive(`已放回「${m.task.title}」`);
+        setLive(_t('已放回「{0}」', [m.task.title]));
       } else if (e.key === ' ' || e.key === 'Enter') {
         commit();
         finish();
@@ -164,7 +165,7 @@ export function useScheduleDrag(options: Options) {
         if (!next) return;
         place(next);
         opts.current.follow(next.date);
-        setLive(`「${m.task.title}」现在 ${describe(next)}`);
+        setLive(_t('「{0}」现在 {1}', [m.task.title, describe(next)]));
       }
       e.preventDefault();
       e.stopPropagation();
@@ -184,7 +185,7 @@ export function useScheduleDrag(options: Options) {
     movingRef.current = m;
     setMoving(m);
     place(from);
-    setLive(`已拿起「${task.title}」，现在 ${describe(from)}`);
+    setLive(_t('已拿起「{0}」，现在 {1}', [task.title, describe(from)]));
   }, [place]);
 
   const sensors = useSensors(useSensor(SchedulePointerSensor, {

@@ -15,6 +15,7 @@ import { useSandglassStore } from '../../store/useSandglassStore';
 import { isImeKey } from '../../utils/ime';
 import { displayUrl } from './shared';
 
+import { t } from '../../i18n';
 type Resource = LocalResource | ProjectLink;
 const isLink = (r: Resource): r is ProjectLink => 'url' in r;
 const valueOf = (r: Resource) => (isLink(r) ? r.url : r.path);
@@ -23,7 +24,7 @@ const iconBtn = 'shrink-0 rounded-[var(--radius-sm)] p-1';
 const field = 'min-w-0 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs outline-none';
 
 const DND_A11Y = {
-  screenReaderInstructions: { draggable: '按空格键拿起，用上下方向键移动，再按空格键放下；按 Esc 取消' },
+  screenReaderInstructions: { draggable: t('按空格键拿起，用上下方向键移动，再按空格键放下；按 Esc 取消') },
 };
 
 /** 改名称、路径或网址：交付卡按 id 引用资料，所以用到它的卡一起变 */
@@ -42,7 +43,7 @@ function EditRow({ project, item, onSave, onCancel }: { project: Project; item: 
     const directory = kind === 'folder';
     const picked = await desktopBridge.pickLocalPath(directory);
     if (!picked) {
-      showToast('浏览器预览模式下请直接粘贴本机路径；打包后的桌面端支持原生系统选择器');
+      showToast(t('浏览器预览模式下请直接粘贴本机路径；打包后的桌面端支持原生系统选择器'));
       return;
     }
     setValue(picked);
@@ -57,7 +58,7 @@ function EditRow({ project, item, onSave, onCancel }: { project: Project; item: 
         const v = value.trim();
         if (!v) return;
         const taken = sameTargetMaterial(project, item.id, isLink(item) ? 'link' : (kind as LocalResource['kind']), v);
-        if (taken) { showToast(`项目里已有「${taken.name}」指向这里`); return; }
+        if (taken) { showToast(t('项目里已有「{0}」指向这里', [taken.name])); return; }
         if (isLink(item)) {
           if (!externalUrl(v)) { showToast(LINK_HINT); return; }
           onSave({ ...item, label: label.trim() || v, url: v, kind: linkKind });
@@ -73,20 +74,20 @@ function EditRow({ project, item, onSave, onCancel }: { project: Project; item: 
       style={{ background: 'var(--badge-bg)', boxShadow: 'inset 0 0 0 1px var(--accent)' }}
     >
       {isLink(item) && <div className="sm:col-span-2"><LinkKindPicker value={linkKind} onChange={setLinkKind} /></div>}
-      <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} placeholder="名称" aria-label="名称"
+      <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t('名称')} aria-label={t('名称')}
         className={field} style={{ background: 'var(--bg-surface)', color: 'var(--ink-primary)' }} />
-      <input value={value} onChange={(e) => setValue(e.target.value)} aria-label={isLink(item) ? '网址' : '路径'}
+      <input value={value} onChange={(e) => setValue(e.target.value)} aria-label={isLink(item) ? t('网址') : t('路径')}
         placeholder={isLink(item) ? 'https://…' : pathHint}
         className={field + ' font-mono-num'} style={{ background: 'var(--bg-surface)', color: 'var(--ink-primary)' }} />
       <MaterialNameHint draft={{ id: item.id, kind: materialKind, name: label.trim() || (isLink(item) ? value : ''), value }}
         others={projectMaterials(project)} onChoose={setLabel} />
       <div className="flex items-center justify-end gap-1.5 sm:col-span-2">
-        {!isLink(item) && <button type="button" onClick={() => void pick()} className="sg-link mr-auto text-xs">重新选择位置</button>}
+        {!isLink(item) && <button type="button" onClick={() => void pick()} className="sg-link mr-auto text-xs">{t('重新选择位置')}</button>}
         <button type="button" onClick={onCancel} className="rounded-[var(--radius-sm)] px-2.5 py-1 hover:bg-[var(--bg-hover)]" style={{ color: 'var(--ink-secondary)' }}>
-          取消
+          {t('取消')}
         </button>
         <button type="submit" className="px-btn-primary rounded-[var(--radius-sm)] px-3 py-1 font-semibold text-[var(--on-accent)]" style={{ background: 'var(--accent)' }}>
-          保存
+          {t('保存')}
         </button>
       </div>
     </form>
@@ -104,7 +105,7 @@ function Row({ project, item, editing, onEdit, onSave, onCancel, onRemove }: {
     <div ref={sort.setNodeRef} className="relative" style={{ transform: CSS.Translate.toString(sort.transform), transition: sort.transition, zIndex: sort.isDragging ? 1 : undefined }}>
       {editing ? <EditRow project={project} item={item} onSave={onSave} onCancel={onCancel} /> : (
         <div className="flex items-center gap-1 rounded-[var(--radius-md)] py-2 pl-1 pr-2 text-xs" style={{ background: 'var(--badge-bg)' }}>
-          <button type="button" {...sort.attributes} {...sort.listeners} aria-label={`拖动调整「${item.label}」的位置`} title="拖动调整顺序"
+          <button type="button" {...sort.attributes} {...sort.listeners} aria-label={t('拖动调整「{0}」的位置', [item.label])} title={t('拖动调整顺序')}
             className={iconBtn + ' cursor-grab hover:bg-[var(--bg-hover)] active:cursor-grabbing'} style={{ color: 'var(--ink-muted)' }}>
             <GripVertical size={13} />
           </button>
@@ -127,11 +128,11 @@ function Row({ project, item, editing, onEdit, onSave, onCancel, onRemove }: {
           </button>}
           <MaterialReuse projectId={project.id} kind={isLink(item) ? 'link' : item.kind} value={value}
             origin={{ label: project.title, projectTarget: { kind: 'context', sourceId: item.id } }} />
-          <button type="button" onClick={onEdit} aria-label={`编辑：${item.label}`} title={link ? '改名称、类型和网址' : '改名称和位置'}
+          <button type="button" onClick={onEdit} aria-label={t('编辑：{0}', [item.label])} title={link ? t('改名称、类型和网址') : t('改名称和位置')}
             className={iconBtn + ' hover:bg-[var(--bg-hover)]'} style={{ color: 'var(--ink-muted)' }}>
             <Pencil size={13} />
           </button>
-          <button type="button" onClick={onRemove} aria-label={link ? '删除链接' : '解绑路径'}
+          <button type="button" onClick={onRemove} aria-label={link ? t('删除链接') : t('解绑路径')}
             className={iconBtn + ' hover:bg-[var(--danger-soft)]'} style={{ color: 'var(--danger)' }}>
             <X size={13} />
           </button>

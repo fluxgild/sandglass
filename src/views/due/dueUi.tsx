@@ -6,6 +6,7 @@ import { useSandglassStore } from '../../store/useSandglassStore';
 import { DUE_COLOR, DUE_ICON } from './dueIcons';
 
 /** 类别图标：浅底小方块，到期页、首页、菜单栏共用 */
+import { t } from '../../i18n';
 export function DueIcon({ category, size = 26 }: { category: DueCategory; size?: number }) {
   const Icon = DUE_ICON[category];
   const color = DUE_COLOR[category];
@@ -21,7 +22,7 @@ export function DueIcon({ category, size = 26 }: { category: DueCategory; size?:
 }
 
 const settleLabel = (item: DueItem) =>
-  item.cycle === 'none' ? '已处理' : item.category === 'loan' ? '已还' : item.category === 'bill' ? '已缴' : '已续费';
+  item.cycle === 'none' ? t('已处理') : item.category === 'loan' ? '已还' : item.category === 'bill' ? t('已缴') : t('已续费');
 
 const buttonClass = 'px-btn flex h-7 shrink-0 items-center rounded-[var(--radius-btn)] px-2.5 text-xs font-medium';
 
@@ -53,20 +54,20 @@ export function SettleButton({ item, className = '' }: { item: DueItem; classNam
         {label}
       </button>
       {ask && (
-        <AnchoredPopover anchor={anchor} open={open} onClose={() => setOpen(false)} width={240} label={`「${item.title}」这期多少`}>
+        <AnchoredPopover anchor={anchor} open={open} onClose={() => setOpen(false)} width={240} label={t('「{0}」这期多少', [item.title])}>
           <form data-unsaved={!!draft.trim() || undefined}
             onSubmit={(e) => {
               e.preventDefault();
               if (valid) submit();
             }}
           >
-            <div className="mb-1.5 text-xs font-semibold">这期{label === '已还' ? '还' : '付'}了多少</div>
+            <div className="mb-1.5 text-xs font-semibold">{t('这期')}{label === '已还' ? '还' : '付'}{t('了多少')}</div>
             <label className="flex h-8 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--field-border)] bg-[var(--bg-field)] px-2.5 text-[13px] focus-within:border-[var(--accent)]">
               <span style={{ color: 'var(--ink-muted)' }}>{CURRENCIES[item.currency].symbol}</span>
               <input
                 autoFocus
                 inputMode="decimal"
-                aria-label="金额"
+                aria-label={t('金额')}
                 value={draft}
                 aria-invalid={!valid}
                 onChange={(e) => setDraft(e.target.value)}
@@ -74,9 +75,9 @@ export function SettleButton({ item, className = '' }: { item: DueItem; classNam
               />
             </label>
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{item.cycle === 'none' ? '不填也行，只标为已处理' : '不填也行，只滚到下一期'}</span>
+              <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{item.cycle === 'none' ? t('不填也行，只标为已处理') : t('不填也行，只滚到下一期')}</span>
               <button type="submit" disabled={!valid} className="disabled:opacity-50 px-btn-primary h-7 rounded-[var(--radius-btn)] px-2.5 text-xs font-semibold" style={{ background: 'var(--accent)' }}>
-                记下
+                {t('记下')}
               </button>
             </div>
           </form>

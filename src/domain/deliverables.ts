@@ -3,6 +3,7 @@ import type { DeliveryFile, DeliveryRecord, Deliverable, LocalResource, NoteItem
 import { uid } from './taskPatch';
 import { formatIsoDate, isoDateOfTs, parseIsoDate, todayIso } from '../utils/date';
 
+import { t as _t } from '../i18n';
 export type MaterialKind = LocalResource['kind'] | 'link';
 export interface MaterialInput {
   id?: string;
@@ -34,7 +35,7 @@ export type StoredDeliverable = Omit<Deliverable, 'materialRefs' | 'criteria' | 
   Partial<Pick<Deliverable, 'materialRefs' | 'criteria' | 'statusHistory'>> & { linkUrl?: string; localPath?: string };
 
 export const LINK_PROTOCOLS = ['https:', 'http:', 'zotero:', 'obsidian:', 'vscode:', 'cursor:'];
-export const LINK_HINT = '支持 https://、http://、zotero://、obsidian://、vscode:// 和 cursor://';
+export const LINK_HINT = _t('支持 https://、http://、zotero://、obsidian://、vscode:// 和 cursor://');
 
 /** 返回交给系统打开的 URL。链接与本机路径走不同入口。 */
 export function externalUrl(value: string): string | null {
@@ -51,13 +52,13 @@ export const materialNameKey = (name: string) => name.trim().replace(/[A-Z]/g, c
 export function materialName(kind: MaterialKind, value: string): string {
   if (kind === 'link') {
     try { const url = new URL(value); return url.hostname || url.protocol.replace(':', ''); }
-    catch { return '网页链接'; }
+    catch { return _t('网页链接'); }
   }
-  return pathForDisplay(value).split('/').pop() || '本地路径';
+  return pathForDisplay(value).split('/').pop() || _t('本地路径');
 }
 
 export function materialSource(m: MaterialInput) {
-  const type = { file: '文件', folder: '目录', path: '本地路径', link: '链接' }[m.kind];
+  const type = { file: _t('文件'), folder: _t('目录'), path: _t('本地路径'), link: _t('链接') }[m.kind];
   return type + ' · ' + m.value;
 }
 
@@ -120,24 +121,24 @@ export function isNoteEvidence(note: NoteItem, id: string) {
 function bindMaterial(resources: Resources, input: MaterialBinding, legacyId?: string): string {
   if (!('kind' in input)) {
     if (!resources.links.some(l => l.id === input.id) && !resources.localPaths.some(p => p.id === input.id)) {
-      throw new Error('这条材料已移除，请重新选择');
+      throw new Error(_t('这条材料已移除，请重新选择'));
     }
     return input.id;
   }
   const name = input.name.trim(), value = input.value.trim(), kind = input.kind;
-  if (!name || !value) throw new Error('请填写材料名称和链接或路径');
+  if (!name || !value) throw new Error(_t('请填写材料名称和链接或路径'));
   const all = projectMaterials(resources);
   const current = input.id ? all.find(m => m.id === input.id) : undefined;
-  if (input.id && !current) throw new Error('这条材料已移除，请重新选择');
+  if (input.id && !current) throw new Error(_t('这条材料已移除，请重新选择'));
   if (!legacyId) {
     if (kind === 'link' && !externalUrl(value)) throw new Error(LINK_HINT);
     const retainedPath = current && current.kind !== 'link' && current.value === value;
-    if (kind !== 'link' && !retainedPath && !isLocalPath(value)) throw new Error('请选择本地文件、文件夹，或填写绝对路径、~/ 开头的路径');
+    if (kind !== 'link' && !retainedPath && !isLocalPath(value)) throw new Error(_t('请选择本地文件、文件夹，或填写绝对路径、~/ 开头的路径'));
   }
   const target = materialKey(kind, value);
   const matching = all.find(m => materialKey(m.kind, m.value) === target && m.id !== current?.id);
   if (!current && matching) return matching.id;
-  if (current && matching && materialKey(current.kind, current.value) !== target) throw new Error('项目里已有这个目标，请选择已有材料');
+  if (current && matching && materialKey(current.kind, current.value) !== target) throw new Error(_t('项目里已有这个目标，请选择已有材料'));
   let id = current?.id ?? legacyId ?? uid('mat');
   if (legacyId) {
     let n = 1;
@@ -218,7 +219,7 @@ export function migrateDeliverables(resources: Resources, stored: StoredDelivera
       }
     }
     if (records !== undefined && (!Array.isArray(records) || !records.every(validRecord))) {
-      throw new Error('「' + d.title + '」的交付清单不完整，请检查备份或使用较新版本的流沙');
+      throw new Error('「' + d.title + _t('」的交付清单不完整，请检查备份或使用较新版本的流沙'));
     }
     const history = records ?? [];
     return { ...d, ...(history.length && { records: history }), outcomeNote: d.outcomeNote ?? '', materialRefs: refs, criteria: criteria ?? [], statusHistory: statusHistory ?? [] };
@@ -237,11 +238,11 @@ function updatedCriteria(d: Deliverable, input: CriterionInput[], date: string) 
   const seen = new Set<string>();
   return input.map(c => {
     const previous = c.id ? d.criteria.find(x => x.id === c.id) : undefined;
-    if (c.id && !previous) throw new Error('验收条件已移除，请重新选择');
+    if (c.id && !previous) throw new Error(_t('验收条件已移除，请重新选择'));
     const title = c.title.trim();
-    if (!title) throw new Error('请填写验收条件');
+    if (!title) throw new Error(_t('请填写验收条件'));
     const id = previous?.id ?? uid('criterion');
-    if (seen.has(id)) throw new Error('同一条验收条件不能重复');
+    if (seen.has(id)) throw new Error(_t('同一条验收条件不能重复'));
     seen.add(id);
     const checked = c.checked ?? !!previous?.checkedOn;
     return { id, title, checkedOn: checked ? previous?.checkedOn || date : null };
@@ -254,9 +255,9 @@ export function writeDeliverable(project: Project, notes: NoteItem[], id: string
   const d: Deliverable = old ? { ...old } : { id, title: '', status: 'not_started', milestoneId: null, targetDate: null,
     outcomeNote: '', materialRefs: [], criteria: [], statusHistory: [], updatedAt: now };
   if (input.title !== undefined) d.title = input.title.trim();
-  if (!d.title) throw new Error('请填写交付物名称');
+  if (!d.title) throw new Error(_t('请填写交付物名称'));
   if (input.milestoneId !== undefined) {
-    if (input.milestoneId && !project.milestones.some(m => m.id === input.milestoneId)) throw new Error('这个阶段已移除，请重新选择');
+    if (input.milestoneId && !project.milestones.some(m => m.id === input.milestoneId)) throw new Error(_t('这个阶段已移除，请重新选择'));
     d.milestoneId = input.milestoneId;
   }
   if (input.targetDate !== undefined) d.targetDate = input.targetDate;
@@ -265,7 +266,7 @@ export function writeDeliverable(project: Project, notes: NoteItem[], id: string
   if (input.status) d.status = input.status;
   if (old?.status !== d.status) {
     if (d.status === 'delivered' && d.criteria.some(c => !c.checkedOn) && !input.confirmIncomplete)
-      throw new Error('还有未勾选的验收条件。确认仍要交付时，请设置 confirm_incomplete 为 true');
+      throw new Error(_t('还有未勾选的验收条件。确认仍要交付时，请设置 confirm_incomplete 为 true'));
     // 2.9.0 以前的交付物没有状态记录：先记下改之前的状态，评级才知道这一步是往前还是往后
     const before = old && !old.statusHistory.length ? [{ status: old.status, date }] : [];
     d.statusHistory = [...d.statusHistory, ...before, { status: d.status, date }];
@@ -284,7 +285,7 @@ export function writeDeliverable(project: Project, notes: NoteItem[], id: string
     const seen = new Set<string>();
     d.materialRefs = input.materials.map(m => {
       const resourceId = bindMaterial(pool, m);
-      if (seen.has(resourceId)) throw new Error('同一份材料只需添加一次');
+      if (seen.has(resourceId)) throw new Error(_t('同一份材料只需添加一次'));
       seen.add(resourceId);
       return { id: resourceId, evidence: m.evidence ?? old?.materialRefs.find(r => r.id === resourceId)?.evidence ?? false };
     });
@@ -292,7 +293,7 @@ export function writeDeliverable(project: Project, notes: NoteItem[], id: string
   if (input.evidenceNoteIds) {
     const selected = new Set(input.evidenceNoteIds);
     if ([...selected].some(key => !notes.some(n => n.id === key && n.projectId === project.id)))
-      throw new Error('验收依据只能选择本项目的笔记');
+      throw new Error(_t('验收依据只能选择本项目的笔记'));
     notes = notes.map(n => {
       if (n.projectId !== project.id) return n;
       const ref = n.refs.find(r => r.kind === 'deliverable' && r.id === id);
@@ -302,7 +303,7 @@ export function writeDeliverable(project: Project, notes: NoteItem[], id: string
     });
   }
   if (input.confirmation) {
-    if (d.status !== 'delivered') throw new Error('请先确认交付');
+    if (d.status !== 'delivered') throw new Error(_t('请先确认交付'));
     const files = new Map(input.confirmation.files.map(f => [f.id, f]));
     const record: DeliveryRecord = {
       id: uid('receipt'), title: d.title, confirmedAt: now, note: input.confirmation.note.trim(),
@@ -314,7 +315,7 @@ export function writeDeliverable(project: Project, notes: NoteItem[], id: string
       }),
       notes: deliverableNotes(notes, project.id, id).filter(n => isNoteEvidence(n, id)).map(n => ({ id: n.id, title: n.title })),
     };
-    if (files.size || !validRecord(record)) throw new Error('定稿材料已变化，请重新核对');
+    if (files.size || !validRecord(record)) throw new Error(_t('定稿材料已变化，请重新核对'));
     d.records = [...(d.records ?? []), record];
   }
   d.updatedAt = now;
@@ -374,7 +375,7 @@ export function moveSharedMaterials(projects: Project[], moves: ReturnType<typeo
       for (const material of projectMaterials(project)) {
         if (!ids.has(material.id) || materialKey(material.kind, material.value) !== materialKey(old.kind, old.value)) continue;
         if (sameTargetMaterial(pool, material.id, next.kind, next.value)) {
-          throw new Error(`「${project.title}」已有这份资料，未保存。可重试并选择「只改这里」`);
+          throw new Error(_t('「{0}」已有这份资料，未保存。可重试并选择「只改这里」', [project.title]));
         }
         bindMaterial(pool, { ...material, kind: next.kind, value: next.value });
       }
