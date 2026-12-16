@@ -11,6 +11,7 @@ import { inspectMaterial, loadMaterialImage, materialMessage, type MaterialTarge
 import { DeliveryVerification } from '../../components/DeliveryVerification';
 import { useSandglassStore } from '../../store/useSandglassStore';
 import { MaterialVideo } from './MaterialVideo';
+import { OfficePreview } from './OfficePreview';
 
 import { t } from '../../i18n';
 function MaterialImage({ target, format, name }: { target: MaterialTarget; format: string; name: string }) {
@@ -56,7 +57,11 @@ function MaterialImage({ target, format, name }: { target: MaterialTarget; forma
 
 function PreviewBody({ preview, target, name }: { preview: Preview; target: MaterialTarget; name: string }) {
   if (preview.kind === 'video') return <MaterialVideo token={preview.token} />;
+  if (preview.kind === 'document' || preview.kind === 'table') return <OfficePreview preview={preview} target={target} />;
   if (preview.kind === 'file') {
+    if (preview.format === 'officeInvalid' || preview.format === 'officeLimit') {
+      return <p className="m-auto p-5">{preview.format === 'officeLimit' ? t('文件超过 24 MB 或展开内容过大') : t('无法读取文档，可能已加密或格式不受支持')}，{target.copy ? t('可另存副本后查看') : t('请用默认应用打开')}</p>;
+    }
     if (preview.format === 'unsupported') return <p className="m-auto p-5">{target.copy ? t('暂不支持预览此格式，可另存副本后查看') : materialMessage('unsupported')}</p>;
     return <MaterialImage format={preview.format} target={target} name={name} />;
   }

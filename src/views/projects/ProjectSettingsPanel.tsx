@@ -1,6 +1,7 @@
 import { MarkdownField } from '../../components/MarkdownField';
 import { pathHint } from '../../platform/system';
 import { MaterialNameHint } from './MaterialNameHint';
+import { MaterialChecks } from './MaterialChecks';
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { FolderOpen, Link2, Trash2 } from 'lucide-react';
 import { DateRangeField } from '../../components/DateField';
@@ -33,6 +34,7 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
   const [linkUrl, setLinkUrl] = useState('');
   const [linkKind, setLinkKind] = useState<ProjectLink['kind']>('repo');
   const [pathLabel, setPathLabel] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
   const [pathValue, setPathValue] = useState('');
   const [pathKind, setPathKind] = useState<'folder' | 'file'>('folder');
   const materials = useMemo(() => projectMaterials(project), [project]);
@@ -171,12 +173,14 @@ export function ProjectSettingsPanel({ project, focusSource }: { project: Projec
           className="sg-l2 pb-5"
           style={{ borderBottom: '1px solid var(--hairline)' }}
         >
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="sg-section-title flex items-center gap-1.5">
               <FolderOpen size={15} style={{ color: 'var(--ink-muted)' }} />
               {t('绑定的本地目录与文件')}
             </h3>
             <div className="flex gap-1.5">
+              <button type="button" className="sg-link mr-1 text-xs" onClick={() => setChecking(true)}>检查本地资料</button>
+              {checking && <MaterialChecks projectId={project.id} onClose={() => setChecking(false)} />}
               <button
                 type="button"
                 onClick={() => void handlePickNativePath(true)}

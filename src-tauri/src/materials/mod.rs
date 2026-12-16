@@ -2,6 +2,7 @@
 pub mod delivery;
 mod directory;
 mod media;
+mod office;
 #[cfg(target_os = "macos")]
 mod pdf;
 #[cfg(windows)]
@@ -30,6 +31,8 @@ pub enum Failure {
     Outside,
     Changed,
     TooLarge,
+    OfficeLimit,
+    OfficeInvalid,
     Unreadable,
     Unsupported,
 }
@@ -171,9 +174,27 @@ pub enum Action {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ResultView {
     Directory(directory::Listing),
-    File { format: &'static str, size: u64 },
-    Text { text: String, truncated: bool },
-    Video { token: String },
+    File {
+        format: &'static str,
+        size: u64,
+    },
+    Text {
+        text: String,
+        truncated: bool,
+    },
+    Document {
+        slides: bool,
+        revision: String,
+        pages: Vec<Vec<String>>,
+        truncated: bool,
+    },
+    Table {
+        sheets: Vec<office::Sheet>,
+        truncated: bool,
+    },
+    Video {
+        token: String,
+    },
     Opened,
 }
 
@@ -191,9 +212,14 @@ fn format(path: &Path) -> &'static str {
         "webp" => "image/webp",
         "gif" => "image/gif",
         "mp4" | "m4v" | "mov" => "video",
-        "md" | "markdown" | "txt" | "csv" | "tsv" | "json" | "log" | "py" | "rs" | "swift"
-        | "js" | "ts" | "tsx" | "jsx" | "sh" | "html" | "css" | "toml" | "yaml" | "yml" | "tex"
-        | "sql" => "text",
+        "docx" => "docx",
+        "pptx" => "pptx",
+        "xlsx" => "xlsx",
+        "csv" => "csv",
+        "tsv" => "tsv",
+        "md" | "markdown" | "txt" | "bib" | "rst" | "jsonl" | "xml" | "json" | "log" | "py"
+        | "rs" | "swift" | "js" | "ts" | "tsx" | "jsx" | "sh" | "html" | "css" | "toml"
+        | "yaml" | "yml" | "tex" | "sql" => "text",
         _ => "unsupported",
     }
 }
@@ -271,6 +297,20 @@ pub async fn inspect_material(
             &path
         }) {
             "text" => text_preview(&path),
+            kind @ ("docx" | "pptx" | "xlsx" | "csv" | "tsv") => match office::preview(&path, kind)
+            {
+                Err(err @ (Failure::OfficeInvalid | Failure::OfficeLimit)) => {
+                    Ok(ResultView::File {
+                        format: if err == Failure::OfficeInvalid {
+                            "officeInvalid"
+                        } else {
+                            "officeLimit"
+                        },
+                        size: meta.len(),
+                    })
+                }
+                result => result,
+            },
             "video" => Ok(ResultView::Video {
                 token: window.state::<Media>().open(&path)?,
             }),
@@ -288,6 +328,7 @@ pub async fn material_content(
     window: WebviewWindow,
     target: Target,
     page: usize,
+    revision: Option<String>,
 ) -> Result<tauri::ipc::Response, Failure> {
     let path = target.resolve(&window).await?;
     blocking(move || {
@@ -301,6 +342,10 @@ pub async fn material_content(
         }) {
             #[cfg(any(target_os = "macos", windows))]
             "pdf" => pdf::render(&path, page).map(tauri::ipc::Response::new),
+            kind @ ("docx" | "pptx") => {
+                let revision = revision.ok_or(Failure::Changed)?;
+                office::layout(&path, kind, &revision).map(tauri::ipc::Response::new)
+            }
             mime if mime.starts_with("image/") => {
                 const MAX: u64 = 24 * 1024 * 1024;
                 let file = fs::File::open(path)?;

@@ -99,6 +99,53 @@ fn stamp(meta: &fs::Metadata) -> Result<Stamp, Failure> {
     })
 }
 
+#[derive(Serialize)]
+pub struct Probe {
+    source: String,
+    stamp: Option<Stamp>,
+    sha256: Option<String>,
+}
+
+fn probe(path: &Path, root: &str) -> Result<Probe, Failure> {
+    let source = format!("{:x}", Sha256::digest(root));
+    let meta = fs::metadata(path)?;
+    if meta.is_dir() {
+        // 只检查目录本身是否可访问，不读取子目录或记录目录时间。
+        fs::read_dir(path)?;
+        return Ok(Probe {
+            source,
+            stamp: None,
+            sha256: None,
+        });
+    }
+    let expected = stamp(&meta)?;
+    let sha256 = if expected.size <= 8 * 1024 * 1024 {
+        Some(read_file(
+            path,
+            expected,
+            &mut io::sink(),
+            &AtomicBool::new(false),
+        )?)
+    } else {
+        fs::File::open(path)?;
+        None
+    };
+    Ok(Probe {
+        source,
+        stamp: Some(expected),
+        sha256,
+    })
+}
+
+#[tauri::command]
+pub async fn probe_material(window: WebviewWindow, target: Target) -> Result<Probe, Failure> {
+    if target.copy || target.receipt.is_some() || !target.relative.is_empty() {
+        return Err(Failure::Outside);
+    }
+    let path = target.resolve(&window).await?;
+    blocking(move || probe(&path, &target.root)).await
+}
+
 #[tauri::command]
 pub async fn delivery_stamp(
     window: WebviewWindow,

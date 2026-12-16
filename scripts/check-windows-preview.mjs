@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { normalize } from 'node:path';
+import { normalize, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 if (process.env.GITHUB_ACTIONS !== 'true' || process.env.RUNNER_OS !== 'Windows' ||
@@ -120,8 +120,8 @@ for (const gesture of ['slow', 'fast']) {
 }
 await main(`window.__TAURI_INTERNALS__.invoke('timer_reset').then(() => true)`);
 
-// Edit the disposable runner's example note in the installed WebView2, including Windows shortcuts.
-const writing = await main(`(async () => {
+// Reuse the same installed UI controls, without accessing the app's store directly.
+const interaction = actions => main(`(async () => {
   async function until(read, label) {
     for (let i = 0; i < 120; i++) {
       const result = read();
@@ -134,6 +134,13 @@ const writing = await main(`(async () => {
     b.getAttribute('aria-label') === name || b.textContent.trim().startsWith(name));
   const click = async name => (await until(() => button(name), name)).click();
   try {
+    ${actions}
+    return 'ok';
+  } catch (stage) { return typeof stage === 'string' ? stage : 'interaction'; }
+})()`);
+
+// Edit the disposable runner's example note in the installed WebView2, including Windows shortcuts.
+const writing = await interaction(`
     await click('就用');
     await click('先看看示例项目');
     await until(() => !document.querySelector('[aria-label="欢迎使用流沙"]'), 'onboarding');
@@ -163,9 +170,37 @@ const writing = await main(`(async () => {
     await until(() => !editor.textContent.includes('双端编辑'), 'Ctrl+Z');
     key('y');
     await until(formatted, 'Ctrl+Y');
-    return 'ok';
-  } catch (stage) { return typeof stage === 'string' ? stage : 'interaction'; }
-})()`);
+`);
 if (writing !== 'ok') throw Error('Installed notes check failed at ' + writing);
 console.log('Installed notes: live Markdown, source, split, reading and Ctrl+Z / Ctrl+Y passed');
+
+// Bind a local folder containing a repeated Word header and a sectioned PowerPoint deck.
+const office = await interaction(`
+    await click('项目工作台');
+    await click('资料与设置');
+    const input = await until(() => document.querySelector('input[placeholder*="绝对路径"]'), 'path input');
+    const path = ${JSON.stringify(resolve('scripts/fixtures/Office 样例'))};
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, path);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.form.requestSubmit();
+    const byTitle = name => [...document.querySelectorAll('button')].find(b => b.title === name);
+    (await until(() => byTitle(path), 'bound folder')).click();
+    (await until(() => byTitle('复核.docx'), 'Word file')).click();
+    const word = () => document.querySelector('iframe[title="Word 排版预览"]')?.contentDocument;
+    await until(() => word()?.querySelector('table')?.textContent.includes('样例表格') &&
+      word().querySelectorAll('section.docx').length === 2 &&
+      [...word().querySelectorAll('header img')].filter(img => img.naturalWidth > 0).length === 2, 'Word table and headers');
+    await click('关闭预览');
+    await until(() => !button('关闭预览'), 'close Word');
+    (await until(() => byTitle('复核.pptx'), 'PowerPoint file')).click();
+    const slide = n => document.querySelector('img[alt="幻灯片第 ' + n + ' 页"]')?.naturalWidth > 0;
+    await until(() => slide(1), 'slide 1');
+    await click('下一页');
+    await until(() => slide(2), 'slide 2');
+    await click('纯文本');
+    await until(() => [...document.querySelectorAll('p')].some(p => p.textContent === '阶段 2'), 'slide text');
+    await click('关闭预览');
+`);
+if (office !== 'ok') throw Error('Installed Office check failed at ' + office);
+console.log('Installed Office: folder binding, Word table and repeated header images, PowerPoint sections, paging and text passed');
 process.exit(0);

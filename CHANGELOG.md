@@ -10,6 +10,14 @@
 - 所有界面文案改为走统一的翻译层（以简体中文原文为 key，繁中与英文查字典，缺词自动回退原文），包括设置页、复盘、甘特图、笔记与各类弹窗。
 - 日期、数量、单位等与数字拼接的文案改为整句模板，英文下词序不再断裂（如 `{0} 天`、`第 {0} / {1} 次`）。
 
+## [3.8.0] - 2026-12-16
+
+### 本地资料预览与维护
+
+- 在项目资料、目录和交付清单中，DOCX 默认显示标题、表格和插图，PPTX 按页显示幻灯片布局。可缩放、切换纯文本。支持只读预览 XLSX 工作表、CSV、TSV 和 BibTeX、RST、JSONL、XML 文本。
+- 在「资料」或「资料与设置」点「检查本地资料」，查看本项目或所有项目的原件变化和访问异常。检查窗口打开时，切回流沙会复查。8 MB 以内核对内容摘要，更大的文件核对大小和修改时间。
+- 从检查结果重新定位前可核对新旧路径与受影响的交付物，保留原绑定名称、验收状态与历史清单。
+
 ## [3.7.1] - 2026-12-15
 
 ### 笔记与长文本
@@ -527,6 +535,7 @@
 
 在 [Layman-art/Research-Workbench](https://github.com/Layman-art/Research-Workbench) 的基础上增加 Tauri macOS 支持、月历视图、合并笔记与项目工作台，发布于原 fork 仓库（v1.0.1）。
 
+[3.8.0]: https://github.com/Zhong0118/sandglass/releases/tag/v3.8.0
 [3.7.1]: https://github.com/Zhong0118/sandglass/releases/tag/v3.7.1
 [3.4.0]: https://github.com/Zhong0118/sandglass/releases/tag/v3.4.0
 [3.3.0]: https://github.com/Zhong0118/sandglass/releases/tag/v3.3.0

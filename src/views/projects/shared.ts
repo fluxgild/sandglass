@@ -13,17 +13,35 @@ export { DELIVERABLE_TONE } from '../../components/statusOptions';
 export const displayUrl = (url: string) => url.replace(/^https?:\/\//, '');
 
 /** 给绑定的本地文件换位置：所有用到它的交付卡跟着变 */
-export async function relocateLocalResource(projectId: string, res: Pick<LocalResource, 'id' | 'kind'>) {
+export async function relocateLocalResource(projectId: string, res: Pick<LocalResource, 'id' | 'kind'> & { path?: string }, review = false) {
   const picked = await desktopBridge.pickLocalPath(res.kind === 'folder');
   const store = useSandglassStore.getState();
   if (!picked) return false;
   const project = store.projects.find((p) => p.id === projectId);
   if (!project) return false;
+  const current = project.localPaths.find(l => l.id === res.id);
+  if (!current || (res.path !== undefined && current.path !== res.path)) {
+    store.showToast('绑定位置已变更，请重新检查');
+    return false;
+  }
   const kind = res.kind === 'folder' ? 'folder' : 'file';
   const taken = sameTargetMaterial(project, res.id, kind, picked);
   if (taken) {
     store.showToast(t('项目里已有「{0}」指向这里', [taken.name]));
     return false;
+  }
+  if (review) {
+    const cards = project.deliverables.filter(d => d.materialRefs.some(r => r.id === res.id)).map(d => d.title);
+    const impact = cards.length ? t('以下交付物会一起更新引用，保留历史清单和验收结论。{0}', [cards.join(t('、'))]) : t('保留原名称。');
+    if (!await store.requestConfirm({
+      title: t('更新「{0}」的位置？', [current.label]),
+      message: t('「{0}」中的 {1} → {2}。{3}', [project.title, current.path, picked, impact]),
+      confirmLabel: t('更新位置'),
+    })) return false;
+    if (!useSandglassStore.getState().projects.includes(project)) {
+      store.showToast('资料已变更，请重新检查');
+      return false;
+    }
   }
   return store.updateProject(projectId, { localPaths: project.localPaths.map((l) => (l.id === res.id ? { ...l, path: picked, kind } : l)) });
 }

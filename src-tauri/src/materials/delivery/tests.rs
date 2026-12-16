@@ -189,3 +189,31 @@ fn failed_batch_rolls_back_only_new_files() {
         Err(Failure::Cancelled)
     );
 }
+
+#[test]
+fn bound_probe_checks_content_without_creating_copies() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("结果.txt");
+    assert!(probe(dir.path(), "目录").unwrap().stamp.is_none());
+    assert!(matches!(probe(&path, "结果"), Err(Failure::Missing)));
+    fs::write(&path, b"abcd").unwrap();
+    let time = fs::metadata(&path).unwrap().modified().unwrap();
+    let a = probe(&path, "结果").unwrap();
+    fs::write(&path, b"ABCD").unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(time)
+        .unwrap();
+    let b = probe(&path, "结果").unwrap();
+    assert_eq!(a.stamp, b.stamp);
+    assert_ne!(a.sha256, b.sha256);
+    assert_ne!(a.source, probe(&path, "另一份").unwrap().source);
+    fs::File::create(&path)
+        .unwrap()
+        .set_len(9 * 1024 * 1024)
+        .unwrap();
+    assert!(probe(&path, "结果").unwrap().sha256.is_none());
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+}

@@ -68,6 +68,7 @@ pub fn run() {
             desktop::open_local_path_cmd,
             fonts::list_system_fonts,
             materials::delivery::delivery_stamp,
+            materials::delivery::probe_material,
             materials::delivery::capture_delivery,
             materials::delivery::cancel_delivery,
             materials::delivery::backup::transfer_copies,
